@@ -1,35 +1,38 @@
 ﻿namespace Shop.Application.Products.Queries.GetMyCart
 {
+     
     using MediatR;
-
-    using Shop.Application.Carts;
+    using SharedKernel.Results;
     using SharedKernel.Security;
+    using Shop.Application.Carts;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
 
-    public class GetMyCartQueryHandler
-        : IRequestHandler<GetMyCartQuery, GetMyCartOutputModel>
+    public class GetMyCartQueryHandler : IRequestHandler<GetMyCartQuery, Result<GetMyCartOutputModel>>
     {
         private readonly ICartRepository cartRepository;
         private readonly ICurrentUser currentUser;
 
-        public GetMyCartQueryHandler(
-            ICartRepository cartRepository,
-            ICurrentUser currentUser)
+        public GetMyCartQueryHandler(ICartRepository cartRepository, ICurrentUser currentUser)
         {
             this.cartRepository = cartRepository;
             this.currentUser = currentUser;
         }
 
-        public async Task<GetMyCartOutputModel> Handle(
-            GetMyCartQuery request,
-            CancellationToken cancellationToken)
+        public async Task<Result<GetMyCartOutputModel>> Handle(GetMyCartQuery request, CancellationToken cancellationToken)
         {
-            var cart = await this.cartRepository
-                .FindActiveByUser(this.currentUser.UserId, cancellationToken);
+            var cartResult = await this.cartRepository.FindActiveByUser(this.currentUser.UserId, cancellationToken);
 
-            if (cart == null)
-                return new GetMyCartOutputModel(0, new List<CartItemOutputModel>(), 0);
+            if (cartResult.IsFailure)
+            {
+                return Result<GetMyCartOutputModel>.Success(new GetMyCartOutputModel(0, new List<CartItemOutputModel>(), 0));
+            }
 
-            return new GetMyCartOutputModel(
+            var cart = cartResult.Value;
+
+            return Result<GetMyCartOutputModel>.Success(new GetMyCartOutputModel(
                 cart.Id,
                 cart.Items.Select(i => new CartItemOutputModel
                 {
@@ -40,7 +43,7 @@
                     Quantity = i.Quantity,
                     Type = i.Type
                 }).ToList(),
-                cart.Total);
+                cart.Total));
         }
     }
 }

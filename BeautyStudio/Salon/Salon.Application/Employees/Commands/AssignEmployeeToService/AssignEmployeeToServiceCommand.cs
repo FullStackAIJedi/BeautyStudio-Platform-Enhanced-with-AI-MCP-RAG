@@ -1,5 +1,5 @@
 ﻿namespace Salon.Application.Employees.Commands.AssignEmployeeToService
-{
+{ 
     using MediatR;
     using SharedKernel.Results;
 

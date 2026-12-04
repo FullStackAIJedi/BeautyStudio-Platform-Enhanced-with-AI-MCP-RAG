@@ -1,10 +1,10 @@
 ﻿namespace Salon.Application.Services.Commands.Delete
-{  
+{ 
     using MediatR;
-
-    using Salon.Application.Common;
     using SharedKernel.Results;
 
-    public class DeleteServiceCommand : EntityCommand<int>, IRequest<Result>
-    { }
+    public class DeleteServiceCommand : IRequest<Result>
+    {
+        public int Id { get; set; }
+    }
 }

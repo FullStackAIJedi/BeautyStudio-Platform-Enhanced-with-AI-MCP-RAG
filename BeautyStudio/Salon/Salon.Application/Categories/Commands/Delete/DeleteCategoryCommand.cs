@@ -1,5 +1,5 @@
 ﻿namespace Salon.Application.Categories.Commands.Delete
-{
+{ 
     using MediatR;
     using SharedKernel.Results;
 

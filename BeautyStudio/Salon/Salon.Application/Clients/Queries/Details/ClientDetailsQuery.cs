@@ -1,9 +1,10 @@
 ﻿namespace Salon.Application.Clients.Queries.Details
-{
+{ 
     using MediatR;
-    using Salon.Application.Common;
+    using SharedKernel.Results;
 
-    public class ClientDetailsQuery : EntityCommand<int>, IRequest<ClientDetailsOutputModel>
+    public class ClientDetailsQuery : IRequest<Result<ClientDetailsOutputModel>>
     {
+        public int Id { get; set; }
     }
 }

@@ -1,30 +1,35 @@
 ﻿namespace Salon.Application.Admin
 {
+    using SharedKernel.Results;
+    using System.Collections.Generic;
+    using System.Threading;
+    using System.Threading.Tasks;
+
     public interface IRoleRulesRepository
     {
-        Task<(List<int> PermissionCodes, List<int> ResponsibilityCodes)> GetRules(
+        Task<Result<(List<int> PermissionCodes, List<int> ResponsibilityCodes)>> GetRules(
             int roleId,
             CancellationToken cancellationToken = default);
 
-        Task ReplaceRules(
+        Task<Result> ReplaceRules(
             int roleId,
             List<int> permissionCodes,
             List<int> responsibilityCodes,
             CancellationToken cancellationToken = default);
 
-        Task AddRule(
+        Task<Result> AddRule(
             int roleId,
             int type,
             int code,
             CancellationToken cancellationToken = default);
 
-        Task RemoveRule(
+        Task<Result> RemoveRule(
             int roleId,
             int type,
             int code,
             CancellationToken cancellationToken = default);
 
-        Task<bool> HasRule(
+        Task<Result<bool>> HasRule(
             int roleId,
             int type,
             int code,

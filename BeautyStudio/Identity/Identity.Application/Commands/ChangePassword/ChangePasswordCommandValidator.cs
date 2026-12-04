@@ -3,7 +3,8 @@
     using FluentValidation; 
     using Identity.Domain.Models;
 
-    public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCommand>
+    public class ChangePasswordCommandValidator 
+        : AbstractValidator<ChangePasswordCommand>
     {
         public ChangePasswordCommandValidator()
         {

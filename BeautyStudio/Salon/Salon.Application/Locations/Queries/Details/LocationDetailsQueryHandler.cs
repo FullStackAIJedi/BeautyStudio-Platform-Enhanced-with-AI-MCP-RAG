@@ -1,22 +1,15 @@
 ﻿namespace Salon.Application.Locations.Queries.Details
-{
+{ 
     using MediatR;
-    using Salon.Application.Common.Exceptions;
+    using SharedKernel.Results;
 
-    public class LocationDetailsQueryHandler : IRequestHandler<LocationDetailsQuery, LocationDetailsOutputModel>
+    public class LocationDetailsQueryHandler : IRequestHandler<LocationDetailsQuery, Result<LocationDetailsOutputModel>>
     {
         private readonly ILocationRepository locationRepository;
 
-        public LocationDetailsQueryHandler(ILocationRepository locationRepository)
-            => this.locationRepository = locationRepository;
+        public LocationDetailsQueryHandler(ILocationRepository locationRepository) => this.locationRepository = locationRepository;
 
-        public async Task<LocationDetailsOutputModel> Handle(
-            LocationDetailsQuery request,
-            CancellationToken cancellationToken)
-        {
-            var details = await this.locationRepository.GetDetails(request.Id, cancellationToken);
-            if (details == null) throw new NotFoundException(nameof(LocationDetailsQuery), request.Id);
-            return details;
-        }
+        public async Task<Result<LocationDetailsOutputModel>> Handle(LocationDetailsQuery request, CancellationToken cancellationToken)
+            => await this.locationRepository.GetDetails(request.Id, cancellationToken);
     }
 }

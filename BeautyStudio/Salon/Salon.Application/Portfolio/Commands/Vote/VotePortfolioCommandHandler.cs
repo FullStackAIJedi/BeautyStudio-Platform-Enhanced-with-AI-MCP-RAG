@@ -1,34 +1,44 @@
 ﻿namespace Salon.Application.Portfolio.Commands.Vote
 {
+     
     using MediatR;
-
     using SharedKernel.Results;
+    using Microsoft.Extensions.Logging;
     using SharedKernel.Security;
 
     public class VotePortfolioCommandHandler : IRequestHandler<VotePortfolioCommand, Result>
     {
         private readonly IPortfolioRepository portfolioRepository;
         private readonly ICurrentUser currentUser;
+        private readonly ILogger<VotePortfolioCommandHandler> logger;
 
         public VotePortfolioCommandHandler(
-            IPortfolioRepository portfolioRepository,
-            ICurrentUser currentUser)
+                    IPortfolioRepository portfolioRepository,
+                    ICurrentUser currentUser,
+                    ILogger<VotePortfolioCommandHandler> logger)
         {
             this.portfolioRepository = portfolioRepository;
             this.currentUser = currentUser;
+            this.logger = logger;
         }
 
-        public async Task<Result> Handle(
-            VotePortfolioCommand request,
-            CancellationToken cancellationToken)
+        public async Task<Result> Handle(VotePortfolioCommand request, CancellationToken cancellationToken)
         {
-            var item = await this.portfolioRepository.Find(request.PortfolioItemId, cancellationToken);
-            if (item == null) return "Portfolio item not found.";
+            var itemResult = await this.portfolioRepository.Find(request.PortfolioItemId, cancellationToken);
+            if (itemResult.IsFailure) return itemResult;
 
+            var item = itemResult.Value;
             item.ApplyVote(this.currentUser.UserId, request.Vote);
 
             await this.portfolioRepository.Save(item, cancellationToken);
-            return Result.Success;
+
+            this.logger.LogInformation(
+                 "Portfolio vote recorded. UserId: {UserId}, PortfolioItemId: {PortfolioItemId}, Vote: {Vote}",
+                 this.currentUser.UserId,
+                 request.PortfolioItemId,
+                 request.Vote);
+
+            return Result.Success();
         }
     }
 }

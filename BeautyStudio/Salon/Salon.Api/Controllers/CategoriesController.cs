@@ -1,19 +1,21 @@
 ﻿namespace Salon.Api.Controllers
-{
-    using MediatR;
+{ 
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+
+    using MediatR;
+
     using Salon.Application.Categories.Commands.Create;
     using Salon.Application.Categories.Commands.Delete;
     using Salon.Application.Categories.Commands.Edit;
+
     using Salon.Application.Categories.Queries.Search;
 
     [ApiController]
     [Route("api/salon/categories")]
-    public class CategoriesController : ControllerBase
+    public class CategoriesController : BaseApiController
     {
         private readonly IMediator mediator;
-
         public CategoriesController(IMediator mediator) => this.mediator = mediator;
 
         /// <summary>
@@ -23,7 +25,7 @@
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> Search([FromQuery] SearchCategoriesQuery query)
-            => Ok(await this.mediator.Send(query));
+            => HandleResult(await this.mediator.Send(query));
 
         /// <summary>
         /// Creates a new category.
@@ -32,10 +34,7 @@
         [HttpPost]
         [Authorize(Policy = "BossOnly")]
         public async Task<IActionResult> Create([FromBody] CreateCategoryCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return Ok(result);
-        }
+            => HandleResult(await this.mediator.Send(command));
 
         /// <summary>
         /// Updates an existing category.
@@ -46,9 +45,9 @@
         public async Task<IActionResult> Edit(int id, [FromBody] EditCategoryCommand command)
         {
             command.Id = id;
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
+            return HandleResult(await this.mediator.Send(command));
         }
+
         /// <summary>
         /// Deletes an existing category.
         /// Only users with the Boss role are authorized.
@@ -56,10 +55,6 @@
         [HttpDelete("{id:int}")]
         [Authorize(Policy = "BossOnly")]
         public async Task<IActionResult> Delete(int id)
-        {
-            var result = await this.mediator.Send(new DeleteCategoryCommand { Id = id });
-
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
-        }
+            => HandleResult(await this.mediator.Send(new DeleteCategoryCommand { Id = id }));
     }
 }

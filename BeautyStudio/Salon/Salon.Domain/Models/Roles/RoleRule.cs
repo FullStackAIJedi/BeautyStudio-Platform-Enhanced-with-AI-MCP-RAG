@@ -2,7 +2,7 @@
 {
     public class RoleRule
     {
-        public RoleRule(int roleId, int type, int code)
+        internal RoleRule(int roleId, int type, int code)
         {
             this.RoleId = roleId;
             this.Type = type;

@@ -1,24 +1,31 @@
 ﻿namespace Salon.Application.Locations.Commands.Create
-{
+{ 
     using MediatR;
+    using Microsoft.Extensions.Logging;
     using Salon.Domain.Factories.Locations;
+    using SharedKernel.Results;
+    using SharedKernel.Security;
 
-    public class CreateLocationCommandHandler : IRequestHandler<CreateLocationCommand, CreateLocationOutputModel>
+    public class CreateLocationCommandHandler : IRequestHandler<CreateLocationCommand, Result<CreateLocationOutputModel>>
     {
         private readonly ILocationRepository locationRepository;
         private readonly ILocationFactory locationFactory;
+        private readonly ICurrentUser currentUser;
+        private readonly ILogger<CreateLocationCommandHandler> logger;
 
         public CreateLocationCommandHandler(
-            ILocationRepository locationRepository,
-            ILocationFactory locationFactory)
+                    ILocationRepository locationRepository,
+                    ILocationFactory locationFactory,
+                    ICurrentUser currentUser,
+                    ILogger<CreateLocationCommandHandler> logger)
         {
             this.locationRepository = locationRepository;
             this.locationFactory = locationFactory;
+            this.currentUser = currentUser;
+            this.logger = logger;
         }
 
-        public async Task<CreateLocationOutputModel> Handle(
-            CreateLocationCommand request,
-            CancellationToken cancellationToken)
+        public async Task<Result<CreateLocationOutputModel>> Handle(CreateLocationCommand request, CancellationToken cancellationToken)
         {
             var location = this.locationFactory
                 .WithName(request.Name)
@@ -31,7 +38,12 @@
 
             await this.locationRepository.Save(location, cancellationToken);
 
-            return new CreateLocationOutputModel(location.Id);
+            this.logger.LogInformation(
+                "Location created. ActorUserId: {ActorUserId}, LocationId: {LocationId}",
+                this.currentUser.UserId,
+                location.Id);
+
+            return Result<CreateLocationOutputModel>.Success(new CreateLocationOutputModel(location.Id));
         }
     }
 }

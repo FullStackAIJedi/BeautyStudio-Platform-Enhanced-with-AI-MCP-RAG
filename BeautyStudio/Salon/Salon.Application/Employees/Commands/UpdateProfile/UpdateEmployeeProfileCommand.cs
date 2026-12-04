@@ -5,9 +5,14 @@
 
     public class UpdateEmployeeProfileCommand : IRequest<Result>
     {
-        public string FirstName { get; set; } = default!;
-        public string LastName { get; set; } = default!;
-        public string Bio { get; set; } = default!;
-        public string ProfilePhotoUrl { get; set; } = default!;
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+        public string? Bio { get; set; }
+        public string? ProfilePhotoUrl { get; set; }
+
+        public int? ExperienceYears { get; set; }
+        public int? EmploymentStatus { get; set; }
+        public bool? CanReceiveAppointments { get; set; }
+        public bool? IsVisibleInBooking { get; set; }
     }
 }

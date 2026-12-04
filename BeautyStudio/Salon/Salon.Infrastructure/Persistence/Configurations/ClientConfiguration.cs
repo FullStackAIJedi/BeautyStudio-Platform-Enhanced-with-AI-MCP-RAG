@@ -19,6 +19,10 @@
                 .IsRequired()
                 .HasMaxLength(50);
 
+            builder.Property(c => c.Avatar)
+                .IsRequired()
+                .HasMaxLength(500);
+
             builder.Property(c => c.Email)
                 .HasMaxLength(100);
 

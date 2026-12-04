@@ -7,12 +7,9 @@
         where TDbContext : DbContext
         where TEntity : class, IAggregateRoot
     {
-        protected DataRepository(TDbContext db) => this.Data = db;
-
-        protected TDbContext Data { get; }
-
-        protected IQueryable<TEntity> All() => this.Data.Set<TEntity>();
-
+        protected DataRepository(TDbContext db) => this.Data = db; 
+        protected TDbContext Data { get; } 
+        protected IQueryable<TEntity> All() => this.Data.Set<TEntity>(); 
         public async Task Save(TEntity entity, CancellationToken cancellationToken = default)
         {
             this.Data.Update(entity);

@@ -25,6 +25,16 @@
             builder.Property(s => s.IsActive)
                 .IsRequired();
 
+            builder.HasMany<EmployeeService>()
+                .WithOne(es => es.Service)
+                .HasForeignKey(es => es.ServiceId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(s => s.Category)
+                .WithMany()
+                .HasForeignKey(s => s.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasIndex(s => s.Name);
             builder.HasIndex(s => s.CategoryId);
         }

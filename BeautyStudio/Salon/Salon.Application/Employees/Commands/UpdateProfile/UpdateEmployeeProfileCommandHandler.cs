@@ -1,34 +1,58 @@
 ﻿namespace Salon.Application.Employees.Commands.UpdateProfile
 {
+    using Microsoft.Extensions.Logging;
     using MediatR;
-     
+
     using SharedKernel.Results;
     using SharedKernel.Security;
 
-    public class UpdateEmployeeProfileCommandHandler : IRequestHandler<UpdateEmployeeProfileCommand, Result>
+    public class UpdateEmployeeProfileCommandHandler : 
+        IRequestHandler<UpdateEmployeeProfileCommand, Result>
     {
         private readonly IEmployeeRepository employeeRepository;
-        private readonly ICurrentUser currentUser;
+        private readonly ICurrentUser currentUser; 
+        private readonly ILogger<UpdateEmployeeProfileCommandHandler> logger;
 
         public UpdateEmployeeProfileCommandHandler(
             IEmployeeRepository employeeRepository,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            ILogger<UpdateEmployeeProfileCommandHandler> logger)
         {
             this.employeeRepository = employeeRepository;
             this.currentUser = currentUser;
+            this.logger = logger;
         }
 
         public async Task<Result> Handle(
-            UpdateEmployeeProfileCommand request,
+            UpdateEmployeeProfileCommand request, 
             CancellationToken cancellationToken)
         {
-            var employee = await this.employeeRepository.FindByUserId(this.currentUser.UserId, cancellationToken);
-            if (employee == null) return "Employee profile not found.";
+            var findResult = await employeeRepository
+                .FindByUserId(this.currentUser.UserId, cancellationToken);
 
-            employee.UpdateProfile(request.FirstName, request.LastName, request.Bio, request.ProfilePhotoUrl);
+            if (findResult.IsFailure) 
+                return findResult; 
 
-            await this.employeeRepository.Save(employee, cancellationToken);
-            return Result.Success;
+            var employee = findResult.Value; 
+
+            employee.UpdateProfile(
+                request.FirstName,
+                request.LastName,
+                request.Bio,
+                request.ProfilePhotoUrl,
+                request.ExperienceYears,
+                request.EmploymentStatus,
+                request.CanReceiveAppointments,
+                request.IsVisibleInBooking);
+
+            await employeeRepository.Save(employee, cancellationToken);
+
+            logger.LogInformation(
+                "Employee profile updated. ActorUserId: {ActorUserId}, EmployeeId: {EmployeeId}",
+                currentUser.UserId,
+                employee.Id);
+
+            return Result.Success();
         }
     }
 }

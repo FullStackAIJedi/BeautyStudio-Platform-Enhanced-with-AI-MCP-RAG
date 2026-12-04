@@ -1,34 +1,38 @@
 ﻿namespace Salon.Application.Appointments.Queries.AllAppointments
 {
+     
     using MediatR;
+    using Microsoft.Extensions.Logging;
     using Salon.Application.Appointments.Queries.Common;
     using Salon.Domain.Specifications.Appointments;
+    using SharedKernel.Results;
 
-    public class AllAppointmentsQueryHandler : IRequestHandler<AllAppointmentsQuery, AllAppointmentsOutputModel>
+    public class AllAppointmentsQueryHandler : IRequestHandler<AllAppointmentsQuery, Result<AllAppointmentsOutputModel>>
     {
         private const int AppointmentsPerPage = 20;
+        private readonly IAppointmentRepository appointmentRepository; 
 
-        private readonly IAppointmentRepository appointmentRepository;
-
-        public AllAppointmentsQueryHandler(IAppointmentRepository appointmentRepository)
-            => this.appointmentRepository = appointmentRepository;
-
-        public async Task<AllAppointmentsOutputModel> Handle(
-            AllAppointmentsQuery request,
-            CancellationToken cancellationToken)
+        public AllAppointmentsQueryHandler(
+            IAppointmentRepository appointmentRepository, 
+            ILogger<AllAppointmentsQueryHandler> logger)
+                => this.appointmentRepository = appointmentRepository; 
+       
+        public async Task<Result<AllAppointmentsOutputModel>> Handle(AllAppointmentsQuery request, CancellationToken cancellationToken)
         {
-            var specification = new AppointmentByDateRangeSpecification(request.FromDate, request.ToDate)
+            var spec = new AppointmentByDateRangeSpecification(request.FromDate, request.ToDate)
                 .And(new AppointmentByEmployeeSpecification(request.EmployeeId));
 
             var skip = (request.Page - 1) * AppointmentsPerPage;
 
-            var listings = await this.appointmentRepository.GetListings<AppointmentOutputModel>(
-                specification, skip, AppointmentsPerPage, cancellationToken);
+            var listingsResult = await this.appointmentRepository.GetListings<AppointmentOutputModel>(spec, skip, AppointmentsPerPage, cancellationToken);
+            var totalResult = await this.appointmentRepository.Total(spec, cancellationToken);
 
-            var total = await this.appointmentRepository.Total(specification, cancellationToken);
-            var totalPages = (int)Math.Ceiling((double)total / AppointmentsPerPage);
+            if (listingsResult.IsFailure) return Result<AllAppointmentsOutputModel>.Failure(listingsResult.Errors.ToArray());
+            if (totalResult.IsFailure) return Result<AllAppointmentsOutputModel>.Failure(totalResult.Errors.ToArray());
 
-            return new AllAppointmentsOutputModel(listings, request.Page, totalPages);
+            var totalPages = (int)Math.Ceiling((double)totalResult.Value / AppointmentsPerPage);
+
+            return Result<AllAppointmentsOutputModel>.Success(new AllAppointmentsOutputModel(listingsResult.Value, request.Page, totalPages));
         }
     }
 }

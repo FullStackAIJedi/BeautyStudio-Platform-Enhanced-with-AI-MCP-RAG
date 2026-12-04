@@ -1,23 +1,44 @@
 ﻿namespace Salon.Application.Services.Queries.Search
 { 
-    using MediatR;
-
+    using MediatR; 
     using Salon.Application.Services.Queries.Common;
-    using static Salon.Application.Services.Queries.Common.ServicesQuery;
+    using Salon.Domain.Specifications.Services;
+    using SharedKernel.Results;
 
-    public class SearchServicesQueryHandler : ServicesQueryHandler, IRequestHandler<SearchServicesQuery, SearchServicesOutputModel>
+    public class SearchServicesQueryHandler : 
+        IRequestHandler<SearchServicesQuery, Result<SearchServicesOutputModel>>
     {
-        public SearchServicesQueryHandler(IServiceRepository serviceRepository)
-            : base(serviceRepository) { }
-
-        public async Task<SearchServicesOutputModel> Handle(
-            SearchServicesQuery request,
+        private const int ServicesPerPage = 10;
+        private readonly IServiceRepository serviceRepository; 
+        public SearchServicesQueryHandler(IServiceRepository serviceRepository) 
+            => this.serviceRepository = serviceRepository;
+     
+        public async Task<Result<SearchServicesOutputModel>> Handle(
+            SearchServicesQuery request, 
             CancellationToken cancellationToken)
         {
-            var listings = await base.GetServiceListings<ServiceOutputModel>(request, cancellationToken);
-            var totalPages = await base.GetTotalPages(request, cancellationToken);
+            var spec = new ServiceByNameSpecification(request.Search);
+            var skip = (request.Page - 1) * ServicesPerPage;
 
-            return new SearchServicesOutputModel(listings, request.Page, totalPages);
+            var listingsResult = await this.serviceRepository
+                .GetListings<ServiceOutputModel>(spec, skip, ServicesPerPage, cancellationToken);
+
+            var totalResult = await this.serviceRepository.Total(spec, cancellationToken);
+
+            if (listingsResult.IsFailure) return Result<SearchServicesOutputModel>
+                    .Failure(listingsResult.Errors.ToArray());
+
+            if (totalResult.IsFailure) return Result<SearchServicesOutputModel>
+                    .Failure(totalResult.Errors.ToArray());
+
+            var totalPages = (int)Math.Ceiling(
+                (double)totalResult.Value / ServicesPerPage);
+
+            return Result<SearchServicesOutputModel>
+                .Success(new SearchServicesOutputModel(
+                    listingsResult.Value, 
+                    request.Page, 
+                    totalPages));
         }
     }
 }

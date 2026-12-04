@@ -1,6 +1,6 @@
 ﻿namespace Salon.Application.Admin.Commands.AssignRole
-{
-    using MediatR; 
+{ 
+    using MediatR;
     using SharedKernel.Results;
 
     public class AssignRoleCommand : IRequest<Result>

@@ -5,7 +5,7 @@
 
     public class Payment : Entity<int>, IAggregateRoot
     {
-        public Payment(int cartId, decimal amount, string idempotencyKey)
+        internal Payment(int cartId, decimal amount, string idempotencyKey)
         {
             if (amount <= 0) throw new InvalidPaymentException("Amount must be positive.");
             this.CartId = cartId;

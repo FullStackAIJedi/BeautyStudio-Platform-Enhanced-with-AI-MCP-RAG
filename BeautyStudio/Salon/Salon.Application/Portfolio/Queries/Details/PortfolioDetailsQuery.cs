@@ -1,9 +1,10 @@
 ﻿namespace Salon.Application.Portfolio.Queries.Details
-{
+{ 
     using MediatR;
-    using Salon.Application.Common;
+    using SharedKernel.Results;
 
-    public class PortfolioDetailsQuery : EntityCommand<int>, IRequest<PortfolioDetailsOutputModel>
+    public class PortfolioDetailsQuery : IRequest<Result<PortfolioDetailsOutputModel>>
     {
+        public int Id { get; set; }
     }
 }

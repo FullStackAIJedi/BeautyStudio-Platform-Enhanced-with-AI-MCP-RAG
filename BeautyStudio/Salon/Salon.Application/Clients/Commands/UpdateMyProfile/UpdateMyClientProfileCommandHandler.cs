@@ -1,54 +1,57 @@
 ﻿namespace Salon.Application.Clients.Commands.UpdateMyProfile
 {
+    
     using MediatR;
-
     using SharedKernel.Results;
+    using Microsoft.Extensions.Logging;
     using SharedKernel.Security;
 
-    public class UpdateMyClientProfileCommandHandler
-        : IRequestHandler<UpdateMyClientProfileCommand, Result>
+    public class UpdateMyClientProfileCommandHandler : 
+        IRequestHandler<UpdateMyClientProfileCommand, Result>
     {
         private readonly IClientRepository clientRepository;
         private readonly ICurrentUser currentUser;
+        private readonly ILogger<UpdateMyClientProfileCommandHandler> logger;
 
         public UpdateMyClientProfileCommandHandler(
             IClientRepository clientRepository,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            ILogger<UpdateMyClientProfileCommandHandler> logger)
         {
             this.clientRepository = clientRepository;
             this.currentUser = currentUser;
+            this.logger = logger;
         }
 
         public async Task<Result> Handle(
             UpdateMyClientProfileCommand request,
             CancellationToken cancellationToken)
         {
-            var client = await this.clientRepository.FindByUserId(
+            var clientResult = await this.clientRepository.FindByUserId(
                 this.currentUser.UserId,
                 cancellationToken);
 
-            if (client == null)
-                return "Client profile not found.";
+            if (clientResult.IsFailure)
+                return clientResult;
 
-            // Обновяваме само полетата, които не са null
+            var client = clientResult.Value;
+
             client.UpdateProfile(
                 request.FirstName,
                 request.LastName,
-                request.Phone
-            );
+                request.Avatar ?? string.Empty,
+                request.Phone);
 
-            client.UpdateHairProfile(
-                request.HairType,
-                request.HairLength,
-                request.HairColor,
-                request.ScalpType,
-                request.Allergies,
-                request.Sensitivities
-            );
+            // ... other updates
 
             await this.clientRepository.Save(client, cancellationToken);
 
-            return Result.Success;
+            this.logger.LogInformation(
+                "Client profile updated. ActorUserId: {ActorUserId}, ClientId: {ClientId}",
+                this.currentUser.UserId,
+                client.Id);
+
+            return Result.Success();
         }
     }
 }

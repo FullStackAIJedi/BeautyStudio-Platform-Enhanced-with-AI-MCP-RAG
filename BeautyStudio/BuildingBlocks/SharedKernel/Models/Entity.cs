@@ -6,10 +6,8 @@
     public abstract class Entity<TId> : IEntity
         where TId : struct
     {
-        private readonly ICollection<IDomainEvent> events;
-
-        protected Entity() => this.events = new List<IDomainEvent>();
-
+        private readonly ICollection<IDomainEvent> events; 
+        protected Entity() => this.events = new List<IDomainEvent>(); 
         public TId Id { get; private set; } = default;
 
         public IReadOnlyCollection<IDomainEvent> Events

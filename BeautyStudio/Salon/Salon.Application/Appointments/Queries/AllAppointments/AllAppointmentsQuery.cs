@@ -1,8 +1,10 @@
 ﻿namespace Salon.Application.Appointments.Queries.AllAppointments
 { 
     using MediatR;
+    using SharedKernel.Results;
+    using System;
 
-    public class AllAppointmentsQuery : IRequest<AllAppointmentsOutputModel>
+    public class AllAppointmentsQuery : IRequest<Result<AllAppointmentsOutputModel>>
     {
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }

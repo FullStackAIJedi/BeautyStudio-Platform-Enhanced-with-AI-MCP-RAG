@@ -1,10 +1,10 @@
 ﻿namespace Salon.Application.Locations.Commands.Delete
-{
+{ 
     using MediatR;
-
-    using Salon.Application.Common;
     using SharedKernel.Results;
 
-    public class DeleteLocationCommand : EntityCommand<int>, IRequest<Result>
-    { }
+    public class DeleteLocationCommand : IRequest<Result>
+    {
+        public int Id { get; set; }
+    }
 }

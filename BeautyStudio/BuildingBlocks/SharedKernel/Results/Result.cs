@@ -2,46 +2,27 @@
 {
     public class Result
     {
-        private readonly List<string> errors;
-
-        internal Result(bool succeeded, List<string> errors)
+        protected Result(bool isSuccess, IReadOnlyList<Error> errors)
         {
-            this.Succeeded = succeeded;
-            this.errors = errors;
+            IsSuccess = isSuccess;
+            Errors = errors;
         }
 
-        public bool Succeeded { get; }
+        public bool IsSuccess { get; }
+        public bool IsFailure => !IsSuccess;
+        public IReadOnlyList<Error> Errors { get; }
 
-        public List<string> Errors
-            => this.Succeeded ? new List<string>() : this.errors;
+        public static Result Success() => new(true, Array.Empty<Error>());
+        public static Result Failure(params Error[] errors) => new(false, CreateErrorList(errors));
 
-        public static Result Success => new(true, new List<string>());
-        public static Result Failure(IEnumerable<string> errors) => new(false, errors.ToList());
-
-        public static implicit operator Result(string error) => Failure(new List<string> { error });
-        public static implicit operator Result(List<string> errors) => Failure(errors);
-        public static implicit operator Result(bool success) => success ? Success : Failure(new[] { "Unsuccessful operation." });
-        public static implicit operator bool(Result result) => result.Succeeded;
+        protected static IReadOnlyList<Error> CreateErrorList(Error[] errors)
+        {
+            ArgumentNullException.ThrowIfNull(errors);
+            if (errors.Length == 0) throw new ArgumentException("At least one error is required.", nameof(errors));
+            if (errors.Any(error => error is null)) throw new ArgumentException("Errors cannot contain null values.", nameof(errors));
+            var errorType = errors[0].Type;
+            if (errors.Any(error => error.Type != errorType)) throw new ArgumentException("All errors must have the same ErrorType.", nameof(errors));
+            return Array.AsReadOnly(errors.ToArray());
+        }
     }
-
-    public class Result<TData> : Result
-    {
-        private readonly TData data;
-
-        private Result(bool succeeded, TData data, List<string> errors)
-            : base(succeeded, errors) => this.data = data;
-
-        public TData Data
-            => this.Succeeded
-                ? this.data
-                : throw new InvalidOperationException($"{nameof(this.Data)} is not available with a failed result.");
-
-        public static Result<TData> SuccessWith(TData data) => new(true, data, new List<string>());
-        public new static Result<TData> Failure(IEnumerable<string> errors) => new(false, default!, errors.ToList());
-
-        public static implicit operator Result<TData>(string error) => Failure(new List<string> { error });
-        public static implicit operator Result<TData>(List<string> errors) => Failure(errors);
-        public static implicit operator Result<TData>(TData data) => SuccessWith(data);
-        public static implicit operator bool(Result<TData> result) => result.Succeeded;
-    } 
 }

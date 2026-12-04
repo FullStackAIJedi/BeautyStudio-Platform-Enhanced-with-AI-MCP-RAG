@@ -1,24 +1,42 @@
 ﻿namespace Identity.Application.Commands.RegisterClient
-{
-    using Identity.Application.Common;
+{ 
+    using Microsoft.Extensions.Logging;
     using MediatR;
 
-    public class RegisterClientCommandHandler : IRequestHandler<RegisterClientCommand, Result<RegisterClientOutputModel>>
+    using Identity.Application.Common;
+    using SharedKernel.Results;
+
+    public class RegisterClientCommandHandler 
+        : IRequestHandler<RegisterClientCommand, Result<RegisterClientOutputModel>>
     {
         private readonly IIdentity identity;
+        private readonly ILogger<RegisterClientCommandHandler> logger;
 
-        public RegisterClientCommandHandler(IIdentity identity) => this.identity = identity;
-
+        public RegisterClientCommandHandler(
+            IIdentity identity,
+            ILogger<RegisterClientCommandHandler> logger)
+        {
+            this.identity = identity;
+            this.logger = logger;
+        }
         public async Task<Result<RegisterClientOutputModel>> Handle(
             RegisterClientCommand request,
             CancellationToken cancellationToken)
         {
             var result = await this.identity.RegisterClient(request);
 
-            if (!result.Succeeded)
-                return Result<RegisterClientOutputModel>.Failure(result.Errors);
+            if (result.IsFailure)
+            {
+                return Result<RegisterClientOutputModel>.Failure(
+                    result.Errors.ToArray());
+            }
 
-            return new RegisterClientOutputModel(result.Data.UserId);
+            this.logger.LogInformation(
+                "Client registered successfully. UserId: {UserId}",
+                result.Value.UserId);
+
+            return Result<RegisterClientOutputModel>.Success(
+                new RegisterClientOutputModel(result.Value.UserId));
         }
     }
 }

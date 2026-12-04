@@ -1,24 +1,22 @@
 ﻿namespace Shop.Application.Payments.Queries.GetPaymentById
 {
+     
     using MediatR;
-    using SharedKernel.Exceptions; 
+    using SharedKernel.Results;
 
-    public class GetPaymentByIdQueryHandler
-        : IRequestHandler<GetPaymentByIdQuery, PaymentDetailsOutputModel>
+    public class GetPaymentByIdQueryHandler : IRequestHandler<GetPaymentByIdQuery, Result<PaymentDetailsOutputModel>>
     {
-        private readonly IPaymentRepository paymentRepository;
-
-        public GetPaymentByIdQueryHandler(IPaymentRepository paymentRepository)
+        private readonly IPaymentRepository paymentRepository; 
+        public GetPaymentByIdQueryHandler(IPaymentRepository paymentRepository) 
             => this.paymentRepository = paymentRepository;
 
-        public async Task<PaymentDetailsOutputModel> Handle(
-            GetPaymentByIdQuery request,
-            CancellationToken cancellationToken)
+        public async Task<Result<PaymentDetailsOutputModel>> Handle(GetPaymentByIdQuery request, CancellationToken cancellationToken)
         {
-            var payment = await this.paymentRepository.Find(request.Id, cancellationToken);
-            if (payment == null) throw new NotFoundException(nameof(GetPaymentByIdQuery), request.Id);
+            var paymentResult = await this.paymentRepository.Find(request.Id, cancellationToken);
+            if (paymentResult.IsFailure) return Result<PaymentDetailsOutputModel>.Failure(paymentResult.Errors.ToArray());
 
-            return new PaymentDetailsOutputModel
+            var payment = paymentResult.Value;
+            return Result<PaymentDetailsOutputModel>.Success(new PaymentDetailsOutputModel
             {
                 Id = payment.Id,
                 CartId = payment.CartId,
@@ -27,7 +25,7 @@
                 IdempotencyKey = payment.IdempotencyKey,
                 CreatedAt = payment.CreatedAt,
                 CompletedAt = payment.CompletedAt
-            };
+            });
         }
     }
 }

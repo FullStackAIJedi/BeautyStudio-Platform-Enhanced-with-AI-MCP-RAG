@@ -1,9 +1,10 @@
 ﻿namespace Salon.Application.Employees.Queries.Details
-{
+{ 
     using MediatR;
-    using Salon.Application.Common;
+    using SharedKernel.Results;
 
-    public class EmployeeDetailsQuery : EntityCommand<int>, IRequest<EmployeeDetailsOutputModel>
+    public class EmployeeDetailsQuery : IRequest<Result<EmployeeDetailsOutputModel>>
     {
+        public int Id { get; set; }
     }
 }

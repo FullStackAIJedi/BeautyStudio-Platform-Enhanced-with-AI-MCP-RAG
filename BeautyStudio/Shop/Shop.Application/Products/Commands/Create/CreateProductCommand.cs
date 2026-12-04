@@ -1,8 +1,9 @@
 ﻿namespace Shop.Application.Products.Commands.Create
-{
+{ 
     using MediatR;
+    using SharedKernel.Results;
 
-    public class CreateProductCommand : IRequest<CreateProductOutputModel>
+    public class CreateProductCommand : IRequest<Result<CreateProductOutputModel>>
     {
         public string Name { get; set; } = default!;
         public string Description { get; set; } = default!;

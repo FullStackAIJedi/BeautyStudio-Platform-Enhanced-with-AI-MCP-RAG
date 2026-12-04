@@ -3,14 +3,20 @@
     using MediatR;
 
     using Salon.Application.Employees.Queries.Common;
-    using Salon.Application.Services;
+    using SharedKernel.Results;
 
-    public class GetServiceEmployeesQueryHandler : IRequestHandler<GetServiceEmployeesQuery, IEnumerable<EmployeeOutputModel>>
+    internal class GetServiceEmployeesQueryHandler
+        : IRequestHandler<GetServiceEmployeesQuery, Result<IEnumerable<EmployeeOutputModel>>>
     {
-        private readonly IServiceRepository serviceRepository;
-        public GetServiceEmployeesQueryHandler(IServiceRepository serviceRepository) => this.serviceRepository = serviceRepository;
+        private readonly IEmployeeRepository repository; 
+        public GetServiceEmployeesQueryHandler(IEmployeeRepository repository)
+            => this.repository = repository;
 
-        public async Task<IEnumerable<EmployeeOutputModel>> Handle(GetServiceEmployeesQuery request, CancellationToken cancellationToken)
-            => await this.serviceRepository.GetServiceEmployees(request.ServiceId, cancellationToken);
+        public async Task<Result<IEnumerable<EmployeeOutputModel>>> Handle(
+            GetServiceEmployeesQuery request,
+            CancellationToken cancellationToken)
+            => await this.repository.GetServiceEmployees(
+                request.ServiceId,
+                cancellationToken);
     }
 }

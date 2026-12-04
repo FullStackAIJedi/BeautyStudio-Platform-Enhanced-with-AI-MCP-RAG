@@ -1,8 +1,8 @@
 ﻿namespace Salon.Application.Employees.Commands.DeleteCertifications
 {
-    using MediatR;
- 
     using System.Collections.Generic;
+    using MediatR;
+
     using SharedKernel.Results;
 
     public class DeleteEmployeeCertificationsCommand : IRequest<Result>

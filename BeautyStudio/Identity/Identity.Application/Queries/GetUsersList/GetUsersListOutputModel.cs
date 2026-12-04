@@ -3,7 +3,7 @@
     public class GetUsersListOutputModel
     {
         public GetUsersListOutputModel(
-            IEnumerable<UserListItemOutputModel> users,
+            IEnumerable<ListItemOutputModel> users,
             int page,
             int totalPages)
         {
@@ -12,7 +12,7 @@
             this.TotalPages = totalPages;
         }
 
-        public IEnumerable<UserListItemOutputModel> Users { get; }
+        public IEnumerable<ListItemOutputModel> Users { get; }
         public int Page { get; }
         public int TotalPages { get; }
     } 

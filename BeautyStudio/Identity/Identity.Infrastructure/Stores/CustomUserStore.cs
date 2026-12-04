@@ -1,10 +1,10 @@
 ﻿namespace Identity.Infrastructure.Stores
 {
-    using Microsoft.AspNetCore.Identity;
-    using Microsoft.EntityFrameworkCore;
-
+    using Identity.Domain.Factories.UserRoles;
     using Identity.Domain.Models;
     using Identity.Infrastructure.Persistence;
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.EntityFrameworkCore;
  
     public class CustomUserStore :
         IUserPasswordStore<ApplicationUser>,
@@ -88,8 +88,13 @@
         {
             var role = await this.db.Roles.FirstOrDefaultAsync(r => r.Name == roleName, cancellationToken);
             if (role == null) throw new InvalidOperationException($"Role '{roleName}' not found.");
+            
+            var userRole = new UserRoleFactory()
+                .WithUserId(user.Id)
+                .WithRoleId(role.Id)
+                .Build();
 
-            this.db.UserRoles.Add(new UserRole(user.Id, role.Id));
+            this.db.UserRoles.Add(userRole);
             await this.db.SaveChangesAsync(cancellationToken);
         }
 

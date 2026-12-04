@@ -1,34 +1,56 @@
 ﻿namespace Salon.Application.Employees.Queries.Search
-{
+{ 
+    using Microsoft.Extensions.Logging;
+
     using MediatR;
+
     using Salon.Application.Employees.Queries.Common;
     using Salon.Domain.Specifications.Employees;
+    using SharedKernel.Results;
 
-    public class SearchEmployeesQueryHandler : IRequestHandler<SearchEmployeesQuery, SearchEmployeesOutputModel>
+    public class SearchEmployeesQueryHandler : 
+        IRequestHandler<SearchEmployeesQuery, Result<SearchEmployeesOutputModel>>
     {
         private const int EmployeesPerPage = 10;
-
         private readonly IEmployeeRepository employeeRepository;
+        private readonly ILogger<SearchEmployeesQueryHandler> _logger;
 
-        public SearchEmployeesQueryHandler(IEmployeeRepository employeeRepository)
-            => this.employeeRepository = employeeRepository;
+        public SearchEmployeesQueryHandler(
+            IEmployeeRepository employeeRepository, 
+            ILogger<SearchEmployeesQueryHandler> logger)
+        {
+            this.employeeRepository = employeeRepository;
+            this._logger = logger;
+        }
 
-        public async Task<SearchEmployeesOutputModel> Handle(
-            SearchEmployeesQuery request,
+        public async Task<Result<SearchEmployeesOutputModel>> Handle(
+            SearchEmployeesQuery request, 
             CancellationToken cancellationToken)
         {
-            var specification = new EmployeeByRoleSpecification(request.RoleId)
+            var spec = new EmployeeByRoleSpecification(request.RoleId)
                 .And(new EmployeeByNameSpecification(request.Search));
 
             var skip = (request.Page - 1) * EmployeesPerPage;
 
-            var listings = await this.employeeRepository.GetListings<EmployeeOutputModel>(
-                specification, skip, EmployeesPerPage, cancellationToken);
+            var listingsResult = await employeeRepository
+                .GetListings<EmployeeOutputModel>(
+                    spec, skip, EmployeesPerPage, cancellationToken);
+            
+            var totalResult = await employeeRepository.Total(spec, cancellationToken);
 
-            var total = await this.employeeRepository.Total(specification, cancellationToken);
-            var totalPages = (int)Math.Ceiling((double)total / EmployeesPerPage);
+            if (listingsResult.IsFailure) 
+                return Result<SearchEmployeesOutputModel>
+                    .Failure(listingsResult.Errors.ToArray());
 
-            return new SearchEmployeesOutputModel(listings, request.Page, totalPages);
+            if (totalResult.IsFailure) 
+                return Result<SearchEmployeesOutputModel>
+                    .Failure(totalResult.Errors.ToArray());
+
+            var totalPages = (int)Math.Ceiling((double)totalResult.Value / EmployeesPerPage);
+
+            return Result<SearchEmployeesOutputModel>
+                .Success(new SearchEmployeesOutputModel(
+                    listingsResult.Value, request.Page, totalPages));
         }
     }
 }

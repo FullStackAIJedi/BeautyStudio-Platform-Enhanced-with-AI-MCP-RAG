@@ -1,9 +1,14 @@
 ﻿namespace Salon.Application.Locations.Queries.Search
-{
+{ 
     using MediatR;
-    using Salon.Application.Locations.Queries.Common;
+    using SharedKernel.Results;
 
-    public class SearchLocationsQuery : LocationsQuery, IRequest<SearchLocationsOutputModel>
+    public class SearchLocationsQuery : IRequest<Result<SearchLocationsOutputModel>>
     {
+        public string? City { get; set; }
+        public string? Country { get; set; }
+        public bool? IsAvailable { get; set; }
+        public string? Search { get; set; }
+        public int Page { get; set; } = 1;
     }
 }

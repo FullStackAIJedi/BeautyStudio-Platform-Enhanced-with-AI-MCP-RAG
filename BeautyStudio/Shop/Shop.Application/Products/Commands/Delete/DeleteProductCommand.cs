@@ -1,5 +1,5 @@
 ﻿namespace Shop.Application.Products.Commands.Delete
-{
+{ 
     using MediatR;
     using SharedKernel.Results;
 

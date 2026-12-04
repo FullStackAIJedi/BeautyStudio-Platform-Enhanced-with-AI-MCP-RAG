@@ -1,86 +1,95 @@
 ﻿namespace Identity.Infrastructure.Persistence.Repositories
 {
+    using Microsoft.EntityFrameworkCore;
+
     using Identity.Application.Queries.GetUsersList;
     using Identity.Application.Users;
     using Identity.Domain.Models;
-    using Microsoft.EntityFrameworkCore;
 
     internal class UserRepository : IUserRepository
     {
-        private readonly IdentityDbContext db;
+        private readonly IdentityDbContext db; 
+        public UserRepository(IdentityDbContext db) 
+            => this.db = db;
 
-        public UserRepository(IdentityDbContext db) => this.db = db;
-
-        public async Task<ApplicationUser> Find(int id, CancellationToken cancellationToken = default)
+        public async Task<ApplicationUser?> Find(
+            int id, 
+            CancellationToken cancellationToken = default)
             => await this.db.Users
                 .Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
                 .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
 
-        public async Task<ApplicationUser> FindByEmail(string email, CancellationToken cancellationToken = default)
+        public async Task<ApplicationUser?> FindEmployees(
+            int id, 
+            CancellationToken cancellationToken = default)
+            => await this.db.Users
+                .AsNoTracking()
+                .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+                .FirstOrDefaultAsync(
+                    u => u.Id == id && u.UserRoles.Any(ur => ur.RoleId > 0),
+                    cancellationToken);
+
+        public async Task<ApplicationUser?> FindByEmail(
+            string email, 
+            CancellationToken cancellationToken = default)
             => await this.db.Users
                 .Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
                 .FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
 
-        public async Task<bool> Exists(string email, CancellationToken cancellationToken = default)
+        public async Task<bool> Exists(
+            string email, 
+            CancellationToken cancellationToken = default)
             => await this.db.Users.AnyAsync(u => u.Email == email, cancellationToken);
 
-        public async Task Save(ApplicationUser user, CancellationToken cancellationToken = default)
+        public async Task Save(
+            ApplicationUser user, 
+            CancellationToken cancellationToken = default)
         {
             this.db.Users.Update(user);
             await this.db.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<IEnumerable<UserListItemOutputModel>> GetListings(
-        string? search,
-        int? roleLevel,
-        int skip,
-        int take,
-        CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<ListItemOutputModel>> GetListings(
+            string? search,
+            int skip,
+            int take,
+            int userRoleId = 1,
+            CancellationToken cancellationToken = default)
         {
             var query = this.db.Users
-                .Include(u => u.UserRoles)
-                .ThenInclude(ur => ur.Role)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.Trim().ToLower();
+                var term = search.Trim();
+
                 query = query.Where(u =>
-                    u.Email.ToLower().Contains(term) ||
-                    u.UserName.ToLower().Contains(term) ||
-                    u.FirstName.ToLower().Contains(term) ||
-                    u.LastName.ToLower().Contains(term));
+                    u.Email.Contains(term) ||
+                    u.UserName.Contains(term) ||
+                    u.FirstName.Contains(term) ||
+                    u.LastName.Contains(term));
             }
 
-            if (roleLevel.HasValue)
+            if (userRoleId == 1)
             {
-                query = query.Where(u =>
-                    u.UserRoles.Any(ur => ur.Role.RoleLevel == roleLevel.Value));
+                query = query.Where(u => u.UserRoles.Any(ur => ur.RoleId == 1));
+            }
+            else
+            {
+                query = query.Where(u => u.UserRoles.Any(ur => ur.RoleId != 1));
             }
 
             return await query
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.Role)
                 .OrderBy(u => u.Id)
                 .Skip(skip)
                 .Take(take)
-                .Select(u => new UserListItemOutputModel
-                {
-                    Id = u.Id,
-                    Email = u.Email,
-                    UserName = u.UserName,
-                    FirstName = u.FirstName,
-                    LastName = u.LastName,
-                    RoleName = u.UserRoles
-                        .Select(ur => ur.Role.Name)
-                        .FirstOrDefault(),
-                    RoleLevel = u.UserRoles
-                        .Select(ur => ur.Role.RoleLevel)
-                        .FirstOrDefault(),
-                    IsActive = u.IsActive,
-                    IsBlocked = u.IsBlocked,
-                    CreatedAt = u.CreatedAt
-                })
+                .Select(u => new ListItemOutputModel(u))
                 .ToListAsync(cancellationToken);
         }
 
@@ -108,6 +117,6 @@
             }
 
             return await query.CountAsync(cancellationToken);
-        }
+        } 
     }
 }

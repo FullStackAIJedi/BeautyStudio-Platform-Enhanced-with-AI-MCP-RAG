@@ -1,9 +1,13 @@
 ﻿namespace Salon.Application.Employees.Queries.GetEmployeeServices
-{
-    using System.Collections.Generic;
-
+{ 
     using MediatR;
+
     using Salon.Application.Services.Queries.Common;
-  
-    public record GetEmployeeServicesQuery(int EmployeeId) : IRequest<IEnumerable<ServiceOutputModel>>;
+    using SharedKernel.Results;
+
+    public class GetEmployeeServicesQuery : 
+        IRequest<Result<IEnumerable<ServiceOutputModel>>>
+    {
+        public int EmployeeId { get; set; }
+    }
 }

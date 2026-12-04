@@ -9,6 +9,7 @@
 
         internal ApplicationUser(
             string email,
+            string avatar,
             string userName,
             string firstName,
             string lastName,
@@ -18,6 +19,7 @@
             this.Validate(email, userName, firstName, lastName);
 
             this.Email = email;
+            this.Avatar = avatar;
             this.UserName = userName;
             this.FirstName = firstName;
             this.LastName = lastName;
@@ -34,6 +36,7 @@
         private ApplicationUser()
         {
             this.Email = default!;
+            this.Avatar = default!;
             this.UserName = default!;
             this.FirstName = default!;
             this.LastName = default!;
@@ -44,6 +47,7 @@
         }
 
         public string Email { get; private set; }
+        public string Avatar { get; private set; }
         public string UserName { get; private set; }
         public string FirstName { get; private set; }
         public string LastName { get; private set; }
@@ -60,21 +64,36 @@
         public bool EmailVerified { get; private set; }
         public bool PhoneVerified { get; private set; }
 
-        public IReadOnlyCollection<UserRole> UserRoles => this.userRoles.ToList().AsReadOnly();
+        //public IReadOnlyCollection<UserRole> UserRoles => this.userRoles.ToList().AsReadOnly();
+        public IReadOnlyCollection<UserRole> UserRoles => this.userRoles;
 
+        public void AddRole(int roleId)
+        {
+            if (roleId < 0)
+                throw new InvalidUserException("RoleId must be positive or 0.");
+
+            if (this.userRoles.Any(x => x.RoleId == roleId))
+                throw new InvalidUserException("User already has this role.");
+
+            this.userRoles.Add(new UserRole(roleId));
+        }
+         
         public void UpdatePassword(string passwordHash)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash);
+
             this.PasswordHash = passwordHash;
             this.UpdatedAt = DateTime.UtcNow;
         }
 
-        public void UpdateProfile(string firstName, string lastName, string phoneNumber)
+        public void UpdateProfile(string firstName, string lastName, string avatar, string phoneNumber)
         {
             this.ValidateName(firstName, nameof(this.FirstName));
             this.ValidateName(lastName, nameof(this.LastName));
 
             this.FirstName = firstName;
             this.LastName = lastName;
+            this.Avatar = avatar;
             this.PhoneNumber = phoneNumber;
             this.UpdatedAt = DateTime.UtcNow;
         }
@@ -84,14 +103,30 @@
             this.LastLoginAt = DateTime.UtcNow;
         }
 
+        //public void Block()
+        //{
+        //    this.IsBlocked = true;
+        //    this.UpdatedAt = DateTime.UtcNow;
+        //}
         public void Block()
         {
+            if (this.IsBlocked)
+                return;
+
             this.IsBlocked = true;
             this.UpdatedAt = DateTime.UtcNow;
         }
 
+        //public void Unblock()
+        //{
+        //    this.IsBlocked = false;
+        //    this.UpdatedAt = DateTime.UtcNow;
+        //}
         public void Unblock()
         {
+            if (!this.IsBlocked)
+                return;
+
             this.IsBlocked = false;
             this.UpdatedAt = DateTime.UtcNow;
         }
@@ -108,8 +143,8 @@
             this.UpdatedAt = DateTime.UtcNow;
         }
 
-        public void AddRole(UserRole role) => this.userRoles.Add(role);
-
+        //public void AddRole(UserRole role) => this.userRoles.Add(role);
+        
         private void Validate(string email, string userName, string firstName, string lastName)
         {
             Guard.ForStringLength<InvalidUserException>(

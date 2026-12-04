@@ -1,7 +1,7 @@
 ﻿namespace Shop.Application.Products.Commands.Edit
-{
+{ 
     using MediatR;
-    using SharedKernel.Results; 
+    using SharedKernel.Results;
 
     public class EditProductCommand : IRequest<Result>
     {

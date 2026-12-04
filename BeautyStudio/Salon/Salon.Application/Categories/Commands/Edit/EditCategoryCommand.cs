@@ -1,5 +1,5 @@
 ﻿namespace Salon.Application.Categories.Commands.Edit
-{
+{  
     using MediatR;
     using SharedKernel.Results;
 

@@ -18,6 +18,7 @@
 
             builder.Property(u => u.FirstName).IsRequired().HasMaxLength(50);
             builder.Property(u => u.LastName).IsRequired().HasMaxLength(50);
+            builder.Property(u => u.Avatar).HasMaxLength(500);
             builder.Property(u => u.PhoneNumber).HasMaxLength(20);
             builder.Property(u => u.PasswordHash).IsRequired();
 

@@ -1,6 +1,6 @@
 ﻿namespace Identity.Application.Commands.AssignRole
-{ 
-    using Identity.Application.Common;
+{
+    using SharedKernel.Results;
     using MediatR;
 
     public class AssignRoleCommand : IRequest<Result>

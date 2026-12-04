@@ -1,6 +1,6 @@
 ﻿namespace Identity.Application.Commands.ChangePassword
-{ 
-    using Identity.Application.Common;
+{
+    using SharedKernel.Results;
     using MediatR;
 
     public class ChangePasswordCommand : IRequest<Result>

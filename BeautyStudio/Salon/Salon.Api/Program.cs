@@ -1,8 +1,11 @@
 using System.Text;
 
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using Serilog;
+
+using Salon.Api.Middleware;
 using Salon.Api.Services;
 using Salon.Application;
 using Salon.Infrastructure;
@@ -10,6 +13,15 @@ using Salon.Infrastructure;
 using SharedKernel.Security;
 
 var builder = WebApplication.CreateBuilder(args);
+ 
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .Enrich.FromLogContext()
+    .Enrich.WithMachineName()
+    .Enrich.WithThreadId()
+    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}")
+    .CreateLogger();
+builder.Host.UseSerilog();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUserService>();
@@ -121,6 +133,9 @@ builder.Services.AddAuthorization(options =>
  
 
 var app = builder.Build();
+
+app.UseMiddleware<RequestLoggingMiddleware>();
+
 
 app.MapHealthChecks("/health");
 

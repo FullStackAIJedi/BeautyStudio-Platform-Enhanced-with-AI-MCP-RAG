@@ -3,19 +3,36 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+ 
+using Serilog;
 
+using Identity.Api.Middleware;
 using Identity.Api.Services;
+
 using Identity.Application;
+using Identity.Application.Common;
+
 using Identity.Domain;
 using Identity.Domain.Models;
+
 using Identity.Infrastructure;
-using Identity.Infrastructure.InitialData;
 using Identity.Infrastructure.Stores;
+using Identity.Infrastructure.Services;
+using Identity.Infrastructure.InitialData;
 
 using SharedKernel.Security;
-
+ 
 var builder = WebApplication.CreateBuilder(args);
 
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .Enrich.FromLogContext()
+    .Enrich.WithMachineName()
+    .Enrich.WithThreadId()
+    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}")
+    .CreateLogger(); 
+builder.Host.UseSerilog();
+  
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUserService>();
 
@@ -109,6 +126,8 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
+app.UseMiddleware<RequestLoggingMiddleware>();
+
 using (var scope = app.Services.CreateScope())
 {
     var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
@@ -125,7 +144,7 @@ if (app.Environment.IsDevelopment())
  
 app.UseCors("AngularPolicy");
  
-app.UseMiddleware<Identity.Api.Middleware.ValidationExceptionHandlerMiddleware>();
+app.UseMiddleware<ValidationExceptionHandlerMiddleware>();
 
 // HTTPS  
 // app.UseHttpsRedirection(); 

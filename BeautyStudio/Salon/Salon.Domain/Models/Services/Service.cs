@@ -1,6 +1,7 @@
 ﻿namespace Salon.Domain.Models.Services
 { 
     using Salon.Domain.Exceptions;
+    using Salon.Domain.Models.Categories;
     using SharedKernel.Models;
 
     public class Service : Entity<int>, IAggregateRoot
@@ -34,6 +35,8 @@
         public decimal Price { get; private set; }
         public int CategoryId { get; private set; }
         public bool IsActive { get; private set; }
+
+        public Category Category { get; private set; } = default!;
 
         public Service UpdateName(string name)
         {

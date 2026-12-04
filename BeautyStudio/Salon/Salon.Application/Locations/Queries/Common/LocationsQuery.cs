@@ -2,8 +2,13 @@
 {
     using Salon.Domain.Models.Locations;
     using Salon.Domain.Specifications.Locations;
-
     using SharedKernel.Models;
+    using SharedKernel.Results;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     public abstract class LocationsQuery
     {
@@ -17,12 +22,11 @@
 
         public abstract class LocationsQueryHandler
         {
-            private readonly ILocationRepository locationRepository;
-
+            private readonly ILocationRepository locationRepository; 
             protected LocationsQueryHandler(ILocationRepository locationRepository)
                 => this.locationRepository = locationRepository;
 
-            protected async Task<IEnumerable<TOutputModel>> GetLocationListings<TOutputModel>(
+            protected async Task<Result<IEnumerable<TOutputModel>>> GetLocationListings<TOutputModel>(
                 LocationsQuery request,
                 CancellationToken cancellationToken = default)
             {
@@ -33,13 +37,18 @@
                     specification, skip, LocationsPerPage, cancellationToken);
             }
 
-            protected async Task<int> GetTotalPages(
+            protected async Task<Result<int>> GetTotalPages(
                 LocationsQuery request,
                 CancellationToken cancellationToken = default)
             {
                 var specification = this.GetSpecification(request);
-                var total = await this.locationRepository.Total(specification, cancellationToken);
-                return (int)Math.Ceiling((double)total / LocationsPerPage);
+                var totalResult = await this.locationRepository.Total(specification, cancellationToken);
+
+                if (totalResult.IsFailure)
+                    return Result<int>.Failure(totalResult.Errors.ToArray());
+
+                var totalPages = (int)Math.Ceiling((double)totalResult.Value / LocationsPerPage);
+                return Result<int>.Success(totalPages);
             }
 
             private Specification<Location> GetSpecification(LocationsQuery request)

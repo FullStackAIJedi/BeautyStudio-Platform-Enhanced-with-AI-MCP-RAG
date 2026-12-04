@@ -1,22 +1,22 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿namespace Salon.Api.Controllers
+{
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    
+    using MediatR;
+ 
+    using Salon.Application.Appointments.Commands.Cancel;
+    using Salon.Application.Appointments.Commands.Create;
+    using Salon.Application.Appointments.Commands.Reschedule;
 
-using MediatR;
+    using Salon.Application.Appointments.Queries.AllAppointments;
+    using Salon.Application.Appointments.Queries.MyAppointments;
 
-using Salon.Application.Appointments.Queries.MyAppointments;
-using Salon.Application.Appointments.Queries.AllAppointments;
-
-using Salon.Application.Appointments.Commands.Create;
-using Salon.Application.Appointments.Commands.Cancel;
-using Salon.Application.Appointments.Commands.Reschedule;
-
-namespace Salon.Api.Controllers
-{ 
     [ApiController]
     [Route("api/salon/appointments")]
-    public class AppointmentsController : ControllerBase
+    public class AppointmentsController : BaseApiController
     {
-        private readonly IMediator mediator; 
+        private readonly IMediator mediator;
         public AppointmentsController(IMediator mediator) => this.mediator = mediator;
 
         /// <summary>
@@ -26,7 +26,7 @@ namespace Salon.Api.Controllers
         [HttpGet("my")]
         [Authorize(Policy = "Authenticated")]
         public async Task<IActionResult> MyAppointments([FromQuery] MyAppointmentsQuery query)
-            => Ok(await this.mediator.Send(query));
+            => HandleResult(await this.mediator.Send(query));
 
         /// <summary>
         /// Retrieves all appointments.
@@ -35,7 +35,7 @@ namespace Salon.Api.Controllers
         [HttpGet]
         [Authorize(Policy = "Management")]
         public async Task<IActionResult> AllAppointments([FromQuery] AllAppointmentsQuery query)
-            => Ok(await this.mediator.Send(query));
+            => HandleResult(await this.mediator.Send(query));
 
         /// <summary>
         /// Creates a new appointment.
@@ -44,10 +44,7 @@ namespace Salon.Api.Controllers
         [HttpPost]
         [Authorize(Policy = "Authenticated")]
         public async Task<IActionResult> Create([FromBody] CreateAppointmentCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return Ok(result);
-        }
+            => HandleResult(await this.mediator.Send(command));
 
         /// <summary>
         /// Cancels an existing appointment.
@@ -56,10 +53,7 @@ namespace Salon.Api.Controllers
         [HttpPost("{id:int}/cancel")]
         [Authorize(Policy = "Authenticated")]
         public async Task<IActionResult> Cancel(int id)
-        {
-            var result = await this.mediator.Send(new CancelAppointmentCommand { Id = id });
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
-        }
+            => HandleResult(await this.mediator.Send(new CancelAppointmentCommand { Id = id }));
 
         /// <summary>
         /// Reschedules an existing appointment.
@@ -70,8 +64,7 @@ namespace Salon.Api.Controllers
         public async Task<IActionResult> Reschedule(int id, [FromBody] RescheduleAppointmentCommand command)
         {
             command.Id = id;
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
+            return HandleResult(await this.mediator.Send(command));
         }
     }
 }

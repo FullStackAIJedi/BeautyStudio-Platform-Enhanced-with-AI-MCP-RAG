@@ -6,7 +6,7 @@
 
     public class ApplicationRole : Entity<int>
     {
-        public ApplicationRole(string name, int roleLevel, string? description = null)
+        internal ApplicationRole(string name, int roleLevel, string? description = null)
         {
             this.Validate(name, roleLevel);
             this.Name = name;

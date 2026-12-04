@@ -1,7 +1,11 @@
 ﻿namespace Salon.Application.Employees.Commands.RemoveEmployeeFromService
-{
+{ 
     using MediatR;
     using SharedKernel.Results;
 
-    public record RemoveEmployeeFromServiceCommand(int ServiceId, int EmployeeId) : IRequest<Result>;
+    public class RemoveEmployeeFromServiceCommand : IRequest<Result>
+    {
+        public int ServiceId { get; set; }
+        public int EmployeeId { get; set; }
+    }
 }

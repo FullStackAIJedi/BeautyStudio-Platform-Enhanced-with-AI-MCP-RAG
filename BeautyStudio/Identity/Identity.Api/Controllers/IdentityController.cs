@@ -1,211 +1,165 @@
 ﻿namespace Identity.Api.Controllers
 {
+    using Microsoft.AspNetCore.Antiforgery;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+
+    using MediatR;
+
     using Identity.Application.Commands.AssignRole;
-    using Identity.Application.Commands.ChangePassword;
+    using Identity.Application.Commands.ChangePassword; 
     using Identity.Application.Commands.EditProfile;
     using Identity.Application.Commands.LoginUser;
     using Identity.Application.Commands.RegisterClient;
     using Identity.Application.Commands.RegisterEmployee;
     using Identity.Application.Commands.RemoveRole;
+    using Identity.Application.Commands.VerifyEmail;
+    using Identity.Application.Commands.VerifyPhone;
+
     using Identity.Application.Queries.GetCurrentUser;
+    using Identity.Application.Queries.GetEmployeeById;
+    using Identity.Application.Queries.GetListQuery;
     using Identity.Application.Queries.GetUserById;
     using Identity.Application.Queries.GetUsersList;
-    using MediatR;
-    using Microsoft.AspNetCore.Antiforgery;
-    using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Mvc;
+ 
+    using SharedKernel.Security;
 
-    [ApiController]
     [Route("api/[controller]")]
-    public class IdentityController : ControllerBase
+    public class IdentityController : BaseApiController
     {
         private readonly IMediator mediator;
         private readonly IAntiforgery antiforgery;
         private readonly IWebHostEnvironment environment;
+        private readonly ICurrentUser currentUser;
+        private readonly ILogger<IdentityController> logger;
 
         public IdentityController(
-            IMediator mediator,
-            IAntiforgery antiforgery,
-            IWebHostEnvironment environment)
+            IMediator mediator, 
+            IAntiforgery antiforgery, 
+            IWebHostEnvironment environment,
+            ICurrentUser currentUser,
+            ILogger<IdentityController> _logger)
         {
             this.mediator = mediator;
             this.antiforgery = antiforgery;
             this.environment = environment;
+            this.currentUser = currentUser;
+            this.logger = _logger;
         }
 
-        /// <summary>
-        /// Client registration. Available to everyone.
-        /// </summary>
+        [HttpGet("users")]
+        [Authorize]
+        public async Task<IActionResult> GetUsers([FromQuery] GetUsersListQuery query)
+            => HandleResult(await mediator.Send(query));
+
+
+        [HttpGet("users/{id:int}")]
+        [Authorize]
+        public async Task<IActionResult> GetUserById(int id)
+            => HandleResult(await mediator.Send(new GetUserByIdQuery { UserId = id }));
+
+        [HttpGet("employee/{id:int}")]
+        [Authorize]
+        public async Task<IActionResult> GetEmployeeById(int id)
+            => HandleResult(await mediator.Send(new GetEmployeeByIdQuery { UserId = id }));
+
+        [HttpGet("all")]
+        [Authorize]
+        public async Task<IActionResult> GetList([FromQuery] GetListQuery query)
+            => HandleResult(await mediator.Send(query));
+
         [HttpPost("register-client")]
         [AllowAnonymous]
         //[IgnoreAntiforgeryToken]
         public async Task<IActionResult> RegisterClient([FromBody] RegisterClientCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok(result.Data) : BadRequest(result.Errors);
-        }
+            => HandleResult(await mediator.Send(command));
+            
 
-        /// <summary>
-        /// Employee registration. ONLY the Boss is authorized.
-        /// </summary>
         [HttpPost("register-employee")]
         [Authorize(Roles = "Boss")]
-        //[ValidateAntiForgeryToken]
         public async Task<IActionResult> RegisterEmployee([FromBody] RegisterEmployeeCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok(result.Data) : BadRequest(result.Errors);
-        }
+            => HandleResult(await mediator.Send(command));
 
-        /// <summary>
-        /// Login. Returns the JWT in an HttpOnly cookie and the CSRF token in a readable cookie.
-        /// </summary>
         [HttpPost("login")]
         [AllowAnonymous]
         //[IgnoreAntiforgeryToken]
         public async Task<IActionResult> Login([FromBody] LoginUserCommand command)
         {
-            var result = await this.mediator.Send(command);
-
-            if (!result.Succeeded)
-                return Unauthorized(result.Errors);
+            var result = await mediator.Send(command);
+            if (result.IsFailure) 
+                return HandleResult(result); 
 
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = !this.environment.IsDevelopment(),
-                SameSite = this.environment.IsDevelopment()
-                    ? SameSiteMode.Lax
-                    : SameSiteMode.None,
+                Secure = !environment.IsDevelopment(),
+                SameSite = environment.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None,
                 Expires = DateTime.UtcNow.AddHours(8),
                 Path = "/"
             };
 
-            this.Response.Cookies.Append("access_token", result.Data.Token, cookieOptions);
+            Response.Cookies.Append("access_token", result.Value.Token, cookieOptions);
 
             var tokens = this.antiforgery.GetAndStoreTokens(this.HttpContext);
-            this.Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken!, new CookieOptions
+            Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken!, new CookieOptions
             {
                 HttpOnly = false,
-                Secure = !this.environment.IsDevelopment(),
-                SameSite = this.environment.IsDevelopment()
-                    ? SameSiteMode.Lax
-                    : SameSiteMode.None,
+                Secure = !environment.IsDevelopment(),
+                SameSite = environment.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None,
                 Path = "/"
-            });
-
-            return Ok(new { result.Data.UserId, result.Data.RoleName, result.Data.RoleLevel });
+            }); 
+            return HandleResult(result);
         }
 
-        /// <summary>
-        /// Logout. Clears both cookies.
-        /// </summary>
         [HttpPost("logout")]
         [Authorize]
         //[ValidateAntiForgeryToken]
         public IActionResult Logout()
-        {
-            this.Response.Cookies.Delete("access_token");
-            this.Response.Cookies.Delete("XSRF-TOKEN");
+        {  
+            Response.Cookies.Delete("access_token");
+            Response.Cookies.Delete("XSRF-TOKEN");
+
+            logger.LogInformation("User logged out. UserId: {UserId}", currentUser.UserId);
             return Ok();
         }
 
-        /// <summary>
-        /// Change password.
-        /// </summary>
+        [HttpGet("me")]
+        [Authorize]
+        public async Task<IActionResult> Me()
+            => HandleResult(await mediator.Send(new GetCurrentUserQuery()));
+
+        [HttpPut("edit-profile")]
+        [Authorize]
+        public async Task<IActionResult> EditProfile([FromBody] EditProfileCommand command)
+            => HandleResult(await mediator.Send(command));
+
+        [HttpPost("assign-role")]
+        [Authorize(Roles = "Boss")]
+        public async Task<IActionResult> AssignRole([FromBody] AssignRoleCommand command)
+            => HandleResult(await mediator.Send(command));
+
         [HttpPost("change-password")]
         [Authorize]
         //[ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
-        }
+            => HandleResult(await mediator.Send(command));
 
-        /// <summary>
-        /// Get the current user.
-        /// </summary>
-        [HttpGet("me")]
-        [Authorize]
-        public async Task<IActionResult> Me()
-        {
-            var result = await this.mediator.Send(new GetCurrentUserQuery());
-            return Ok(result);
-        }
-
-        [HttpPut("me")]
-        [Authorize]
-        //[ValidateAntiForgeryToken] // CSRF protection
-        public async Task<IActionResult> EditProfile([FromBody] EditProfileCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
-        }
-
-        /// <summary>
-        /// Get the list of users (Boss, Management).
-        /// </summary>
-        [HttpGet("users")]
-        [Authorize(Roles = "Boss,Salon Manager,Salon Director")]
-        public async Task<IActionResult> GetUsers([FromQuery] GetUsersListQuery query)
-        {
-            var result = await this.mediator.Send(query);
-            return Ok(result);
-        }
-
-        /// <summary>
-        /// Get user details (Boss, Management).
-        /// </summary>
-        [HttpGet("users/{id:int}")]
-        [Authorize(Roles = "Boss,Salon Manager,Salon Director")]
-        public async Task<IActionResult> GetUserById(int id)
-        {
-            var result = await this.mediator.Send(new GetUserByIdQuery { UserId = id });
-            return Ok(result);
-        }
-
-        /// <summary>
-        /// The Boss assigns a role to an employee.
-        /// </summary>
-        [HttpPost("assign-role")]
+        [HttpDelete("remove-role")]
         [Authorize(Roles = "Boss")]
-        //[ValidateAntiForgeryToken]
-        public async Task<IActionResult> AssignRole([FromBody] AssignRoleCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
-        }
-
-        /// <summary>
-        /// The Boss removes a role from an employee.
-        /// </summary>
-        [HttpPost("remove-role")]
-        [Authorize(Roles = "Boss")]
-        //[ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveRole([FromBody] RemoveRoleCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
-        }
+            => HandleResult(await mediator.Send(command));
 
-        /// <summary>
-        /// Endpoint for retrieving a CSRF token (in case Angular loses it).
-        /// </summary>
-        [HttpGet("csrf-token")]
-        [Authorize]
-        public IActionResult GetCsrfToken()
-        {
-            var tokens = this.antiforgery.GetAndStoreTokens(this.HttpContext);
-            this.Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken!, new CookieOptions
-            {
-                HttpOnly = false,
-                Secure = !this.environment.IsDevelopment(),
-                SameSite = this.environment.IsDevelopment()
-                    ? SameSiteMode.Lax
-                    : SameSiteMode.None,
-                Path = "/"
-            });
-            return Ok();
-        }  
+        [HttpPut("verify-email/{userId:int}")]
+        [Authorize(Roles = "Boss")]
+        public async Task<IActionResult> VerifyEmail(int userId)
+            => HandleResult(await mediator.Send(
+                new VerifyEmailCommand { UserId = userId }));
+
+
+        [HttpPut("verify-phone/{userId:int}")]
+        [Authorize(Roles = "Boss")]
+        public async Task<IActionResult> VerifyPhone(int userId)
+            => HandleResult(await mediator.Send(
+                new VerifyPhoneCommand { UserId = userId }));
     }
 }

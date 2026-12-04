@@ -1,32 +1,51 @@
 ﻿namespace Shop.Application.Carts.Commands.AddSalonService
 {
+    
     using MediatR;
-    using SharedKernel.Results; 
+    using Microsoft.Extensions.Logging;
+    using SharedKernel.Results;
+    using SharedKernel.Security;
 
-    public class AddSalonServiceToCartCommandHandler
-        : IRequestHandler<AddSalonServiceToCartCommand, Result>
+    public class AddSalonServiceToCartCommandHandler : IRequestHandler<AddSalonServiceToCartCommand, Result>
     {
         private readonly ICartRepository cartRepository;
+        private readonly ICurrentUser currentUser;
+        private readonly ILogger<AddSalonServiceToCartCommandHandler> logger;
 
-        public AddSalonServiceToCartCommandHandler(ICartRepository cartRepository)
-            => this.cartRepository = cartRepository;
-
-        public async Task<Result> Handle(
-            AddSalonServiceToCartCommand request,
-            CancellationToken cancellationToken)
+        public AddSalonServiceToCartCommandHandler(
+            ICartRepository cartRepository,
+            ICurrentUser currentUser,
+            ILogger<AddSalonServiceToCartCommandHandler> logger)
         {
-            var cart = await this.cartRepository.FindActiveByUser(request.UserId, cancellationToken);
+            this.cartRepository = cartRepository;
+            this.currentUser = currentUser;
+            this.logger = logger;
+        }
 
-            if (cart == null)
+        public async Task<Result> Handle(AddSalonServiceToCartCommand request, CancellationToken cancellationToken)
+        {
+            var userId = this.currentUser.UserId;
+            var cartResult = await this.cartRepository.FindActiveByUser(request.UserId, cancellationToken);
+            if (cartResult.IsFailure)
             {
-                cart = await this.cartRepository.CreateForUser(request.UserId, cancellationToken);
+                var createResult = await this.cartRepository.CreateForUser(request.UserId, cancellationToken);
+                if (createResult.IsFailure) return createResult;
+                cartResult = createResult;
             }
 
+            var cart = cartResult.Value;
             cart.AddSalonService(request.AppointmentId, request.ServiceName, request.Price);
 
-            await this.cartRepository.Save(cart, cancellationToken);
+            var saveResult = await this.cartRepository.Save(cart, cancellationToken);
+            if (saveResult.IsFailure) return saveResult;
 
-            return Result.Success;
+            this.logger.LogInformation(
+                "Salon service added to cart. ActorUserId: {ActorUserId}, AppointmentId: {AppointmentId}, CartId: {CartId}",
+                userId,
+                request.AppointmentId,
+                cart.Id);
+
+            return Result.Success();
         }
     }
 }

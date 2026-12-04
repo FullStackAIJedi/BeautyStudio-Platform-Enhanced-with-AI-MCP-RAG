@@ -5,10 +5,12 @@
 
     public class Client : Entity<int>, IAggregateRoot
     {
+        //for client factory only
         internal Client(
             int userId,
             string firstName,
             string lastName,
+            string avatar,
             string? email = null,
             string? phone = null)
         {
@@ -17,6 +19,7 @@
             this.UserId = userId;
             this.FirstName = firstName;
             this.LastName = lastName;
+            this.Avatar = avatar;
             this.Email = email;
             this.Phone = phone;
             this.AvailablePoints = 0;
@@ -25,17 +28,38 @@
             this.Status = 1;
         }
 
+        //for Entity Framework Core only: no need to aplly all objects, ef will do that for me from the database
         private Client()
         {
             this.FirstName = default!;
             this.LastName = default!;
+            this.Avatar = default!;
         }
 
-        public void UpdateProfile(string? firstName, string? lastName, string? phone)
+        //public void UpdateProfile(string? firstName, string? lastName, string avatar, string? phone)
+        //{
+        //    if (firstName != null) this.FirstName = firstName;
+        //    if (lastName != null) this.LastName = lastName;
+        //    if (phone != null) this.Phone = phone;
+        //    this.Avatar = avatar;
+        //}
+        public void UpdateProfile(
+            string? firstName,
+            string? lastName,
+            string? avatar,
+            string? phone)
         {
-            if (firstName != null) this.FirstName = firstName;
-            if (lastName != null) this.LastName = lastName;
-            if (phone != null) this.Phone = phone;
+            if (firstName != null)
+                this.FirstName = firstName;
+
+            if (lastName != null)
+                this.LastName = lastName;
+
+            if (phone != null)
+                this.Phone = phone;
+
+            if (avatar != null)
+                this.Avatar = avatar;
         }
 
         public void UpdateHairProfile(
@@ -57,6 +81,7 @@
         public int UserId { get; private set; } 
         public string FirstName { get; private set; } // Available for client update
         public string LastName { get; private set; } // Available for client update
+        public string Avatar { get; private set; } // Available for client update
         public string? Email { get; private set; } // Available for client update
         public string? Phone { get; private set; } // Available for client update
         public string? Notes { get; private set; } // Available for client update

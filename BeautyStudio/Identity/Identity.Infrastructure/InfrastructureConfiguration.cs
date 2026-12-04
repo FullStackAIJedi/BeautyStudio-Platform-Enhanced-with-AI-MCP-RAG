@@ -1,18 +1,16 @@
 ﻿namespace Identity.Infrastructure
 {
-    using Microsoft.EntityFrameworkCore;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.DependencyInjection;
-
     using Identity.Application.Common;
     using Identity.Application.Users;
-
-    using Identity.Domain.Factories;
-
+    using Identity.Domain.Factories.User;
     using Identity.Infrastructure.InitialData;
     using Identity.Infrastructure.Persistence;
     using Identity.Infrastructure.Persistence.Repositories;
     using Identity.Infrastructure.Services;
+    using MassTransit;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
 
     public static class InfrastructureConfiguration
     {
@@ -34,7 +32,24 @@
                     configuration["Jwt:Audience"]!));
 
             services.AddScoped<IdentityService>();
-            services.AddScoped<IIdentity>(sp => sp.GetRequiredService<IdentityService>()); 
+            services.AddScoped<IIdentity>(sp => sp.GetRequiredService<IdentityService>());
+
+            services.AddMassTransit(x =>
+            {
+                x.UsingRabbitMq((context, cfg) =>
+                {
+                    cfg.Host(
+                        configuration["RabbitMq:Host"] ?? "rabbitmq",
+                        h =>
+                        {
+                            h.Username(configuration["RabbitMq:Username"] ?? "guest");
+                            h.Password(configuration["RabbitMq:Password"] ?? "guest");
+                        });
+                });
+            });
+
+            services.AddScoped<IEventBus, MassTransitEventBus>();
+
             services.AddScoped<DatabaseInitializer>();
 
             return services;

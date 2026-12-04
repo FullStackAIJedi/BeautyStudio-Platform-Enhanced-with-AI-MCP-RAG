@@ -1,22 +1,31 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿namespace Salon.Api.Controllers
+{ 
+    using MediatR;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    using Salon.Application.Clients.Commands.Create;
+    using Salon.Application.Clients.Commands.Delete;
+    using Salon.Application.Clients.Commands.UpdateMyProfile;
+    using Salon.Application.Clients.Commands.UpdateNotes;
+    using Salon.Application.Clients.Queries.Details;
+    using Salon.Application.Clients.Queries.MyClientProfile;
+    using Salon.Application.Clients.Queries.Search;
 
-using MediatR;
-
-using Salon.Application.Clients.Commands.UpdateNotes;
-using Salon.Application.Clients.Queries.Details;
-using Salon.Application.Clients.Queries.MyClientProfile;
-using Salon.Application.Clients.Queries.Search;
-using Salon.Application.Clients.Commands.UpdateMyProfile;
-
-namespace Salon.Api.Controllers
-{  
     [ApiController]
     [Route("api/salon/clients")]
-    public class ClientsController : ControllerBase
+    public class ClientsController : BaseApiController
     {
-        private readonly IMediator mediator; 
-        public ClientsController(IMediator mediator) => this.mediator = mediator;
+        private readonly IMediator mediator;
+        public ClientsController(IMediator mediator) 
+            => this.mediator = mediator;
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CreateClientCommand command)
+            => HandleResult(await this.mediator.Send(command));
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+            => HandleResult(await this.mediator.Send(new DeleteClientCommand { ClientId = id }));
 
         /// <summary>
         /// Retrieves the list of clients – employees only (Level 1+).
@@ -24,7 +33,7 @@ namespace Salon.Api.Controllers
         [HttpGet]
         [Authorize(Policy = "Employee")]
         public async Task<IActionResult> Search([FromQuery] SearchClientsQuery query)
-            => Ok(await this.mediator.Send(query));
+            => HandleResult(await this.mediator.Send(query));
 
         /// <summary>
         /// Retrieves the details of a specific client.
@@ -32,7 +41,7 @@ namespace Salon.Api.Controllers
         [HttpGet("{id:int}")]
         [Authorize(Policy = "Employee")]
         public async Task<IActionResult> Details(int id)
-            => Ok(await this.mediator.Send(new ClientDetailsQuery { Id = id }));
+            => HandleResult(await this.mediator.Send(new ClientDetailsQuery { Id = id }));
 
         /// <summary>
         /// Creates, updates, or clears client notes.
@@ -40,12 +49,10 @@ namespace Salon.Api.Controllers
         /// </summary>
         [HttpPut("{id:int}/notes")]
         [Authorize(Policy = "Employee")]
-        public async Task<IActionResult> UpsertNotes(
-            int id, [FromBody] UpdateClientNotesCommand command)
+        public async Task<IActionResult> UpsertNotes(int id, [FromBody] UpdateClientNotesCommand command)
         {
             command.ClientId = id;
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
+            return HandleResult(await this.mediator.Send(command));
         }
 
         /// <summary>
@@ -54,7 +61,7 @@ namespace Salon.Api.Controllers
         [HttpGet("me")]
         [Authorize(Policy = "Authenticated")]
         public async Task<IActionResult> MyProfile()
-            => Ok(await this.mediator.Send(new MyClientProfileQuery()));
+            => HandleResult(await this.mediator.Send(new MyClientProfileQuery()));
 
         /// <summary>
         /// Partially updates the current client's profile.
@@ -62,11 +69,7 @@ namespace Salon.Api.Controllers
         /// </summary>
         [HttpPatch("me")]
         [Authorize(Policy = "Authenticated")]
-        public async Task<IActionResult> UpdateMyProfile(
-            [FromBody] UpdateMyClientProfileCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
-        }
+        public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateMyClientProfileCommand command)
+            => HandleResult(await this.mediator.Send(command));
     }
 }

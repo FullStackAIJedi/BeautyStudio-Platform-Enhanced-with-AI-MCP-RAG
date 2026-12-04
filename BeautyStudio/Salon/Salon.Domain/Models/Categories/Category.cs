@@ -5,7 +5,7 @@
 
     public class Category : Entity<int>, IAggregateRoot
     {
-        public Category(string name, string description, bool isActive = true)
+        internal Category(string name, string description, bool isActive = true)
         {
             this.Validate(name, description);
 

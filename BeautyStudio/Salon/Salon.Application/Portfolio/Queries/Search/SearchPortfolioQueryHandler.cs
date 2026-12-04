@@ -1,35 +1,41 @@
 ﻿namespace Salon.Application.Portfolio.Queries.Search
 {
+     
     using MediatR;
+    using Microsoft.Extensions.Logging;
     using Salon.Application.Portfolio.Queries.Common;
     using Salon.Domain.Specifications.Portfolio;
+    using SharedKernel.Results;
 
-    public class SearchPortfolioQueryHandler : IRequestHandler<SearchPortfolioQuery, SearchPortfolioOutputModel>
+    public class SearchPortfolioQueryHandler : IRequestHandler<SearchPortfolioQuery, Result<SearchPortfolioOutputModel>>
     {
         private const int PortfolioPerPage = 12;
-
         private readonly IPortfolioRepository portfolioRepository;
+        private readonly ILogger<SearchPortfolioQueryHandler> _logger;
 
-        public SearchPortfolioQueryHandler(IPortfolioRepository portfolioRepository)
-            => this.portfolioRepository = portfolioRepository;
-
-        public async Task<SearchPortfolioOutputModel> Handle(
-            SearchPortfolioQuery request,
-            CancellationToken cancellationToken)
+        public SearchPortfolioQueryHandler(IPortfolioRepository portfolioRepository, ILogger<SearchPortfolioQueryHandler> logger)
         {
-            var specification = new PortfolioByEmployeeSpecification(request.EmployeeId)
+            this.portfolioRepository = portfolioRepository;
+            _logger = logger;
+        }
+
+        public async Task<Result<SearchPortfolioOutputModel>> Handle(SearchPortfolioQuery request, CancellationToken cancellationToken)
+        {
+            var spec = new PortfolioByEmployeeSpecification(request.EmployeeId)
                 .And(new PortfolioByServiceSpecification(request.ServiceId))
                 .And(new PortfolioByTitleSpecification(request.Search));
 
             var skip = (request.Page - 1) * PortfolioPerPage;
 
-            var listings = await this.portfolioRepository.GetListings<PortfolioItemOutputModel>(
-                specification, skip, PortfolioPerPage, cancellationToken);
+            var listingsResult = await this.portfolioRepository.GetListings<PortfolioItemOutputModel>(spec, skip, PortfolioPerPage, cancellationToken);
+            var totalResult = await this.portfolioRepository.Total(spec, cancellationToken);
 
-            var total = await this.portfolioRepository.Total(specification, cancellationToken);
-            var totalPages = (int)Math.Ceiling((double)total / PortfolioPerPage);
+            if (listingsResult.IsFailure) return Result<SearchPortfolioOutputModel>.Failure(listingsResult.Errors.ToArray());
+            if (totalResult.IsFailure) return Result<SearchPortfolioOutputModel>.Failure(totalResult.Errors.ToArray());
 
-            return new SearchPortfolioOutputModel(listings, request.Page, totalPages);
+            var totalPages = (int)Math.Ceiling((double)totalResult.Value / PortfolioPerPage);
+
+            return Result<SearchPortfolioOutputModel>.Success(new SearchPortfolioOutputModel(listingsResult.Value, request.Page, totalPages));
         }
     }
 }

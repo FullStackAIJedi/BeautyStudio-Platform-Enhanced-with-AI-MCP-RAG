@@ -1,8 +1,6 @@
 ﻿namespace Salon.Application.Employees.Commands.AddSkills
-{
+{ 
     using MediatR;
- 
-    using System.Collections.Generic;
     using SharedKernel.Results;
 
     public class AddEmployeeSkillsCommand : IRequest<Result>

@@ -26,7 +26,7 @@
             this.Description = description;
             this.LocationId = locationId;
             this.ImageUrl = imageUrl;
-            this.ThumbnailUrl = thumbnailUrl;
+            this.ThumbnailUrl = thumbnailUrl; // TODO add UserId, add 2 more for imges and rename thumbnailUrl, create Update method
             this.ServiceDate = serviceDate;
             this.IsPublished = true;
             this.IsFeatured = false;

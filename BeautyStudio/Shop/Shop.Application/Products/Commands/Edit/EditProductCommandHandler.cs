@@ -1,30 +1,54 @@
 ﻿namespace Shop.Application.Products.Commands.Edit
-{
+{ 
     using MediatR;
-    using SharedKernel.Results; 
+    using Microsoft.Extensions.Logging;
+    using SharedKernel.Results;
+    using SharedKernel.Security;
 
     public class EditProductCommandHandler : IRequestHandler<EditProductCommand, Result>
     {
         private readonly IProductRepository productRepository;
+        private readonly ICurrentUser currentUser;
+        private readonly ILogger<EditProductCommandHandler> logger;
 
-        public EditProductCommandHandler(IProductRepository productRepository)
-            => this.productRepository = productRepository;
+        public EditProductCommandHandler(
+            IProductRepository productRepository,
+            ICurrentUser currentUser,
+            ILogger<EditProductCommandHandler> logger)
+        {
+            this.productRepository = productRepository;
+            this.currentUser = currentUser;
+            this.logger = logger;
+        }
 
         public async Task<Result> Handle(
             EditProductCommand request,
             CancellationToken cancellationToken)
         {
-            var product = await this.productRepository.Find(request.Id, cancellationToken);
-            if (product == null) return "Product not found.";
+            var findResult = await this.productRepository.Find(
+                request.Id,
+                cancellationToken);
 
-            product
-                .UpdateName(request.Name)
-                .UpdateDescription(request.Description)
-                .UpdatePrice(request.Price)
-                .UpdateStock(request.Stock);
+            if (findResult.IsFailure)
+                return findResult;
 
-            await this.productRepository.Save(product, cancellationToken);
-            return Result.Success;
+            var product = findResult.Value;
+
+            product.UpdateName(request.Name)
+                   .UpdateDescription(request.Description)
+                   .UpdatePrice(request.Price)
+                   .UpdateStock(request.Stock);
+
+            await this.productRepository.Save(
+                product,
+                cancellationToken);
+
+            this.logger.LogInformation(
+                "Product updated. ActorUserId: {ActorUserId}, ProductId: {ProductId}",
+                this.currentUser.UserId,
+                product.Id);
+
+            return Result.Success();
         }
     }
 }

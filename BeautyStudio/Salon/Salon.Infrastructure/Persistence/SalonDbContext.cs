@@ -10,6 +10,7 @@
     using Salon.Domain.Models.Portfolio;
     using Salon.Domain.Models.Roles;
     using Salon.Domain.Models.Services;
+    using Salon.Domain.Models.Votes;
 
     public class SalonDbContext : DbContext, ISalonDbContext
     {
@@ -28,6 +29,8 @@
         public DbSet<EmployeeSkill> EmployeeSkills { get; set; } = default!;
         public DbSet<EmployeeCertification> EmployeeCertifications { get; set; } = default!;
         public DbSet<EmployeeService> EmployeeServices { get; set; } = default!;
+
+        public DbSet<Vote> Votes { get; set; } = default!;  
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

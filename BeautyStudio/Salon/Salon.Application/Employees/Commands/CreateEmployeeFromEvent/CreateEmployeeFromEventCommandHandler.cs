@@ -1,0 +1,60 @@
+﻿namespace Salon.Application.Employees.Commands.CreateEmployeeFromEvent
+{
+    using Microsoft.Extensions.Logging; 
+    using MediatR;
+
+    using Salon.Application.Employees; 
+    using Salon.Domain.Factories.Employees;
+    using SharedKernel.Results;
+
+    public class CreateEmployeeFromEventCommandHandler :
+        IRequestHandler<CreateEmployeeFromEventCommand, Result>
+    {
+        private readonly IEmployeeRepository employeeRepository;
+        private readonly ILogger<CreateEmployeeFromEventCommandHandler> _logger;
+
+        public CreateEmployeeFromEventCommandHandler(
+            IEmployeeRepository employeeRepository,
+            ILogger<CreateEmployeeFromEventCommandHandler> logger)
+        {
+            this.employeeRepository = employeeRepository;
+            this._logger = logger;
+        }
+
+        public async Task<Result> Handle(
+            CreateEmployeeFromEventCommand request,
+            CancellationToken cancellationToken)
+        {
+            Console.WriteLine($"[Handler] START UserId={request.UserId} RoleId={request.RoleId} Email={request.Email} FirstName={request.FirstName}");
+            var existingResult =
+                await this.employeeRepository
+                .FindByUserId(request.UserId, cancellationToken);
+
+            if (existingResult.IsSuccess)
+            {
+                _logger.LogInformation(
+                    "Employee with UserId {UserId} already exists. Skipping creation.",
+                    request.UserId);
+
+                return Result.Success();
+            }
+
+            var employee = new EmployeeFactory()
+             .WithUserId(request.UserId)
+             .WithFirstName(request.FirstName)
+             .WithLastName(request.LastName)
+             .WithRoleId(request.RoleId) 
+             .Build();
+
+
+
+            await this.employeeRepository.Save(employee, cancellationToken);
+
+            _logger.LogInformation(
+                "Client successfully created from event for UserId {UserId}",
+                request.UserId);
+
+            return Result.Success();
+        }
+    }
+}

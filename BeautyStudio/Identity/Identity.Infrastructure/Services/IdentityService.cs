@@ -1,11 +1,16 @@
 ﻿namespace Identity.Infrastructure.Services
 {
+    using Microsoft.Extensions.Logging;
+
     using Identity.Application.Commands;
     using Identity.Application.Commands.ChangePassword;
     using Identity.Application.Commands.LoginUser;
     using Identity.Application.Common;
+
     using Identity.Application.Users;
-    using Identity.Domain.Factories; 
+    using Identity.Domain.Factories.User;
+  
+    using SharedKernel.Results;
 
     public class IdentityService : IIdentity
     {
@@ -13,137 +18,255 @@
         private readonly IUserFactory userFactory;
         private readonly IPasswordHasher passwordHasher;
         private readonly ITokenGenerator tokenGenerator;
+        private readonly ILogger<IdentityService> logger;
+        private readonly IEventBus _eventBus;
 
         public IdentityService(
             IUserRepository userRepository,
             IUserFactory userFactory,
             IPasswordHasher passwordHasher,
-            ITokenGenerator tokenGenerator)
+            ITokenGenerator tokenGenerator,
+            ILogger<IdentityService> logger,
+            IEventBus eventBus)
         {
             this.userRepository = userRepository;
             this.userFactory = userFactory;
             this.passwordHasher = passwordHasher;
             this.tokenGenerator = tokenGenerator;
+            this.logger = logger;
+            this._eventBus = eventBus;
         }
 
         public async Task<Result<IUser>> RegisterClient(UserInputModel input)
         {
-            if (await this.userRepository.Exists(input.Email))
-                return "Email is already taken.";
+            if (await userRepository.Exists(input.Email))
+                return Result<IUser>.Failure(Error.Conflict("User.EmailExists", "Email is already taken."));
 
-            var passwordHash = this.passwordHasher.HashPassword(input.Password);
+            var passwordHash = passwordHasher.HashPassword(input.Password);
 
-            var user = this.userFactory
+            var user = userFactory
                 .WithEmail(input.Email)
                 .WithUserName(input.UserName)
                 .WithFirstName(input.FirstName)
-                .WithLastName(input.LastName)
+                .WithLastName(input.LastName) 
+                .WithAvatar(input.Avatar ?? string.Empty)
                 .WithPhoneNumber(input.PhoneNumber ?? string.Empty)
                 .WithPasswordHash(passwordHash)
                 .Build();
 
-            await this.userRepository.Save(user);
-            return Result<IUser>.SuccessWith(new User(user.Id, string.Empty));
+            user.AddRole(input.RoleId); //ef save after save userId inside
+            await userRepository.Save(user);
+
+            await _eventBus.PublishAsync(
+                new SharedKernel.Messages.UserRegisteredEvent
+            {
+                UserId = user.Id, 
+                Email = user.Email,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Avatar = user.Avatar,
+                PhoneNumber = user.PhoneNumber 
+            });
+
+            return Result<IUser>.Success(new User(user.Id, string.Empty));
         }
 
-        public async Task<Result<IUser>> RegisterEmployee(UserInputModel input, int roleId)
-        { 
-            if (roleId < 1 || roleId > 10)
-                return "Invalid role for employee.";
+        public async Task<Result<IUser>> RegisterEmployee(
+            UserInputModel input, 
+            int roleId = 0)
+        {
+            Console.WriteLine($"[RegisterEmployee] START Email={input.Email} input.RoleId={input.RoleId} param roleId={roleId}");
+            if (roleId < 0 || roleId > 10)
+                return Result<IUser>.Failure(
+                    Error.Validation("User.InvalidRole", "Invalid role for employee."));
 
-            if (await this.userRepository.Exists(input.Email))
-                return "Email is already taken.";
+            if (await userRepository.Exists(input.Email))
+                return Result<IUser>.Failure(
+                    Error.Conflict("User.EmailExists", "Email is already taken."));
 
-            var passwordHash = this.passwordHasher.HashPassword(input.Password);
+            var passwordHash = passwordHasher.HashPassword(input.Password);
 
-            var user = this.userFactory
+            var user = userFactory
                 .WithEmail(input.Email)
                 .WithUserName(input.UserName)
                 .WithFirstName(input.FirstName)
                 .WithLastName(input.LastName)
+                .WithAvatar(input.Avatar ?? string.Empty)
                 .WithPhoneNumber(input.PhoneNumber ?? string.Empty)
                 .WithPasswordHash(passwordHash)
                 .Build();
 
-            await this.userRepository.Save(user);
-            return Result<IUser>.SuccessWith(new User(user.Id, string.Empty));
+            user.AddRole(input.RoleId); //ef save after save userId inside
+            await userRepository.Save(user);
+
+            await _eventBus.PublishAsync(
+                new SharedKernel.Messages.EmployeeRegisteredEvent
+                {
+                    UserId = user.Id,
+                    RoleId = input.RoleId,
+                    Email = user.Email,
+                    FirstName = user.FirstName,
+                    LastName = user.LastName,
+                    Avatar = user.Avatar,
+                    PhoneNumber = user.PhoneNumber 
+                });
+
+            return Result<IUser>.Success(new User(user.Id, string.Empty));
         }
 
         public async Task<Result<LoginSuccessModel>> Login(LoginUserModel input)
         {
-            var user = await this.userRepository.FindByEmail(input.Email);
-            if (user == null) return "Invalid credentials.";
+            var user = await userRepository.FindByEmail(input.Email);
 
-            var valid = this.passwordHasher.VerifyPassword(input.Password, user.PasswordHash);
-            if (!valid) return "Invalid credentials.";
+            if (user == null)
+            {
+                logger.LogWarning(
+                    "Login failed. Reason: Invalid credentials.");
+
+                return Result<LoginSuccessModel>.Failure(
+                    Error.Unauthorized(
+                        "User.InvalidCredentials",
+                        "Invalid credentials."));
+            }
+
+            var valid = passwordHasher.VerifyPassword(input.Password, user.PasswordHash);
+            if (!valid)
+            {
+                logger.LogWarning(
+                    "Login failed. UserId: {UserId}, Reason: Invalid credentials.",
+                    user.Id);
+
+                return Result<LoginSuccessModel>.Failure(
+                    Error.Unauthorized(
+                        "User.InvalidCredentials",
+                        "Invalid credentials."));
+            }
 
             user.RecordLogin();
-            await this.userRepository.Save(user);
+            await userRepository.Save(user);
 
             var role = user.UserRoles.FirstOrDefault()?.Role;
             var roleName = role?.Name ?? "Client";
             var roleLevel = role?.RoleLevel ?? 0;
 
-            var token = await this.tokenGenerator.GenerateToken(user, roleName, roleLevel);
-
-            return new LoginSuccessModel(
+            var token = await tokenGenerator.GenerateToken(user, roleName, roleLevel);
+            logger.LogInformation(
+                "User authenticated successfully. UserId: {UserId}, RoleName: {RoleName}",
                 user.Id,
-                
+                roleName);
+
+            return Result<LoginSuccessModel>.Success(new LoginSuccessModel(
+                user.Id,
                 token,
                 roleName,
-                roleLevel,
-
-                user.UserName,
-                user.FirstName,
-                user.LastName,
-                user.Email,
-                user.PhoneNumber,
-
-                user.CreatedAt,
-                user.LastLoginAt,
-                user.IsActive,
-                user.IsBlocked);
+                roleLevel));
         }
-
+  
         public async Task<Result> ChangePassword(ChangePasswordInputModel input)
         {
-            var user = await this.userRepository.Find(input.UserId);
-            if (user == null) return "User not found.";
+            var user = await userRepository.Find(input.UserId);
+            if (user == null)
+                return Result.Failure(Error.NotFound("User.NotFound", "User not found."));
 
-            if (!this.passwordHasher.VerifyPassword(input.CurrentPassword, user.PasswordHash))
-                return "Current password is incorrect.";
+            if (!this.passwordHasher.VerifyPassword(
+                input.CurrentPassword,
+                user.PasswordHash))
+            {
+                logger.LogWarning(
+                    "Password change failed. Reason: Invalid current password. UserId: {UserId}",
+                    input.UserId);
+
+                return Result.Failure(
+                    Error.Validation(
+                        "User.InvalidPassword",
+                        "Current password is incorrect."));
+            }
 
             user.UpdatePassword(this.passwordHasher.HashPassword(input.NewPassword));
-            await this.userRepository.Save(user);
-            return Result.Success;
+            await userRepository.Save(user);
+
+            return Result.Success();
         }
 
         public async Task<Result> AssignRole(int userId, int roleId)
         {
-            var user = await this.userRepository.Find(userId);
-            if (user == null) return "User not found.";
-             
-            return Result.Success;
+            var user = await userRepository.Find(userId);
+            if (user == null)
+                return Result.Failure(Error.NotFound("User.NotFound", "User not found."));
+
+            return Result.Success();
         }
 
         public async Task<Result> RemoveRole(int userId, int roleId)
         {
-            return Result.Success;
+            return Result.Success();
         }
 
         public async Task<Result> EditProfile(
-            int userId, 
-            string firstName, 
-            string lastName, 
+            int userId,
+            string firstName,
+            string lastName,
+            string avatar,
             string phoneNumber)
         {
-            var user = await this.userRepository.Find(userId);
-            if (user == null) return "User not found.";
+            var user = await userRepository.Find(userId);
+            if (user == null)
+                return Result.Failure(Error.NotFound("User.NotFound", "User not found."));
 
-            user.UpdateProfile(firstName, lastName, phoneNumber);
-            await this.userRepository.Save(user);
+            user.UpdateProfile(firstName, lastName, avatar, phoneNumber);
+            await userRepository.Save(user);
 
-            return Result.Success;
+            return Result.Success();
+        }
+
+        public async Task<Result> VerifyEmail(int userId)
+        {
+            var user = await userRepository.Find(userId);
+
+            if (user == null)
+                return Result.Failure(
+                    Error.NotFound("User.NotFound", "User not found."));
+
+            if (user.EmailVerified)
+                return Result.Failure(
+                    Error.Conflict(
+                        "User.EmailAlreadyVerified",
+                        "Email is already verified."));
+
+            user.VerifyEmail();
+
+            await userRepository.Save(user);
+
+            logger.LogInformation(
+                "Email verification status updated. UserId: {UserId}",
+                userId);
+
+            return Result.Success();
+        }
+
+        public async Task<Result> VerifyPhone(int userId)
+        {
+            var user = await userRepository.Find(userId);
+
+            if (user == null)
+                return Result.Failure(
+                    Error.NotFound("User.NotFound", "User not found."));
+
+            if (user.PhoneVerified)
+                return Result.Failure(
+                    Error.Conflict(
+                        "User.PhoneAlreadyVerified",
+                        "Phone number is already verified."));
+
+            user.VerifyPhone();
+
+            await userRepository.Save(user);
+
+            logger.LogInformation(
+                "Phone verification status updated. UserId: {UserId}",
+                userId);
+
+            return Result.Success();
         }
     }
 

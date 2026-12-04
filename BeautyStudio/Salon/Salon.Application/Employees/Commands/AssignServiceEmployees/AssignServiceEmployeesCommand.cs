@@ -1,9 +1,9 @@
 ﻿namespace Salon.Application.Employees.Commands.AssignEmployeesToService
-{
-    using System.Collections.Generic;
+{ 
+    using MediatR;
 
-    using MediatR; 
     using SharedKernel.Results;
+    using System.Collections.Generic;
 
     public class AssignServiceEmployeesCommand : IRequest<Result>
     {

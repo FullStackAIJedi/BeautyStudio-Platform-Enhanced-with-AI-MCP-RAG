@@ -1,5 +1,5 @@
 ﻿namespace Salon.Application.Clients.Commands.UpdateNotes
-{
+{ 
     using MediatR;
     using SharedKernel.Results;
 

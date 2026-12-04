@@ -1,22 +1,15 @@
 ﻿namespace Salon.Application.Portfolio.Queries.Details
-{
+{ 
     using MediatR;
-    using Salon.Application.Common.Exceptions;
+    using SharedKernel.Results;
 
-    public class PortfolioDetailsQueryHandler : IRequestHandler<PortfolioDetailsQuery, PortfolioDetailsOutputModel>
+    public class PortfolioDetailsQueryHandler : IRequestHandler<PortfolioDetailsQuery, Result<PortfolioDetailsOutputModel>>
     {
         private readonly IPortfolioRepository portfolioRepository;
 
-        public PortfolioDetailsQueryHandler(IPortfolioRepository portfolioRepository)
-            => this.portfolioRepository = portfolioRepository;
+        public PortfolioDetailsQueryHandler(IPortfolioRepository portfolioRepository) => this.portfolioRepository = portfolioRepository;
 
-        public async Task<PortfolioDetailsOutputModel> Handle(
-            PortfolioDetailsQuery request,
-            CancellationToken cancellationToken)
-        {
-            var details = await this.portfolioRepository.GetDetails(request.Id, cancellationToken);
-            if (details == null) throw new NotFoundException(nameof(PortfolioDetailsQuery), request.Id);
-            return details;
-        }
+        public async Task<Result<PortfolioDetailsOutputModel>> Handle(PortfolioDetailsQuery request, CancellationToken cancellationToken)
+            => await this.portfolioRepository.GetDetails(request.Id, cancellationToken);
     }
 }

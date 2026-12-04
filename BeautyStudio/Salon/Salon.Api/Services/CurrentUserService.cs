@@ -1,14 +1,11 @@
 ﻿namespace Salon.Api.Services
 {
     using System.Security.Claims;
-    using SharedKernel.Security;
+    using SharedKernel.Security; 
 
-    // CurrentUserService is in Salon.Api.Services - because this is a class that depends on
-    // ASP.NET Core HttpContext and must reside in the outermost layer (Api/Web)
     public class CurrentUserService : ICurrentUser
     {
-        private readonly IHttpContextAccessor httpContextAccessor;
-
+        private readonly IHttpContextAccessor httpContextAccessor; 
         public CurrentUserService(IHttpContextAccessor httpContextAccessor)
             => this.httpContextAccessor = httpContextAccessor;
 

@@ -14,8 +14,7 @@
             IConfiguration configuration)
         {
             services.AddMassTransit(x =>
-            {
-                // Регистрираме consumer-а
+            { 
                 x.AddConsumer<SalonAppointmentBookedEventHandler>();
 
                 x.UsingRabbitMq((context, cfg) =>
@@ -24,9 +23,8 @@
                     {
                         h.Username(configuration["RabbitMq:Username"] ?? "guest");
                         h.Password(configuration["RabbitMq:Password"] ?? "guest");
-                    });
+                    }); 
 
-                    // Конфигурираме endpoint за SalonAppointmentBookedEvent
                     cfg.ReceiveEndpoint("shop-salon-appointment-booked", e =>
                     {
                         e.ConfigureConsumer<SalonAppointmentBookedEventHandler>(context);

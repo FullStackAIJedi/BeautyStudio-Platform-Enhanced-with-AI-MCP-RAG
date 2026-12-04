@@ -1,32 +1,38 @@
 ﻿namespace Salon.Application.Clients.Queries.Search
 {
+     
     using MediatR;
+    using Microsoft.Extensions.Logging;
     using Salon.Application.Clients.Queries.Common;
     using Salon.Domain.Specifications.Clients;
+    using SharedKernel.Results;
 
-    public class SearchClientsQueryHandler : IRequestHandler<SearchClientsQuery, SearchClientsOutputModel>
+    public class SearchClientsQueryHandler : IRequestHandler<SearchClientsQuery, Result<SearchClientsOutputModel>>
     {
         private const int ClientsPerPage = 20;
-
         private readonly IClientRepository clientRepository;
+        private readonly ILogger<SearchClientsQueryHandler> _logger;
 
-        public SearchClientsQueryHandler(IClientRepository clientRepository)
-            => this.clientRepository = clientRepository;
-
-        public async Task<SearchClientsOutputModel> Handle(
-            SearchClientsQuery request,
-            CancellationToken cancellationToken)
+        public SearchClientsQueryHandler(IClientRepository clientRepository, ILogger<SearchClientsQueryHandler> logger)
         {
-            var specification = new ClientByNameSpecification(request.Search);
+            this.clientRepository = clientRepository;
+            _logger = logger;
+        }
+
+        public async Task<Result<SearchClientsOutputModel>> Handle(SearchClientsQuery request, CancellationToken cancellationToken)
+        {
+            var spec = new ClientByNameSpecification(request.Search);
             var skip = (request.Page - 1) * ClientsPerPage;
 
-            var listings = await this.clientRepository.GetListings<ClientOutputModel>(
-                specification, skip, ClientsPerPage, cancellationToken);
+            var listingsResult = await this.clientRepository.GetListings<ClientOutputModel>(spec, skip, ClientsPerPage, cancellationToken);
+            var totalResult = await this.clientRepository.Total(spec, cancellationToken);
 
-            var total = await this.clientRepository.Total(specification, cancellationToken);
-            var totalPages = (int)Math.Ceiling((double)total / ClientsPerPage);
+            if (listingsResult.IsFailure) return Result<SearchClientsOutputModel>.Failure(listingsResult.Errors.ToArray());
+            if (totalResult.IsFailure) return Result<SearchClientsOutputModel>.Failure(totalResult.Errors.ToArray());
 
-            return new SearchClientsOutputModel(listings, request.Page, totalPages);
+            var totalPages = (int)Math.Ceiling((double)totalResult.Value / ClientsPerPage);
+
+            return Result<SearchClientsOutputModel>.Success(new SearchClientsOutputModel(listingsResult.Value, request.Page, totalPages));
         }
     }
 }

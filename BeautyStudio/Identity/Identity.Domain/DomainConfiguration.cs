@@ -1,6 +1,6 @@
 ﻿namespace Identity.Domain
-{  
-    using Identity.Domain.Factories;
+{
+    using Identity.Domain.Factories.User;
     using Microsoft.Extensions.DependencyInjection;
 
     public static class DomainConfiguration

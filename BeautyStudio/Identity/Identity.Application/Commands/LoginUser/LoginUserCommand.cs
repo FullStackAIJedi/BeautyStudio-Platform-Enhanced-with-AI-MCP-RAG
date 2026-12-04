@@ -1,7 +1,7 @@
 ﻿namespace Identity.Application.Commands.LoginUser
-{ 
-    using Identity.Application.Common;
+{  
     using MediatR;
+    using SharedKernel.Results;
 
     public class LoginUserCommand : LoginUserModel, IRequest<Result<LoginSuccessModel>>
     { }

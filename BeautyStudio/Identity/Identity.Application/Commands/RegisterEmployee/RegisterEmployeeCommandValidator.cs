@@ -18,7 +18,7 @@
             this.RuleFor(u => u.UserName).NotEmpty();
             this.RuleFor(u => u.FirstName).NotEmpty();
             this.RuleFor(u => u.LastName).NotEmpty();
-            this.RuleFor(u => u.RoleId).InclusiveBetween(1, 10);
+            this.RuleFor(u => u.RoleId).InclusiveBetween(0, 10);
         }
     }
 }

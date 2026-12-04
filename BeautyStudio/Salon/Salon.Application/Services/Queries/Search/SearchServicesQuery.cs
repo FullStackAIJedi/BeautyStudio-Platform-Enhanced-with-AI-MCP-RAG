@@ -1,8 +1,11 @@
 ﻿namespace Salon.Application.Services.Queries.Search
-{
+{ 
     using MediatR;
-    using Salon.Application.Services.Queries.Common;
+    using SharedKernel.Results;
 
-    public class SearchServicesQuery : ServicesQuery, IRequest<SearchServicesOutputModel>
-    { }
+    public class SearchServicesQuery : IRequest<Result<SearchServicesOutputModel>>
+    {
+        public string? Search { get; set; }
+        public int Page { get; set; } = 1;
+    }
 }

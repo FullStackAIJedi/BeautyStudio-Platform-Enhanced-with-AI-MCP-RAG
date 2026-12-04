@@ -1,6 +1,6 @@
 ﻿namespace Salon.Application.Locations.Commands.Common
-{
-    using Salon.Application.Common;
+{  
+    using Salon.Application.Common; 
 
     public abstract class LocationCommand<TCommand> : EntityCommand<int>
         where TCommand : EntityCommand<int>
@@ -12,6 +12,6 @@
         public string Phone { get; set; } = default!;
         public string TimeZone { get; set; } = default!;
         public string WorkingHours { get; set; } = default!;
-        public bool IsAvailable { get; set; } = true;
+        public bool IsAvailable { get; set; }
     }
 }

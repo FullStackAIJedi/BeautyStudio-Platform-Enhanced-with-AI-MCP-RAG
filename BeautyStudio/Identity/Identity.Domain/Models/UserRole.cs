@@ -2,10 +2,30 @@
 {
     public class UserRole
     {
-        public UserRole(int userId, int roleId)
+        internal UserRole(int roleId)
         {
-            this.UserId = userId;
-            this.RoleId = roleId;
+            if (roleId < 0)
+                throw new ArgumentException(
+                    "RoleId must be greater than zero.",
+                    nameof(roleId));
+
+            RoleId = roleId;
+        }
+
+        internal UserRole(int userId, int roleId)
+        {
+            if (userId <= 0)
+                throw new ArgumentException(
+                    "UserId must be greater than zero.",
+                    nameof(userId));
+
+            if (roleId < 0)
+                throw new ArgumentException(
+                    "RoleId must be greater than zero.",
+                    nameof(roleId));
+
+            UserId = userId;
+            RoleId = roleId;
         }
 
         private UserRole() { }

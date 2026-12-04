@@ -1,31 +1,27 @@
 ﻿namespace Salon.Application.Clients.Queries.MyClientProfile
 {
-    using MediatR; 
-
-    using Salon.Application.Common.Exceptions;
+     
+    using MediatR;
+    using SharedKernel.Results;
     using SharedKernel.Security;
 
-    public class MyClientProfileQueryHandler : IRequestHandler<MyClientProfileQuery, MyClientProfileOutputModel>
+    public class MyClientProfileQueryHandler : IRequestHandler<MyClientProfileQuery, Result<MyClientProfileOutputModel>>
     {
         private readonly IClientRepository clientRepository;
         private readonly ICurrentUser currentUser;
 
-        public MyClientProfileQueryHandler(
-            IClientRepository clientRepository,
-            ICurrentUser currentUser)
+        public MyClientProfileQueryHandler(IClientRepository clientRepository, ICurrentUser currentUser)
         {
             this.clientRepository = clientRepository;
             this.currentUser = currentUser;
         }
 
-        public async Task<MyClientProfileOutputModel> Handle(
-            MyClientProfileQuery request,
-            CancellationToken cancellationToken)
+        public async Task<Result<MyClientProfileOutputModel>> Handle(MyClientProfileQuery request, CancellationToken cancellationToken)
         {
-            var client = await this.clientRepository.FindByUserId(this.currentUser.UserId, cancellationToken);
-            if (client == null) throw new NotFoundException(nameof(MyClientProfileQuery), this.currentUser.UserId);
+            var result = await this.clientRepository.FindByUserId(this.currentUser.UserId, cancellationToken);
+            if (result.IsFailure) return Result<MyClientProfileOutputModel>.Failure(result.Errors.ToArray());
 
-            return new MyClientProfileOutputModel(client);
+            return Result<MyClientProfileOutputModel>.Success(new MyClientProfileOutputModel(result.Value));
         }
     }
 }

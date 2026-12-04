@@ -1,20 +1,18 @@
 ﻿namespace Salon.Api.Controllers
 { 
+    using MediatR;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-
-    using MediatR;
-
     using Salon.Application.Portfolio.Commands.Create;
     using Salon.Application.Portfolio.Commands.Vote;
-    using Salon.Application.Portfolio.Queries.Search;
     using Salon.Application.Portfolio.Queries.Details;
+    using Salon.Application.Portfolio.Queries.Search;
 
     [ApiController]
     [Route("api/salon/portfolio")]
-    public class PortfolioController : ControllerBase
+    public class PortfolioController : BaseApiController
     {
-        private readonly IMediator mediator; 
+        private readonly IMediator mediator;
         public PortfolioController(IMediator mediator) => this.mediator = mediator;
 
         /// <summary>
@@ -24,7 +22,7 @@
         [HttpGet("public")]
         [AllowAnonymous]
         public async Task<IActionResult> PublicSearch([FromQuery] SearchPortfolioQuery query)
-            => Ok(await this.mediator.Send(query));
+            => HandleResult(await this.mediator.Send(query));
 
         /// <summary>
         /// Retrieves the complete portfolio.
@@ -33,7 +31,7 @@
         [HttpGet]
         [Authorize(Policy = "Authenticated")]
         public async Task<IActionResult> Search([FromQuery] SearchPortfolioQuery query)
-            => Ok(await this.mediator.Send(query));
+            => HandleResult(await this.mediator.Send(query));
 
         /// <summary>
         /// Retrieves the details of a specific portfolio item, including its associated image or images.
@@ -43,7 +41,7 @@
         [HttpGet("{id:int}")]
         [Authorize(Policy = "Authenticated")]
         public async Task<IActionResult> Details(int id)
-            => Ok(await this.mediator.Send(new PortfolioDetailsQuery { Id = id }));
+            => HandleResult(await this.mediator.Send(new PortfolioDetailsQuery { Id = id }));
 
         /// <summary>
         /// Creates a new portfolio item and uploads its associated image or images.
@@ -54,10 +52,7 @@
         [HttpPost]
         [Authorize(Policy = "Employee")]
         public async Task<IActionResult> Create([FromBody] CreatePortfolioItemCommand command)
-        {
-            var result = await this.mediator.Send(command);
-            return Ok(result);
-        }
+            => HandleResult(await this.mediator.Send(command));
 
         /// <summary>
         /// Submits a vote for a portfolio item.
@@ -71,8 +66,7 @@
         public async Task<IActionResult> Vote(int id, [FromBody] VotePortfolioCommand command)
         {
             command.PortfolioItemId = id;
-            var result = await this.mediator.Send(command);
-            return result.Succeeded ? Ok() : BadRequest(result.Errors);
+            return HandleResult(await this.mediator.Send(command));
         }
     }
 }

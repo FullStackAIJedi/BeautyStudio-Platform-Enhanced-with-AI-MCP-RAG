@@ -1,10 +1,10 @@
 ﻿namespace Salon.Application.Appointments.Commands.Cancel
-{
+{ 
     using MediatR;
-
-    using Salon.Application.Common;
     using SharedKernel.Results;
 
-    public class CancelAppointmentCommand : EntityCommand<int>, IRequest<Result>
-    { }
+    public class CancelAppointmentCommand : IRequest<Result>
+    {
+        public int Id { get; set; }
+    }
 }

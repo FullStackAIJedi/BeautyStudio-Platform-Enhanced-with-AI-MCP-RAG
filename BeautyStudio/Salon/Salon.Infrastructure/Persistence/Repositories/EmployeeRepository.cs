@@ -1,127 +1,239 @@
 ﻿namespace Salon.Infrastructure.Persistence.Repositories
 {
+    using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using System.Collections.Generic;
+
+    using Microsoft.EntityFrameworkCore;
+
     using AutoMapper;
     using AutoMapper.QueryableExtensions;
-    using Microsoft.EntityFrameworkCore;
+
+    using global::Salon.Application.Employees;
+    using global::Salon.Application.Employees.Commands.AddSkills;
+    using global::Salon.Application.Employees.Commands.AddCertifications;
  
-    using Salon.Application.Employees;
-    using Salon.Application.Employees.Commands.AddCertifications;
-    using Salon.Application.Employees.Commands.AddSkills;
-    using Salon.Application.Employees.Queries.Details; 
-    using Salon.Application.Services.Queries.Common;
-    using Salon.Domain.Models.Employees;
-    using Salon.Domain.Models.Services;
-    using Salon.Infrastructure.Persistence.Common;
+    using global::Salon.Application.Employees.Queries.Common;
+    using global::Salon.Application.Services.Queries.Common;
+    using global::Salon.Application.Employees.Queries.Details;
+
+    using global::Salon.Domain.Models.Employees;
+    using global::Salon.Domain.Factories.EmployeeService;
+ 
+    using global::Salon.Infrastructure.Persistence.Common;
+ 
     using SharedKernel.Models;
-
-    internal class EmployeeRepository : DataRepository<SalonDbContext, Employee>, IEmployeeRepository
+    using SharedKernel.Results; 
+ 
+    internal class EmployeeRepository : 
+        DataRepository<SalonDbContext, Employee>, IEmployeeRepository
     {
-        private readonly IMapper mapper;
-
-        public EmployeeRepository(SalonDbContext db, IMapper mapper) : base(db)
-            => this.mapper = mapper;
-
-        public async Task<Employee> Find(int id, CancellationToken cancellationToken = default)
-            => await this.All().FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-
-        public async Task<Employee> FindByUserId(int userId, CancellationToken cancellationToken = default)
-            => await this.All().FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
-
-        public async Task<IEnumerable<TOutputModel>> GetListings<TOutputModel>(
-            Specification<Employee> specification,
-            int skip = 0,
-            int take = int.MaxValue,
+        private readonly IMapper mapper;  
+        public EmployeeRepository(
+            SalonDbContext db, 
+            IMapper mapper) : base(db) => 
+            this.mapper = mapper; 
+         
+        public async Task<Result<Employee>> Find(
+            int id, 
             CancellationToken cancellationToken = default)
-            => await this.mapper
-                .ProjectTo<TOutputModel>(this.All().Where(specification))
-                .Skip(skip)
-                .Take(take)
+        {
+            var employee = await All()
+                .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+
+            return employee is null ? 
+                Result<Employee>.Failure(
+                    Error.NotFound("Employee.NotFound", "Employee not found.")) : 
+                Result<Employee>.Success(employee);
+        }
+
+        public async Task<Result<Employee>> FindByUserId(
+            int userId, 
+            CancellationToken cancellationToken = default)
+        {
+            var employee = await this.All()
+                .FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
+
+            return employee is null ? 
+                Result<Employee>.Failure(
+                    Error.NotFound("Employee.NotFound", "Employee not found.")) : 
+                Result<Employee>.Success(employee);
+        }
+
+        public async Task<Result<IEnumerable<TOutputModel>>> GetListings<TOutputModel>(
+            Specification<Employee> specification, 
+            int skip = 0, 
+            int take = int.MaxValue, 
+            CancellationToken cancellationToken = default)
+        {
+            var listings = await mapper.ProjectTo<TOutputModel>(
+                All().Where(specification)).Skip(skip).Take(take)
                 .ToListAsync(cancellationToken);
 
-        public async Task<EmployeeDetailsOutputModel> GetDetails(int id, CancellationToken cancellationToken = default)
-            => await this.mapper
-                .ProjectTo<EmployeeDetailsOutputModel>(this.All().Where(e => e.Id == id))
-                .FirstOrDefaultAsync(cancellationToken);
+            return Result<IEnumerable<TOutputModel>>.Success(listings);
+        }
 
-        public async Task<int> Total(Specification<Employee> specification, CancellationToken cancellationToken = default)
-            => await this.All().Where(specification).CountAsync(cancellationToken);
-
-
-
-
-
-
-
-
-
-
-        public async Task<IEnumerable<ServiceOutputModel>> GetEmployeeServices(int employeeId, CancellationToken cancellationToken)
+        public async Task<Result<EmployeeDetailsOutputModel>> GetDetails(
+            int id, 
+            CancellationToken cancellationToken = default)
         {
-            var serviceIds = await this.Data.EmployeeServices
+            var details = await mapper.ProjectTo<EmployeeDetailsOutputModel>(
+                All().Where(e => e.Id == id)).FirstOrDefaultAsync(cancellationToken);
+
+            return details is null ? 
+                Result<EmployeeDetailsOutputModel>.Failure(
+                    Error.NotFound("Employee.NotFound", "Employee details not found.")) : 
+                Result<EmployeeDetailsOutputModel>.Success(details);
+        }
+
+        public async Task<Result<int>> Total(
+            Specification<Employee> specification, 
+            CancellationToken cancellationToken = default)
+            => Result<int>.Success(
+                await All().Where(specification)
+                    .CountAsync(cancellationToken));
+
+        public async Task Save(
+            Employee employee, 
+            CancellationToken cancellationToken = default)
+        {
+            Console.WriteLine($"[EmployeeRepository] Save CALLED Id={employee.Id} UserId={employee.UserId}");
+            if (employee.Id == 0) 
+                Data.Employees.Add(employee);
+
+            else 
+                Data.Employees.Update(employee);
+
+            await Data.SaveChangesAsync(cancellationToken);
+            Console.WriteLine($"[EmployeeRepository] SaveChanges DONE  NewId={employee.Id} UserId={employee.UserId}");
+        }
+
+        public async Task<Result<IEnumerable<ServiceOutputModel>>> GetEmployeeServices(
+            int employeeId,
+            CancellationToken cancellationToken)
+        {
+            var services = await Data.EmployeeServices
                 .Where(es => es.EmployeeId == employeeId)
-                .Select(es => es.ServiceId)
+                .Select(es => es.Service)
+                .ProjectTo<ServiceOutputModel>(mapper.ConfigurationProvider)
                 .ToListAsync(cancellationToken);
 
-            return await this.Data.Services
-                .Where(s => serviceIds.Contains(s.Id))
-                .ProjectTo<ServiceOutputModel>(this.mapper.ConfigurationProvider)
-                .ToListAsync(cancellationToken);
+            return Result<IEnumerable<ServiceOutputModel>>.Success(services);
         }
 
-        public async Task AssignEmployeeToService(int employeeId, int serviceId, CancellationToken cancellationToken)
+        public async Task<Result> AssignEmployeeToService(
+            int employeeId, 
+            int serviceId, 
+            CancellationToken cancellationToken)
         {
-            if (!await this.Data.EmployeeServices.AnyAsync(es => es.EmployeeId == employeeId && es.ServiceId == serviceId, cancellationToken))
-            {
-                this.Data.EmployeeServices.Add(new EmployeeService(employeeId, serviceId));
-                await this.Data.SaveChangesAsync(cancellationToken);
+            if (!await Data.EmployeeServices
+                .AnyAsync(es => es.EmployeeId == employeeId && 
+                    es.ServiceId == serviceId, cancellationToken))
+            { 
+                var employeeService = new EmployeeServiceFactory()
+                    .WithEmployeeId(employeeId)
+                    .WithServiceId(serviceId)
+                    .Build();
+
+                await Data.SaveChangesAsync(cancellationToken);
             }
+            return Result.Success();
         }
 
-        public async Task RemoveEmployeeFromService(int employeeId, int serviceId, CancellationToken cancellationToken)
+        public async Task<Result> RemoveEmployeeFromService(
+            int employeeId, int serviceId, 
+            CancellationToken cancellationToken)
         {
-            var entity = await this.Data.EmployeeServices.FirstOrDefaultAsync(es => es.EmployeeId == employeeId && es.ServiceId == serviceId, cancellationToken);
+            var entity = await Data.EmployeeServices
+                .FirstOrDefaultAsync(
+                    es => es.EmployeeId == employeeId && 
+                        es.ServiceId == serviceId, 
+                    cancellationToken);
+
             if (entity != null)
             {
                 this.Data.EmployeeServices.Remove(entity);
                 await this.Data.SaveChangesAsync(cancellationToken);
             }
+            return Result.Success();
         }
 
-        public async Task AddSkills(int employeeId, List<SkillDto> skills, CancellationToken cancellationToken)
+        public async Task<Result> AddSkills(
+            int employeeId, 
+            List<SkillDto> skills, 
+            CancellationToken cancellationToken)
         {
-            var entities = skills.Select(s => new EmployeeSkill(employeeId, s.SkillName, s.SkillLevel)).ToList();
+            var entities = skills
+                .Select(s => 
+                    new EmployeeSkill(employeeId, s.SkillName, s.SkillLevel))
+                .ToList();
+
             this.Data.EmployeeSkills.AddRange(entities);
             await this.Data.SaveChangesAsync(cancellationToken);
+            return Result.Success();
         }
 
-        public async Task DeleteSkills(int employeeId, List<int> skillIds, CancellationToken cancellationToken)
+        public async Task<Result> DeleteSkills(
+            int employeeId, 
+            List<int> skillIds, 
+            CancellationToken cancellationToken)
         {
-            var entities = await this.Data.EmployeeSkills
+            var entities = await Data.EmployeeSkills
                 .Where(s => s.EmployeeId == employeeId && skillIds.Contains(s.Id))
                 .ToListAsync(cancellationToken);
+            
+            Data.EmployeeSkills.RemoveRange(entities);
 
-            this.Data.EmployeeSkills.RemoveRange(entities);
-            await this.Data.SaveChangesAsync(cancellationToken);
+            await Data.SaveChangesAsync(cancellationToken);
+
+            return Result.Success();
         }
 
-        public async Task AddCertifications(int employeeId, List<CertDto> certs, CancellationToken cancellationToken)
+        public async Task<Result> AddCertifications(
+            int employeeId, 
+            List<CertDto> certs, 
+            CancellationToken cancellationToken)
         {
-            var entities = certs
-                .Select(c => new EmployeeCertification(employeeId, c.Title, c.Issuer ))
-                .ToList();
+            var entities = certs.Select(c => 
+            new EmployeeCertification(
+                employeeId,
+                c.Title,
+                c.Issuer
+            )).ToList();
 
             this.Data.EmployeeCertifications.AddRange(entities);
             await this.Data.SaveChangesAsync(cancellationToken);
+            return Result.Success();
         }
 
-        public async Task DeleteCertifications(int employeeId, List<int> certIds, CancellationToken cancellationToken)
+        public async Task<Result> DeleteCertifications(
+            int employeeId, 
+            List<int> certIds, 
+            CancellationToken cancellationToken)
         {
-            var entities = await this.Data.EmployeeCertifications
+            var entities = await Data.EmployeeCertifications
                 .Where(c => c.EmployeeId == employeeId && certIds.Contains(c.Id))
                 .ToListAsync(cancellationToken);
+            
+            Data.EmployeeCertifications.RemoveRange(entities);
 
-            this.Data.EmployeeCertifications.RemoveRange(entities);
             await this.Data.SaveChangesAsync(cancellationToken);
+
+            return Result.Success();
+        }
+
+        public async Task<Result<IEnumerable<EmployeeOutputModel>>> GetServiceEmployees(
+            int serviceId,
+            CancellationToken cancellationToken)
+        {
+            var employees = await Data.EmployeeServices
+                .Where(es => es.ServiceId == serviceId)
+                .Select(es => es.Employee)
+                .ProjectTo<EmployeeOutputModel>(mapper.ConfigurationProvider)
+                .ToListAsync(cancellationToken);
+
+            return Result<IEnumerable<EmployeeOutputModel>>.Success(employees);
         }
     }
 }

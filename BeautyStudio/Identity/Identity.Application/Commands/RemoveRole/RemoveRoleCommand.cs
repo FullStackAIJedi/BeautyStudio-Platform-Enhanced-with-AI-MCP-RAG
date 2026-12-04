@@ -1,6 +1,6 @@
 ﻿namespace Identity.Application.Commands.RemoveRole
 {
-    using Identity.Application.Common;
+    using SharedKernel.Results;
     using MediatR;
 
     public class RemoveRoleCommand : IRequest<Result>

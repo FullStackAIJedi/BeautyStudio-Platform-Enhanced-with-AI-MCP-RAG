@@ -1,43 +1,44 @@
 ﻿namespace Salon.Application.Categories.Commands.Delete
-{ 
-    using MediatR; 
-
-    using Salon.Application.Services;
+{
+     
+    using MediatR;
+    using Microsoft.Extensions.Logging;
     using SharedKernel.Results;
+    using SharedKernel.Security;
 
     public class DeleteCategoryCommandHandler : IRequestHandler<DeleteCategoryCommand, Result>
     {
         private readonly ICategoryRepository categoryRepository;
-        private readonly IServiceRepository serviceRepository;
+        private readonly ICurrentUser currentUser;
+        private readonly ILogger<DeleteCategoryCommandHandler> logger;
 
         public DeleteCategoryCommandHandler(
             ICategoryRepository categoryRepository,
-            IServiceRepository serviceRepository)
+            ICurrentUser currentUser,
+            ILogger<DeleteCategoryCommandHandler> logger)
         {
             this.categoryRepository = categoryRepository;
-            this.serviceRepository = serviceRepository;
+            this.currentUser = currentUser;
+            this.logger = logger;
         }
 
         public async Task<Result> Handle(
             DeleteCategoryCommand request,
             CancellationToken cancellationToken)
         {
-            var category = await this.categoryRepository.Find(request.Id, cancellationToken);
+            var result = await this.categoryRepository.Delete(
+                request.Id,
+                cancellationToken);
 
-            if (category == null)
-                return "Category not found.";
-             
-            var servicesInCategory = await this.serviceRepository
-                .Total(new Domain.Specifications.Services.ServiceByCategorySpecification(request.Id), cancellationToken);
+            if (result.IsFailure)
+                return result;
 
-            if (servicesInCategory > 0)
-            {
-                return "Cannot delete category because it contains active services. Deactivate it instead.";
-            }
+            this.logger.LogInformation(
+                "Category deleted. ActorUserId: {ActorUserId}, CategoryId: {CategoryId}",
+                this.currentUser.UserId,
+                request.Id);
 
-            var deleted = await this.categoryRepository.Delete(request.Id, cancellationToken);
-
-            return deleted ? Result.Success : "Failed to delete category.";
+            return Result.Success();
         }
     }
 }

@@ -1,10 +1,10 @@
 ﻿namespace Salon.Application.Employees.Commands.DeleteSkills
 {
     using System.Collections.Generic;
-
     using MediatR;
-    using SharedKernel.Results;
 
+    using SharedKernel.Results;
+ 
     public class DeleteEmployeeSkillsCommand : IRequest<Result>
     {
         public int EmployeeId { get; set; }

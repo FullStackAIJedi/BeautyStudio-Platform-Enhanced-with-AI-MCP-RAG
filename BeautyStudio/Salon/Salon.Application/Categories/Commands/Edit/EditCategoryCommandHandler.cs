@@ -1,26 +1,51 @@
 ﻿namespace Salon.Application.Categories.Commands.Edit
 {
+     
     using MediatR;
+    using Microsoft.Extensions.Logging;
     using SharedKernel.Results;
+    using SharedKernel.Security;
 
     public class EditCategoryCommandHandler : IRequestHandler<EditCategoryCommand, Result>
     {
         private readonly ICategoryRepository categoryRepository;
+        private readonly ICurrentUser currentUser;
+        private readonly ILogger<EditCategoryCommandHandler> logger;
 
-        public EditCategoryCommandHandler(ICategoryRepository categoryRepository)
-            => this.categoryRepository = categoryRepository;
-
-        public async Task<Result> Handle(EditCategoryCommand request, CancellationToken cancellationToken)
+        public EditCategoryCommandHandler(
+            ICategoryRepository categoryRepository,
+            ICurrentUser currentUser,
+            ILogger<EditCategoryCommandHandler> logger)
         {
-            var category = await this.categoryRepository.Find(request.Id, cancellationToken);
-            if (category == null) return "Category not found.";
+            this.categoryRepository = categoryRepository;
+            this.currentUser = currentUser;
+            this.logger = logger;
+        }
 
-            category
-                .Update(request.Name, request.Description)
-                .SetStatus(request.IsActive);
+        public async Task<Result> Handle(
+            EditCategoryCommand request,
+            CancellationToken cancellationToken)
+        {
+            var findResult = await this.categoryRepository.Find(
+                request.Id,
+                cancellationToken);
+
+            if (findResult.IsFailure)
+                return findResult;
+
+            var category = findResult.Value;
+
+            category.Update(request.Name, request.Description)
+                    .SetStatus(request.IsActive);
 
             await this.categoryRepository.Save(category, cancellationToken);
-            return Result.Success;
+
+            this.logger.LogInformation(
+                "Category updated. ActorUserId: {ActorUserId}, CategoryId: {CategoryId}",
+                this.currentUser.UserId,
+                category.Id);
+
+            return Result.Success();
         }
     }
 }
