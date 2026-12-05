@@ -28,6 +28,7 @@
                     Email = evt.Email,
                     FirstName = evt.FirstName,
                     LastName = evt.LastName,
+                    UserName = evt.UserName,
                     Avatar = evt.Avatar,
                     PhoneNumber = evt.PhoneNumber
                 }, context.CancellationToken);

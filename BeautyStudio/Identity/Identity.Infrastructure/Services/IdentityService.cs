@@ -6,10 +6,10 @@
     using Identity.Application.Commands.ChangePassword;
     using Identity.Application.Commands.LoginUser;
     using Identity.Application.Common;
-
-    using Identity.Application.Users;
+    
     using Identity.Domain.Factories.User;
-  
+    using Identity.Application.Users;
+
     using SharedKernel.Results;
 
     public class IdentityService : IIdentity
@@ -105,6 +105,7 @@
                     UserId = user.Id,
                     RoleId = input.RoleId,
                     Email = user.Email,
+                    UserName = user.UserName, 
                     FirstName = user.FirstName,
                     LastName = user.LastName,
                     Avatar = user.Avatar,

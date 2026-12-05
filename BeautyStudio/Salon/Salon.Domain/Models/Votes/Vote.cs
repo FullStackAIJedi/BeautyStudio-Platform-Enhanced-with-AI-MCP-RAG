@@ -5,7 +5,13 @@
 
     public class Vote : Entity<int>, IAggregateRoot
     {
-        internal Vote(int clientId, int employeeId, int serviceId, int appointmentId, int score, string? message = null)
+        internal Vote(
+            int clientId, 
+            int employeeId, 
+            int serviceId, 
+            int appointmentId, 
+            int score, 
+            string? message = null)
         {
             this.Validate(score);
 

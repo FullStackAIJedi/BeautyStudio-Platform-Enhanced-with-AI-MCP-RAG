@@ -1,7 +1,6 @@
 ﻿namespace Salon.Domain.Models.Locations
 { 
-    using Salon.Domain.Exceptions;
-
+    using Salon.Domain.Exceptions; 
     using SharedKernel.Models;
 
     public class Location : Entity<int>, IAggregateRoot
@@ -31,13 +30,13 @@
 
         private Location()
         {
-            this.Name = default!;
-            this.Address = default!;
-            this.City = default!;
-            this.Country = default!;
-            this.Phone = default!;
-            this.TimeZone = default!;
-            this.WorkingHours = default!;
+            Name = default!;
+            Address = default!;
+            City = default!;
+            Country = default!;
+            Phone = default!;
+            TimeZone = default!;
+            WorkingHours = default!;
         }
 
         public string Name { get; private set; }
@@ -56,9 +55,9 @@
 
         public Location UpdateName(string name)
         {
-            this.ValidateName(name);
-            this.Name = name;
-            this.Touch();
+            ValidateName(name);
+            Name = name;
+            Touch();
             return this;
         }
 

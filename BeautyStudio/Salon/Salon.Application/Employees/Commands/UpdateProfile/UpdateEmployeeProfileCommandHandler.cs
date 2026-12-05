@@ -33,12 +33,15 @@
             if (findResult.IsFailure) 
                 return findResult; 
 
-            var employee = findResult.Value; 
+            var employee = findResult.Value;
 
             employee.UpdateProfile(
                 request.FirstName,
                 request.LastName,
                 request.Bio,
+                request.Email,
+                request.UserName,
+                request.PhoneNumber,
                 request.ProfilePhotoUrl,
                 request.ExperienceYears,
                 request.EmploymentStatus,

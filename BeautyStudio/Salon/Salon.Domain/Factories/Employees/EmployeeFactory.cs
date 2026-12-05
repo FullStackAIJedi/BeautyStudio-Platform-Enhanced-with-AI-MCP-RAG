@@ -5,12 +5,12 @@
     public class EmployeeFactory : IEmployeeFactory
     {
         private int userId;
+        private int roleId;
+
         private string firstName = default!;
         private string lastName = default!;
-        private int roleId;
-        private int? locationId;
-        private string? bio;
-        private string? profilePhotoUrl;
+        private string email = default!;
+        private string phoneNumber = default!;
 
         private int experienceYears = 0;
         private int employmentStatus = 1;
@@ -18,6 +18,10 @@
         private bool isVisibleInBooking = true;
         private int points = 0;
 
+        private int? locationId;
+        private string? bio;
+        private string? profilePhotoUrl;
+        private string? userName;
 
         public IEmployeeFactory WithUserId(int userId)
         {
@@ -34,6 +38,23 @@
         public IEmployeeFactory WithLastName(string lastName)
         {
             this.lastName = lastName;
+            return this;
+        }
+
+        public IEmployeeFactory WithEmail(string email)
+        {
+            this.email = email;
+            return this;
+        }
+
+        public IEmployeeFactory WithPhoneNumber(string phoneNumber)
+        {
+            this.phoneNumber = phoneNumber;
+            return this;
+        }
+        public IEmployeeFactory WithUserName(string userName)
+        {
+            this.userName = userName;
             return this;
         }
 
@@ -91,16 +112,24 @@
             this.points = points;
             return this;
         }
-
-
+         
         public Employee Build()
             => new Employee(
                 this.userId,
                 this.firstName,
                 this.lastName,
                 this.roleId,
+                this.email,
+                this.phoneNumber, 
+                this.experienceYears,
+                this.employmentStatus,
+                this.points,
+                this.canReceiveAppointments,
+                this.isVisibleInBooking, 
                 this.locationId,
                 this.bio,
-                this.profilePhotoUrl);
+                this.profilePhotoUrl,
+                this.userName
+            );
     }
 }

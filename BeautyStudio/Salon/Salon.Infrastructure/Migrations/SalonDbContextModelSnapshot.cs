@@ -197,6 +197,10 @@ namespace Salon.Infrastructure.Migrations
                     b.Property<bool>("CanReceiveAppointments")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("EmploymentStatus")
                         .HasColumnType("int");
 
@@ -219,6 +223,10 @@ namespace Salon.Infrastructure.Migrations
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
 
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Points")
                         .HasColumnType("int");
 
@@ -231,6 +239,9 @@ namespace Salon.Infrastructure.Migrations
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
+
+                    b.Property<string>("UserName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -513,6 +524,10 @@ namespace Salon.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("ServiceId");
+
                     b.ToTable("EmployeeServices");
                 });
 
@@ -623,6 +638,36 @@ namespace Salon.Infrastructure.Migrations
                         .HasForeignKey("PortfolioItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Services.EmployeeService", b =>
+                {
+                    b.HasOne("Salon.Domain.Models.Employees.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Salon.Domain.Models.Services.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Services.Service", b =>
+                {
+                    b.HasOne("Salon.Domain.Models.Categories.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("Salon.Domain.Models.Employees.Employee", b =>

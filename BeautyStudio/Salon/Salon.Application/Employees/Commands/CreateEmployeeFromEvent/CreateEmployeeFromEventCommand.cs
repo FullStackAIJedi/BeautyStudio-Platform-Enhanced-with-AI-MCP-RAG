@@ -10,6 +10,7 @@
         public string Email { get; set; } = default!;
         public string FirstName { get; set; } = default!;
         public string LastName { get; set; } = default!;
+        public string? UserName { get; set; }
         public string? PhoneNumber { get; set; }
         public string? Avatar { get; set; }
     }

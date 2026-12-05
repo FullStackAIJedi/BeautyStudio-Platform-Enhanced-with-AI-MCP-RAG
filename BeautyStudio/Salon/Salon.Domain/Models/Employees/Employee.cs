@@ -13,15 +13,20 @@
             string firstName,
             string lastName,
             int roleId,
-            int? locationId,
-            string? bio = null,
-            string? profilePhotoUrl = null,
+            string email, 
+            string phoneNumber,
 
             int experienceYears = 0,
             int employmentStatus = 1,
+            int points = 0,
             bool canReceiveAppointments = true,
-            bool isVisibleInBooking = true,
-            int points = 0)
+            bool isVisibleInBooking = true, 
+
+            int? locationId = 0,
+            string? bio = null,
+            string? profilePhotoUrl = null,  
+            string? userName = null 
+            )
         {
             this.Validate(firstName, lastName, roleId);
 
@@ -29,15 +34,19 @@
             this.FirstName = firstName;
             this.LastName = lastName;
             this.RoleId = roleId;
+
+            this.Email = email;
+            this.PhoneNumber = phoneNumber;
+            this.ExperienceYears = experienceYears;
+            this.EmploymentStatus = employmentStatus;
+            this.Points = points;
+            this.CanReceiveAppointments = canReceiveAppointments;
+            this.IsVisibleInBooking = isVisibleInBooking;
+
             this.LocationId = locationId;
             this.Bio = bio;
             this.ProfilePhotoUrl = profilePhotoUrl;
-
-            this.ExperienceYears = experienceYears;
-            this.EmploymentStatus = employmentStatus;
-            this.CanReceiveAppointments = canReceiveAppointments;
-            this.IsVisibleInBooking = isVisibleInBooking;
-            this.Points = points;
+            this.UserName = userName;
 
             this.skills = new HashSet<EmployeeSkill>();
             this.certifications = new HashSet<EmployeeCertification>();
@@ -55,6 +64,10 @@
         public string? Bio { get; private set; }
         public string? ProfilePhotoUrl { get; private set; }
 
+        public string Email { get; private set; }
+        public string? UserName { get; private set; }
+        public string PhoneNumber { get; private set; }
+
         public int UserId { get; private set; }
         public string FirstName { get; private set; }
         public string LastName { get; private set; }
@@ -66,24 +79,19 @@
         public bool IsVisibleInBooking { get; private set; }
         public int Points { get; private set; }
 
-        public IReadOnlyCollection<EmployeeSkill> Skills => this.skills.ToList().AsReadOnly();
-        public IReadOnlyCollection<EmployeeCertification> Certifications => this.certifications.ToList().AsReadOnly();
+        public IReadOnlyCollection<EmployeeSkill> Skills
+            => skills.ToList().AsReadOnly();
+        public IReadOnlyCollection<EmployeeCertification> Certifications 
+            => certifications.ToList().AsReadOnly();
 
-        //public void UpdateProfile(string firstName, string lastName, string? bio, string? photoUrl)
-        //{
-        //    this.ValidateName(firstName, nameof(this.FirstName));
-        //    this.ValidateName(lastName, nameof(this.LastName));
-
-        //    this.FirstName = firstName;
-        //    this.LastName = lastName;
-        //    this.Bio = bio;
-        //    this.ProfilePhotoUrl = photoUrl;
-        //}
         public void UpdateProfile(
             string? firstName,
             string? lastName,
             string? bio,
-            string? photoUrl,
+            string? email, 
+            string? userName,
+            string? phoneNumber,
+            string? profilePhotoUrl,
             int? experienceYears,
             int? employmentStatus,
             bool? canReceiveAppointments,
@@ -91,59 +99,73 @@
         {
             if (firstName is not null)
             {
-                this.ValidateName(firstName, nameof(this.FirstName));
-                this.FirstName = firstName;
+                ValidateName(firstName, nameof(FirstName));
+                FirstName = firstName;
             }
 
             if (lastName is not null)
             {
-                this.ValidateName(lastName, nameof(this.LastName));
-                this.LastName = lastName;
+                ValidateName(lastName, nameof(LastName));
+                LastName = lastName;
             }
 
             if (bio is not null)
-                this.Bio = bio;
+                Bio = bio;
 
-            if (photoUrl is not null)
-                this.ProfilePhotoUrl = photoUrl;
+
+            if (email is not null)
+                Email = email;
+              
+            if (userName is not null)
+                UserName = userName;
+
+            if (phoneNumber is not null)
+                PhoneNumber = phoneNumber;
+
+            if (profilePhotoUrl is not null)
+                ProfilePhotoUrl = profilePhotoUrl;
+
 
             if (experienceYears.HasValue)
-                this.ExperienceYears = experienceYears.Value;
+                ExperienceYears = experienceYears.Value;
 
             if (employmentStatus.HasValue)
-                this.EmploymentStatus = employmentStatus.Value;
+                EmploymentStatus = employmentStatus.Value;
 
             if (canReceiveAppointments.HasValue)
-                this.CanReceiveAppointments = canReceiveAppointments.Value;
+                CanReceiveAppointments = canReceiveAppointments.Value;
 
             if (isVisibleInBooking.HasValue)
-                this.IsVisibleInBooking = isVisibleInBooking.Value;
+                IsVisibleInBooking = isVisibleInBooking.Value;
         }
 
         public void ChangeRole(int roleId)
         {
-            Guard.AgainstOutOfRange<InvalidEmployeeException>(roleId, 1, 10, nameof(this.RoleId));
-            this.RoleId = roleId;
+            Guard.AgainstOutOfRange<InvalidEmployeeException>(roleId, 1, 10, nameof(RoleId));
+            RoleId = roleId;
         }
 
         public void ChangeLocation(int? locationId)
         {
-            this.LocationId = locationId;
+            LocationId = locationId;
         }
 
         public void AdjustPoints(int delta, int reason, string? description, int createdByUserId)
         {
-            this.Points += delta;
+            Points += delta;
         }
 
-        public void AddSkill(EmployeeSkill skill) => this.skills.Add(skill);
-        public void AddCertification(EmployeeCertification cert) => this.certifications.Add(cert);
+        public void AddSkill(EmployeeSkill skill) 
+            => skills.Add(skill);
+
+        public void AddCertification(EmployeeCertification cert) 
+            => certifications.Add(cert);
 
         private void Validate(string firstName, string lastName, int roleId)
         {
-            this.ValidateName(firstName, nameof(this.FirstName));
-            this.ValidateName(lastName, nameof(this.LastName));
-            Guard.AgainstOutOfRange<InvalidEmployeeException>(roleId, 1, 10, nameof(this.RoleId));
+            ValidateName(firstName, nameof(FirstName));
+            ValidateName(lastName, nameof(LastName));
+            Guard.AgainstOutOfRange<InvalidEmployeeException>(roleId, 1, 10, nameof(RoleId));
         }
 
         private void ValidateName(string name, string propertyName)
@@ -151,6 +173,6 @@
                 name,
                 ModelConstants.Employee.MinNameLength,
                 ModelConstants.Employee.MaxNameLength,
-                propertyName);
+                propertyName); 
     }
 }

@@ -7,6 +7,9 @@
         IEmployeeFactory WithUserId(int userId); 
         IEmployeeFactory WithFirstName(string firstName); 
         IEmployeeFactory WithLastName(string lastName); 
+        IEmployeeFactory WithPhoneNumber(string phoneNumber); 
+        IEmployeeFactory WithEmail(string email); 
+        IEmployeeFactory WithUserName(string userName); 
         IEmployeeFactory WithRoleId(int roleId); 
         IEmployeeFactory WithLocationId(int? locationId); 
         IEmployeeFactory WithBio(string? bio); 

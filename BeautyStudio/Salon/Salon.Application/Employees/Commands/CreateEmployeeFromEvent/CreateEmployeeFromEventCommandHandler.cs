@@ -5,6 +5,7 @@
 
     using Salon.Application.Employees; 
     using Salon.Domain.Factories.Employees;
+
     using SharedKernel.Results;
 
     public class CreateEmployeeFromEventCommandHandler :
@@ -27,7 +28,7 @@
         {
             Console.WriteLine($"[Handler] START UserId={request.UserId} RoleId={request.RoleId} Email={request.Email} FirstName={request.FirstName}");
             var existingResult =
-                await this.employeeRepository
+                await employeeRepository
                 .FindByUserId(request.UserId, cancellationToken);
 
             if (existingResult.IsSuccess)
@@ -40,15 +41,16 @@
             }
 
             var employee = new EmployeeFactory()
-             .WithUserId(request.UserId)
-             .WithFirstName(request.FirstName)
-             .WithLastName(request.LastName)
-             .WithRoleId(request.RoleId) 
-             .Build();
-
-
-
-            await this.employeeRepository.Save(employee, cancellationToken);
+                .WithUserId(request.UserId)
+                .WithFirstName(request.FirstName)
+                .WithLastName(request.LastName)
+                .WithRoleId(request.RoleId)
+                .WithPhoneNumber(request.PhoneNumber ?? string.Empty)
+                .WithEmail(request.Email)
+                .WithUserName(request.UserName ?? string.Empty)
+                .Build();
+             
+            await employeeRepository.Save(employee, cancellationToken);
 
             _logger.LogInformation(
                 "Client successfully created from event for UserId {UserId}",

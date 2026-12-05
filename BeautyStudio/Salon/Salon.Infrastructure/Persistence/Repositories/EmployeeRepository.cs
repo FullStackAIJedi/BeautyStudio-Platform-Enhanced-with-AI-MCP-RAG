@@ -74,17 +74,45 @@
             return Result<IEnumerable<TOutputModel>>.Success(listings);
         }
 
-        public async Task<Result<EmployeeDetailsOutputModel>> GetDetails(
-            int id, 
-            CancellationToken cancellationToken = default)
-        {
-            var details = await mapper.ProjectTo<EmployeeDetailsOutputModel>(
-                All().Where(e => e.Id == id)).FirstOrDefaultAsync(cancellationToken);
+        //public async Task<Result<EmployeeDetailsOutputModel>> GetDetails(
+        //    int id, 
+        //    CancellationToken cancellationToken = default)
+        //{
+        //    var details = await mapper.ProjectTo<EmployeeDetailsOutputModel>(
+        //        All().Where(e => e.UserId == id)).FirstOrDefaultAsync(cancellationToken);
 
-            return details is null ? 
-                Result<EmployeeDetailsOutputModel>.Failure(
-                    Error.NotFound("Employee.NotFound", "Employee details not found.")) : 
-                Result<EmployeeDetailsOutputModel>.Success(details);
+        //    return details is null ? 
+        //        Result<EmployeeDetailsOutputModel>.Failure(
+        //            Error.NotFound("Employee.NotFound", "Employee details not found.")) : 
+        //        Result<EmployeeDetailsOutputModel>.Success(details);
+        //}
+        public async Task<Result<EmployeeDetailsOutputModel>> GetDetails(
+    int id,
+    CancellationToken cancellationToken = default)
+        {
+            var employee = await this.Data.Employees
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Include(e => e.Skills)
+                .Include(e => e.Certifications)
+                .FirstOrDefaultAsync(e => e.UserId == id, cancellationToken);
+
+            if (employee is null)
+                return Result<EmployeeDetailsOutputModel>.Failure(
+                    Error.NotFound("Employee.NotFound", "Employee details not found."));
+
+            var location = employee.LocationId.HasValue
+                ? await this.Data.Locations
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(l => l.Id == employee.LocationId.Value, cancellationToken)
+                : null;
+
+            var output = mapper.Map<EmployeeDetailsOutputModel>(employee); 
+
+            if (location is not null) 
+                output.Location = mapper.Map<LocationOutputModel>(location); 
+             
+            return Result<EmployeeDetailsOutputModel>.Success(output);
         }
 
         public async Task<Result<int>> Total(
