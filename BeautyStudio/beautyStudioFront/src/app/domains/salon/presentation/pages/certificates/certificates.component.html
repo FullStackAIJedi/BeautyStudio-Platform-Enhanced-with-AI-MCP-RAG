@@ -1,0 +1,289 @@
+<div class="certificates-page">
+  <button type="button" class="back-button" (click)="goBack()">← Back</button>
+
+  <div class="page-header">
+    @if (certifications.length > 0) {
+      <h1>
+        {{ certifications[0].firstName }}
+        {{ certifications[0].lastName }}
+      </h1>
+    }
+
+    <h2>Certificates</h2>
+  </div>
+
+  @if (store.isLoading() && certifications.length === 0) {
+    <div class="loading-state">
+      <p>Loading certificates...</p>
+    </div>
+  } @else if (store.error() && certifications.length === 0) {
+    <div class="error-state">
+      <p>{{ store.error() }}</p>
+      <button
+        type="button"
+        (click)="currentEmployeeId !== null && store.loadEmployeeCertifications(currentEmployeeId)"
+      >
+        Try again
+      </button>
+    </div>
+  } @else if (certifications.length > 0) {
+    <div class="certificates-list">
+      @for (certificate of certifications; track certificate.id) {
+        <div class="certificate-card">
+          <div class="certificate-header">
+            <div class="certificate-issuer">
+              @if (certificate.issuer) {
+                <h2>{{ certificate.issuer }}</h2>
+              }
+            </div>
+
+            <div class="certificate-title">
+              <h3>{{ certificate.title }}</h3>
+            </div>
+          </div>
+
+          @if (certificate.documentUrl) {
+            <a
+              [href]="certificate.documentUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="document-link"
+            >
+              <img
+                class="certificate-avatar"
+                [src]="certificate.documentUrl"
+                [alt]="certificate.title"
+              />
+            </a>
+          } @else {
+            <div class="certificate-avatar no-image">No image</div>
+          }
+
+          <div class="certificate-details">
+            <div class="certificate-number">
+              @if (certificate.certificateNumber) {
+                <p>{{ certificate.certificateNumber }}</p>
+              }
+            </div>
+
+            <div class="certificate-date">
+              @if (certificate.issuedAt) {
+                <b>
+                  <strong>Issued:</strong>
+                  {{ certificate.issuedAt | date: 'dd.MM.yyyy' }}
+                </b>
+              }
+
+              @if (certificate.expiresAt) {
+                <b>
+                  <strong>Expires:</strong>
+                  {{ certificate.expiresAt | date: 'dd.MM.yyyy' }}
+                </b>
+              }
+            </div>
+          </div>
+
+          @if (certificate.isVerified) {
+            <div class="certificate-verified">Verified</div>
+          }
+
+          @if (isOwnProfile) {
+            <div class="certificate-actions">
+              <button
+                type="button"
+                class="certificate-edit-button"
+                [disabled]="store.isLoading()"
+                (click)="openEditModal(certificate)"
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="certificate-delete-button"
+                [disabled]="store.isLoading()"
+                (click)="openDeleteModal(certificate)"
+              >
+                Delete
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (store.employeeHasNextPage() || store.employeeCurrentPage() > 1) {
+      <app-pagination
+        [page]="currentPage"
+        [hasNextPage]="hasNextPage"
+        (pageChange)="onPageChange($event)"
+      />
+    }
+  } @else {
+    <div class="empty-state">
+      <h3>No certificates found</h3>
+    </div>
+  }
+</div>
+
+<app-modal
+  [open]="isEditModalOpen()"
+  [config]="formModalConfig"
+  title="Edit Certificate"
+  (closed)="closeEditModal()"
+>
+  <div class="form-modal-content">
+    <!-- <label class="form-field">
+      <span>Employee ID</span>
+      <input type="number" class="form-control" [value]="form().employeeId" readonly />
+    </label> -->
+
+    <label class="form-field">
+      <span>Title</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="form().title"
+        (input)="updateField('title', $any($event.target).value)"
+        placeholder="Certificate title"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Issuer</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="form().issuer"
+        (input)="updateField('issuer', $any($event.target).value)"
+        placeholder="Issuing organization"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Certificate number</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="form().certificateNumber"
+        (input)="updateField('certificateNumber', $any($event.target).value)"
+        placeholder="Certificate number"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Issued at</span>
+      <input
+        type="date"
+        class="form-control"
+        [value]="form().issuedAt"
+        (input)="updateField('issuedAt', $any($event.target).value)"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Expires at</span>
+      <input
+        type="date"
+        class="form-control"
+        [value]="form().expiresAt"
+        (input)="updateField('expiresAt', $any($event.target).value)"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Document URL</span>
+      <input
+        type="url"
+        class="form-control"
+        [value]="form().documentUrl"
+        (input)="updateField('documentUrl', $any($event.target).value)"
+        placeholder="https://example.com/certificate.pdf"
+      />
+    </label>
+
+    @if (modalError()) {
+      <p class="form-error">
+        {{ modalError() }}
+      </p>
+    }
+
+    @if (store.error()) {
+      <p class="form-error">
+        {{ store.error() }}
+      </p>
+    }
+
+    <div class="form-actions">
+      <app-button
+        [config]="{
+          variant: 'ghost',
+          size: 'md',
+          color: '#2a1a3e',
+          borderColor: '#d8c9ea',
+          borderWidth: '1px',
+        }"
+        (clicked)="closeEditModal()"
+      >
+        Cancel
+      </app-button>
+
+      <app-button
+        [config]="{
+          variant: 'solid',
+          size: 'md',
+          background: '#7c5cbf',
+          color: '#fff',
+          hoverBackground: '#6b4aad',
+        }"
+        (clicked)="submitEdit()"
+      >
+        Save
+      </app-button>
+    </div>
+  </div>
+</app-modal>
+
+<app-modal
+  [open]="isDeleteModalOpen()"
+  [config]="deleteModalConfig"
+  title="Delete Certificate"
+  (closed)="closeDeleteModal()"
+>
+  <div class="form-modal-content">
+    <p>
+      Are you sure you want to delete
+      <strong>{{ deletingCertificate()?.title }}</strong>?
+    </p>
+
+    <p class="delete-warning">This action cannot be undone.</p>
+
+    <div class="form-actions">
+      <app-button
+        [config]="{
+          variant: 'ghost',
+          size: 'md',
+          color: '#2a1a3e',
+          borderColor: '#d8c9ea',
+          borderWidth: '1px',
+        }"
+        (clicked)="closeDeleteModal()"
+      >
+        Cancel
+      </app-button>
+
+      <app-button
+        [config]="{
+          variant: 'solid',
+          size: 'md',
+          background: '#de2d74',
+          color: '#fff',
+          hoverBackground: '#c52263',
+        }"
+        (clicked)="confirmDelete()"
+      >
+        Delete
+      </app-button>
+    </div>
+  </div>
+</app-modal>

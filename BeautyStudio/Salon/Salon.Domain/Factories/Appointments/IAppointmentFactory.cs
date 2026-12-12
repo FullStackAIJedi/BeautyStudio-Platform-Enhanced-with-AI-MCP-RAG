@@ -1,7 +1,7 @@
 ﻿namespace Salon.Domain.Factories.Appointments
 {
     using Salon.Domain.Models.Appointments;
-    using SharedKernel.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public interface IAppointmentFactory : IFactory<Appointment>
     {

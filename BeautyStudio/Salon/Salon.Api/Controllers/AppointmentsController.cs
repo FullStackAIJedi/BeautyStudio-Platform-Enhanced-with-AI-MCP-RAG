@@ -61,7 +61,9 @@
         /// </summary>
         [HttpPut("{id:int}/reschedule")]
         [Authorize(Policy = "Authenticated")]
-        public async Task<IActionResult> Reschedule(int id, [FromBody] RescheduleAppointmentCommand command)
+        public async Task<IActionResult> Reschedule(
+            int id, 
+            [FromBody] RescheduleAppointmentCommand command)
         {
             command.Id = id;
             return HandleResult(await this.mediator.Send(command));

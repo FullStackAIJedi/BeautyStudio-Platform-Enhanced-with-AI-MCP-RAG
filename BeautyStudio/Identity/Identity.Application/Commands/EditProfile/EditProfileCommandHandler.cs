@@ -1,28 +1,33 @@
 ﻿namespace Identity.Application.Commands.EditProfile
 {
-     
-    using Identity.Application.Common;
     using MediatR;
-    using SharedKernel.Results;
-    using SharedKernel.Security;
 
-    public class EditProfileCommandHandler : IRequestHandler<EditProfileCommand, Result>
+    using Identity.Application.Common;
+    using SharedKernel.Results; 
+
+    public class EditProfileCommandHandler : 
+        IRequestHandler<EditProfileCommand, Result>
     {
-        private readonly ICurrentUser currentUser;
         private readonly IIdentity identity;
-
-        public EditProfileCommandHandler(ICurrentUser currentUser, IIdentity identity)
+        public EditProfileCommandHandler(IIdentity identity)
         {
-            this.currentUser = currentUser;
             this.identity = identity;
         }
 
-        public async Task<Result> Handle(EditProfileCommand request, CancellationToken cancellationToken)
-            => await this.identity.EditProfile(
-                this.currentUser.UserId,
+        public async Task<Result> Handle(
+            EditProfileCommand request,
+            CancellationToken cancellationToken)
+        { 
+            var result = await identity.EditProfile(
+                request.UserId,
                 request.FirstName,
                 request.LastName,
                 request.Avatar,
-                request.PhoneNumber);
+                request.Email,
+                request.PhoneNumber,
+                request.UserName); 
+
+            return result;
+        }
     }
-}
+} 

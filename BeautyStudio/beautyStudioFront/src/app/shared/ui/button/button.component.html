@@ -1,0 +1,12 @@
+<button
+  [type]="type"
+  [class]="classes"
+  [ngStyle]="styles"
+  [disabled]="config.disabled || config.loading"
+  (click)="onClick($event)"
+>
+  @if (config.loading) {
+    <span class="btn-spinner" aria-hidden="true"></span>
+  }
+  <ng-content />
+</button>

@@ -14,7 +14,7 @@
         public async Task<Result<EmployeeDetailsOutputModel>> Handle(
             EmployeeDetailsQuery request, 
             CancellationToken cancellationToken)
-                => await this.employeeRepository.GetDetails(
+                => await employeeRepository.GetDetails(
                     request.Id, 
                     cancellationToken);
     }

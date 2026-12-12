@@ -1,0 +1,96 @@
+<div class="layout">
+  <header class="main-header">
+    @if (employeeLinks()) {
+      <a routerLink="/schedule" class="logo" (click)="closeAllMenus()"> Schedule </a>
+      <a routerLink="/certificates" class="logo" (click)="closeAllMenus()"> Certificates </a>
+      <a routerLink="/portfolio" class="logo" (click)="closeAllMenus()"> Portfolio </a>
+      <a routerLink="/skills" class="logo" (click)="closeAllMenus()"> Skills </a>
+    }
+
+    <nav class="desktop-nav">
+      @for (item of visibleNavigation(); track item.label) {
+        <div class="nav-item" (mouseenter)="openMenu(item.label)" (mouseleave)="closeMenu()">
+          @if (item.children?.length) {
+            <button
+              type="button"
+              class="nav-tab"
+              [class.active]="activeMenu === item.label"
+              (click)="toggleMenu(item.label)"
+            >
+              <span>{{ item.label }}</span>
+            </button>
+            @if (activeMenu === item.label) {
+              <div class="dropdown">
+                @for (child of item.children; track child.label) {
+                  <a [routerLink]="child.route" routerLinkActive="active" (click)="closeAllMenus()">
+                    <span class="dropdown-text">
+                      <span class="dropdown-label">{{ child.label }}</span>
+                      @if (child.description) {
+                        <small class="dropdown-desc">{{ child.description }}</small>
+                      }
+                    </span>
+                  </a>
+                }
+              </div>
+            }
+          } @else if (item.route) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              class="nav-tab"
+              (click)="closeAllMenus()"
+            >
+              <span>{{ item.label }}</span>
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    <div class="header-right">
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        (click)="toggleMobileMenu()"
+        aria-label="Toggle menu"
+      >
+        @if (mobileMenuOpen) {
+          <span>✕</span>
+        } @else {
+          <span>☰</span>
+        }
+      </button>
+      <app-user-menu />
+    </div>
+  </header>
+
+  @if (mobileMenuOpen) {
+    <nav class="mobile-nav">
+      @for (item of visibleNavigation(); track item.label) {
+        <div class="mobile-item">
+          @if (item.children?.length) {
+            <button type="button" class="mobile-link" (click)="toggleMenu(item.label)">
+              <span>{{ item.label }}</span>
+              <span>▼</span>
+            </button>
+            @if (activeMenu === item.label) {
+              <div class="mobile-children">
+                @for (child of item.children; track child.label) {
+                  <a [routerLink]="child.route" (click)="closeAllMenus()">{{ child.label }}</a>
+                }
+              </div>
+            }
+          } @else if (item.route) {
+            <a [routerLink]="item.route" class="mobile-link" (click)="closeAllMenus()">{{
+              item.label
+            }}</a>
+          }
+        </div>
+      }
+    </nav>
+  }
+
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>

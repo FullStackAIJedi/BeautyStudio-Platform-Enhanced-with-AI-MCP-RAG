@@ -1,6 +1,8 @@
 ﻿namespace Salon.Domain.Models.Employees
 {
     using Salon.Domain.Exceptions;
+
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
     public class Employee : Entity<int>, IAggregateRoot
@@ -84,7 +86,7 @@
         public IReadOnlyCollection<EmployeeCertification> Certifications 
             => certifications.ToList().AsReadOnly();
 
-        public void UpdateProfile(
+        public void Update(
             string? firstName,
             string? lastName,
             string? bio,

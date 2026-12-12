@@ -1,43 +1,24 @@
 ﻿namespace Identity.Application.Queries.GetUsersList
-{  
-    using Identity.Domain.Models;
-
+{   
     public class ListItemOutputModel
     {
-        public ListItemOutputModel(ApplicationUser user)
-        {
-            Id = user.Id;
-            Email = user.Email;
-            UserName = user.UserName;
-            FirstName = user.FirstName;
-            LastName = user.LastName;
-            Avatar = user.Avatar;
-            PhoneNumber = user.PhoneNumber;
-            EmailVerified = user.EmailVerified;
-            PhoneVerified = user.PhoneVerified;
-            LastLoginAt = user.LastLoginAt;
-            CreatedAt = user.CreatedAt;
-            IsActive = user.IsActive;
-            IsBlocked = user.IsBlocked;
+        public int Id { get; init; }
+        public string Email { get; init; } = null!;
+        public string UserName { get; init; } = null!;
+        public string FirstName { get; init; } = null!;
+        public string LastName { get; init; } = null!;
+        public string Avatar { get; init; } = null!;
+        public string PhoneNumber { get; init; } = null!;
 
-            RoleName = user.UserRoles.FirstOrDefault()?.Role.Name;
-            RoleLevel = user.UserRoles.FirstOrDefault()?.Role.RoleLevel ?? 0;
-        }
+        public bool IsActive { get; init; }
+        public bool IsBlocked { get; init; }
+        public bool EmailVerified { get; init; }
+        public bool PhoneVerified { get; init; }
 
-        public int Id { get; }
-        public string Email { get; }
-        public string UserName { get; }
-        public string FirstName { get; }
-        public string LastName { get; }
-        public string Avatar { get; }
-        public string PhoneNumber { get; }
-        public bool IsActive { get; }
-        public bool IsBlocked { get; }
-        public bool EmailVerified { get; }
-        public bool PhoneVerified { get; }
-        public DateTime CreatedAt { get; }
-        public DateTime? LastLoginAt { get; }
-        public string? RoleName { get; }
-        public int RoleLevel { get; }
-    } 
+        public DateTime CreatedAt { get; init; }
+        public DateTime? LastLoginAt { get; init; }
+
+        public string? RoleName { get; init; }
+        public int RoleLevel { get; init; }
+    }
 }

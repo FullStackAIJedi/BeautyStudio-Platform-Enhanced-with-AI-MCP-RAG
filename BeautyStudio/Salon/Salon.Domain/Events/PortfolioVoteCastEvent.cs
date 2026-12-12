@@ -1,6 +1,6 @@
 ﻿namespace Salon.Domain.Events
-{ 
-    using SharedKernel.Models;
+{
+    using SharedKernel.Domain.Abstractions;
 
     public class PortfolioVoteCastEvent : IDomainEvent
     {

@@ -1,19 +1,22 @@
 ﻿namespace Identity.Application.Queries.GetUsersList
-{ 
+{
     public class GetUsersListOutputModel
     {
         public GetUsersListOutputModel(
-            IEnumerable<ListItemOutputModel> users,
+            IEnumerable<ListItemOutputModel> data,
             int page,
-            int totalPages)
+            int pageSize,
+            bool hasNextPage)
         {
-            this.Users = users;
-            this.Page = page;
-            this.TotalPages = totalPages;
+            Data = data;
+            Page = page;
+            PageSize = pageSize;
+            HasNextPage = hasNextPage;
         }
 
-        public IEnumerable<ListItemOutputModel> Users { get; }
+        public IEnumerable<ListItemOutputModel> Data { get; }
         public int Page { get; }
-        public int TotalPages { get; }
-    } 
+        public int PageSize { get; }
+        public bool HasNextPage { get; }
+    }
 }

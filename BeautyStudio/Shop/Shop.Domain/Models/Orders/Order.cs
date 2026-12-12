@@ -2,6 +2,7 @@
 {
     using Shop.Domain.Exceptions;
     using SharedKernel.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public class Order : Entity<int>, IAggregateRoot
     {

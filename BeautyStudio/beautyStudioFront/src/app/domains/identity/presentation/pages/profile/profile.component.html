@@ -1,0 +1,565 @@
+@if (currentEmployee(); as employee) {
+  <div class="profile-page">
+    <div class="services-column">
+      @for (category of leftCategories(); track category.categoryId) {
+        <div class="category-item">
+          <div class="category-header" (click)="toggleCategory(category.categoryId)">
+            <span>{{ category.categoryName }}</span>
+            <span class="category-arrow" [class.expanded]="isExpanded(category.categoryId)">›</span>
+          </div>
+
+          @if (isExpanded(category.categoryId)) {
+            <div class="category-content">
+              <p class="category-description">{{ category.categoryDescription }}</p>
+              <div class="services-list">
+                @for (service of category.services; track service.id) {
+                  <div class="service-item">
+                    <h4>{{ service.name }}</h4>
+                    <p class="service-description">{{ service.description }}</p>
+                    <div class="service-details">
+                      <span>{{ service.price }} eu.</span>
+                      <span>{{ service.durationMinutes }} мин.</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-points">
+        <span class="points-badge">{{ employee.points }} Points</span>
+      </div>
+
+      <div class="profile-roles">
+        <span class="role-badge">{{ employeeRoleName() }}</span>
+      </div>
+
+      <div class="employee-meta-line">
+        <div class="meta-row">
+          <div class="meta-item-employmentStatus">
+            {{ employee.employmentStatus === 1 ? 'Available' : 'Not working' }}
+          </div>
+        </div>
+      </div>
+
+      @if (!isOwnProfile()) {
+        <div class="my-schedule">
+          <a class="schedule-badge" [routerLink]="['/schedule', employee.userId]"> Schedule </a>
+        </div>
+      }
+      <div class="profile-username">{{ employee.userName }}</div>
+      <div class="profile-avatar">
+        @if (employee.profilePhotoUrl) {
+          <img [src]="employee.profilePhotoUrl" alt="Profile picture" />
+        } @else {
+          {{ (employee.firstName?.[0] ?? '') + (employee.lastName?.[0] ?? '') }}
+        }
+      </div>
+
+      <div class="names">{{ employee.firstName }} {{ employee.lastName }}</div>
+      <p class="profile-email">{{ employee.email }}</p>
+
+      @if (employee.phoneNumber) {
+        <p class="profile-email">{{ employee.phoneNumber }}</p>
+      }
+
+      <app-modal
+        [open]="activeModal() !== null"
+        [config]="modalConfig"
+        [title]="modalTitle"
+        (closed)="closeModal()"
+      >
+        @switch (activeModal()) {
+          @case ('addSkills') {
+            <form class="profile-form" (ngSubmit)="submitAddSkills()">
+              <label class="field">
+                <span>Skill name</span>
+                <input
+                  type="text"
+                  [(ngModel)]="skillName"
+                  name="skillName"
+                  required
+                  placeholder="Например: Hair coloring"
+                />
+              </label>
+
+              <label class="field">
+                <span>Skill level (1-5)</span>
+                <input
+                  type="number"
+                  [(ngModel)]="skillLevel"
+                  name="skillLevel"
+                  min="1"
+                  max="5"
+                  required
+                />
+              </label>
+
+              <button type="submit" class="primary-btn">Add skill</button>
+            </form>
+          }
+
+          @case ('deleteSkills') {
+            <form class="profile-form" (ngSubmit)="submitDeleteSkills()">
+              <label class="field">
+                <span>Skill IDs</span>
+                <input
+                  type="text"
+                  [(ngModel)]="skillIdsInput"
+                  name="skillIds"
+                  required
+                  placeholder="1, 2, 3"
+                />
+                <small>Enter IDs separated by commas.</small>
+              </label>
+
+              <button type="submit" class="primary-btn">Delete skills</button>
+            </form>
+          }
+
+          @case ('addCertification') {
+            <form class="profile-form" (ngSubmit)="submitAddCertification()">
+              <label class="field">
+                <span>Certificate title</span>
+                <input
+                  type="text"
+                  [(ngModel)]="certificationTitle"
+                  name="certificationTitle"
+                  required
+                  placeholder="Certificate title"
+                />
+              </label>
+
+              <label class="field">
+                <span>Issuer</span>
+                <input
+                  type="text"
+                  [(ngModel)]="certificationIssuer"
+                  name="certificationIssuer"
+                  placeholder="Issuing organization"
+                />
+              </label>
+
+              <label class="field">
+                <span>Certificate number</span>
+                <input
+                  type="text"
+                  [(ngModel)]="certificateNumber"
+                  name="certificateNumber"
+                  placeholder="Certificate number"
+                />
+              </label>
+
+              <label class="field">
+                <span>Issued at</span>
+                <input type="date" [(ngModel)]="issuedAt" name="issuedAt" />
+              </label>
+
+              <label class="field">
+                <span>Expires at</span>
+                <input type="date" [(ngModel)]="expiresAt" name="expiresAt" />
+              </label>
+
+              <label class="field">
+                <span>Document URL</span>
+                <input
+                  type="url"
+                  [(ngModel)]="documentUrl"
+                  name="documentUrl"
+                  placeholder="https://example.com/certificate"
+                />
+              </label>
+
+              <button type="submit" class="primary-btn">Add certification</button>
+            </form>
+          }
+
+          @case ('deleteCertification') {
+            <form class="profile-form" (ngSubmit)="submitDeleteCertification()">
+              <label class="field">
+                <span>Certification IDs</span>
+                <input
+                  type="text"
+                  [(ngModel)]="certificationIdsInput"
+                  name="certificationIds"
+                  required
+                  placeholder="1, 2, 3"
+                />
+                <small>Enter IDs separated by commas.</small>
+              </label>
+
+              <button type="submit" class="primary-btn">Delete certifications</button>
+            </form>
+          }
+
+          @case ('editProfile') {
+            <form class="profile-form" (ngSubmit)="submitEditProfile()">
+              <!-- Username -->
+              <label class="field">
+                <span>Username</span>
+                <input
+                  type="text"
+                  [(ngModel)]="userName"
+                  name="userName"
+                  required
+                  placeholder="Username"
+                />
+              </label>
+
+              <!-- Email -->
+              <label class="field">
+                <span>Email</span>
+                <input
+                  type="email"
+                  [(ngModel)]="email"
+                  name="email"
+                  required
+                  placeholder="employee@example.com"
+                />
+              </label>
+
+              <!-- Phone -->
+              <label class="field">
+                <span>Phone number</span>
+                <input
+                  type="tel"
+                  [(ngModel)]="phoneNumber"
+                  name="phoneNumber"
+                  placeholder="+359..."
+                />
+              </label>
+
+              <!-- Profile Photo -->
+              <label class="field">
+                <span>Profile photo URL</span>
+                <input
+                  type="url"
+                  [(ngModel)]="editProfilePhotoUrl"
+                  name="editProfilePhotoUrl"
+                  placeholder="https://example.com/photo.jpg"
+                />
+              </label>
+
+              <!-- Bio -->
+              <label class="field">
+                <span>Bio</span>
+                <textarea
+                  [(ngModel)]="editBio"
+                  name="editBio"
+                  rows="4"
+                  placeholder="Short bio"
+                ></textarea>
+              </label>
+
+              <!-- Experience -->
+              <label class="field">
+                <span>Experience years</span>
+                <input
+                  type="number"
+                  [(ngModel)]="editExperienceYears"
+                  name="editExperienceYears"
+                  min="0"
+                  required
+                />
+              </label>
+
+              <!-- Employment Status -->
+              <label class="field">
+                <span>Available for work</span>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="editEmploymentStatus"
+                  name="editEmploymentStatus"
+                />
+              </label>
+
+              <!-- Appointments -->
+              <label class="field">
+                <span>Can receive appointments</span>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="editCanReceiveAppointments"
+                  name="editCanReceiveAppointments"
+                />
+              </label>
+
+              <!-- Booking Visibility -->
+              <label class="field">
+                <span>Visible in booking</span>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="editIsVisibleInBooking"
+                  name="editIsVisibleInBooking"
+                />
+              </label>
+
+              <button type="submit" class="primary-btn">Save changes</button>
+            </form>
+          }
+
+          @case ('addPortfolio') {
+            <form class="profile-form" (ngSubmit)="submitAddPortfolioItem()">
+              <label class="field">
+                <span>Portfolio title</span>
+                <input
+                  type="text"
+                  [(ngModel)]="portfolioTitle"
+                  name="portfolioTitle"
+                  required
+                  placeholder="Portfolio item title"
+                />
+              </label>
+
+              <label class="field">
+                <span>Description</span>
+                <textarea
+                  [(ngModel)]="portfolioDescription"
+                  name="portfolioDescription"
+                  rows="4"
+                  required
+                  placeholder="Describe your work"
+                ></textarea>
+              </label>
+
+              <label class="field">
+                <span>Service ID (optional)</span>
+                <input
+                  type="number"
+                  [(ngModel)]="portfolioServiceId"
+                  name="portfolioServiceId"
+                  min="1"
+                  placeholder="Service ID"
+                />
+              </label>
+
+              <label class="field">
+                <span>Location ID</span>
+                <input
+                  type="number"
+                  [(ngModel)]="portfolioLocationId"
+                  name="portfolioLocationId"
+                  min="1"
+                  required
+                  placeholder="Location ID"
+                />
+              </label>
+
+              <label class="field">
+                <span>Service date</span>
+                <input
+                  type="date"
+                  [(ngModel)]="portfolioServiceDate"
+                  name="portfolioServiceDate"
+                  required
+                />
+              </label>
+
+              <div class="portfolio-images-section">
+                <h4>Portfolio images</h4>
+
+                <label class="field">
+                  <span>Main image URL *</span>
+                  <input
+                    type="url"
+                    [(ngModel)]="portfolioImageUrl1"
+                    name="portfolioImageUrl1"
+                    required
+                    placeholder="https://example.com/image1.jpg"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Image URL 2</span>
+                  <input
+                    type="url"
+                    [(ngModel)]="portfolioImageUrl2"
+                    name="portfolioImageUrl2"
+                    placeholder="https://example.com/image2.jpg"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Image URL 3</span>
+                  <input
+                    type="url"
+                    [(ngModel)]="portfolioImageUrl3"
+                    name="portfolioImageUrl3"
+                    placeholder="https://example.com/image3.jpg"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Image URL 4</span>
+                  <input
+                    type="url"
+                    [(ngModel)]="portfolioImageUrl4"
+                    name="portfolioImageUrl4"
+                    placeholder="https://example.com/image4.jpg"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Image URL 5</span>
+                  <input
+                    type="url"
+                    [(ngModel)]="portfolioImageUrl5"
+                    name="portfolioImageUrl5"
+                    placeholder="https://example.com/image5.jpg"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Image URL 6</span>
+                  <input
+                    type="url"
+                    [(ngModel)]="portfolioImageUrl6"
+                    name="portfolioImageUrl6"
+                    placeholder="https://example.com/image6.jpg"
+                  />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Tag IDs</span>
+                <input
+                  type="text"
+                  [(ngModel)]="portfolioTagIdsInput"
+                  name="portfolioTagIdsInput"
+                  placeholder="1, 2, 3"
+                />
+                <small>Enter tag IDs separated by commas.</small>
+              </label>
+
+              <button type="submit" class="primary-btn" [disabled]="portfolioStore.isLoading()">
+                {{ portfolioStore.isLoading() ? 'Saving...' : 'Add portfolio item' }}
+              </button>
+
+              @if (portfolioStore.error()) {
+                <p class="form-error">{{ portfolioStore.error() }}</p>
+              }
+            </form>
+          }
+        }
+      </app-modal>
+    </div>
+
+    <div class="services-column">
+      @for (category of rightCategories(); track category.categoryId) {
+        <div class="category-item">
+          <div class="category-header" (click)="toggleCategory(category.categoryId)">
+            <span>{{ category.categoryName }}</span>
+            <span class="category-arrow" [class.expanded]="isExpanded(category.categoryId)">›</span>
+          </div>
+
+          @if (isExpanded(category.categoryId)) {
+            <div class="category-content">
+              <p class="category-description">{{ category.categoryDescription }}</p>
+              <div class="services-list">
+                @for (service of category.services; track service.id) {
+                  <div class="service-item">
+                    <h4>{{ service.name }}</h4>
+                    <p class="service-description">{{ service.description }}</p>
+                    <div class="service-details">
+                      <span>{{ service.price }} лв.</span>
+                      <span>{{ service.durationMinutes }} мин.</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="profile-actions">
+    <!-- Горен ред: 3 линка -->
+    <div class="profile-actions-row profile-links-row">
+      <a
+        class="profile-action-link"
+        [routerLink]="['/skills', employee.userId]"
+        [state]="{
+          skills: employee.skills,
+          firstName: employee.firstName,
+          lastName: employee.lastName,
+        }"
+      >
+        Skills
+      </a>
+
+      <a
+        class="profile-action-link"
+        [routerLink]="['/certificates', employee.userId]"
+        [state]="{ certifications: employee.certifications }"
+      >
+        Certificate
+      </a>
+
+      <!-- <a
+        class="profile-action-link"
+        [routerLink]="['/portfolio', employee.userId]"
+        [state]="{
+          portfolio: employee.portfolio,
+          firstName: employee.firstName,
+          lastName: employee.lastName,
+        }"
+      >
+        Portfolio
+      </a> -->
+      <a
+        class="profile-action-link"
+        [routerLink]="['/portfolio', employee.userId]"
+        [state]="{
+          portfolio: employee.portfolio,
+          firstName: employee.firstName,
+          lastName: employee.lastName,
+          employeeId: employee.id,
+        }"
+      >
+        Portfolio
+      </a>
+    </div>
+
+    <!-- Долен ред: 4 бутона -->
+    @if (isOwnProfile()) {
+      <div class="profile-actions-row profile-buttons-row">
+        <app-button [config]="actionButtonConfig" (clicked)="openAddSkillsModal()">
+          + Skills
+        </app-button>
+
+        <app-button [config]="actionButtonConfig" (clicked)="openAddCertificationModal()">
+          + Certificate
+        </app-button>
+
+        <app-button [config]="actionButtonConfig" (clicked)="openEditProfileModal()">
+          Edit Profile
+        </app-button>
+
+        <app-button [config]="actionButtonConfig" (clicked)="openAddPortfolioModal()">
+          + Portfolio
+        </app-button>
+      </div>
+    }
+  </div>
+
+  <div class="employee-details-wrapper">
+    <section class="employee-details">
+      <div class="employee-bio-center">
+        <strong>{{ employee.bio || 'Bio Not provided' }}</strong>
+      </div>
+    </section>
+  </div>
+} @else if (employeeStore.isLoading()) {
+  <p class="employee-loading">Loading employee information...</p>
+} @else {
+  <div class="profile-page">
+    <div class="profile-card">
+      <p>Employee information is not available.</p>
+    </div>
+  </div>
+}

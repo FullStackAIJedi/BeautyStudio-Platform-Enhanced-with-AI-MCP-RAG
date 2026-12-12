@@ -1,0 +1,252 @@
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1">Certification Management</h2>
+        <p class="text-muted mb-0">All Certifications - {{ store.totalCount() }}</p>
+      </div>
+
+      <button type="button" class="btn btn-primary" (click)="openCreateModal()">
+        + New Certification
+      </button>
+    </div>
+
+    <div class="card employee-card">
+      <div class="card-body employee-card-body">
+        <input
+          type="search"
+          [value]="search"
+          (input)="onSearch($event)"
+          class="form-control mb-3"
+          placeholder="Search by title or issuer..."
+        />
+
+        @if (store.isLoading()) {
+          <p class="text-muted">Loading...</p>
+        }
+
+        @if (store.error()) {
+          <div class="alert alert-danger">{{ store.error() }}</div>
+        }
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Image</th>
+                <th>Names</th>
+                <th>Title</th>
+                <th>Issuer</th>
+                <th>Cert. No</th>
+                <th>Issued</th>
+                <th>Expires</th>
+                <th>Verified</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (cert of store.certifications(); track cert.id) {
+                <tr class="user-row">
+                  <td>{{ cert.id }}</td>
+                  <td>
+                    @if (cert.documentUrl) {
+                      <div class="generic-tooltip">
+                        <img [src]="cert.documentUrl" class="document-avatar" alt="Document" />
+
+                        <div class="generic-tooltip-content">
+                          <img [src]="cert.documentUrl" alt="Document preview" />
+                        </div>
+                      </div>
+                    } @else {
+                      -
+                    }
+                  </td>
+                  <td>{{ cert.firstName }} {{ cert.lastName }}</td>
+                  <td>
+                    <span class="badge bg-light-primary">{{ cert.title }}</span>
+                  </td>
+                  <td>{{ cert.issuer || '-' }}</td>
+                  <td>{{ cert.certificateNumber || '-' }}</td>
+                  <td>{{ cert.issuedAt ? (cert.issuedAt | date: 'dd.MM.yyyy') : '-' }}</td>
+                  <td>{{ cert.expiresAt ? (cert.expiresAt | date: 'dd.MM.yyyy') : '-' }}</td>
+                  <td>
+                    @if (cert.isVerified) {
+                      <span class="badge bg-success">Yes</span>
+                    } @else {
+                      <span class="badge bg-warning">No</span>
+                    }
+                  </td>
+                  <td>
+                    <button
+                      class="btn btn-sm btn-outline-primary me-2"
+                      (click)="openEditModal(cert)"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="deleteCertification(cert)"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                @if (!store.isLoading()) {
+                  <tr>
+                    <td colspan="9" class="text-center text-muted py-4">
+                      No certifications found.
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <app-pagination
+      [page]="store.currentPage()"
+      [hasNextPage]="store.hasNextPage()"
+      (pageChange)="onPageChange($event)"
+    />
+  </div>
+</div>
+
+<app-modal
+  [open]="modalOpen()"
+  [config]="formModalConfig"
+  [title]="modalMode() === 'create' ? 'Create Certification' : 'Edit Certification'"
+  (closed)="closeModal()"
+>
+  <div class="form-modal-content">
+    <label class="form-field">
+      <span>Employee</span>
+
+      @if (modalMode() === 'create') {
+        <app-employee-picker
+          [config]="{
+            width: '100%',
+            listHeight: '240px',
+            triggerHeight: '38px',
+            border: '1px solid #ced4da',
+            borderRadius: '6px',
+            backgroundColor: '#ffffff',
+            textColor: '#495057',
+            fontSize: '14px',
+            avatarSize: '32px',
+            searchBackgroundColor: '#ffffff',
+            searchTextColor: '#495057',
+            rowHoverColor: '#f8f9fa',
+          }"
+          placeholder="Choose User"
+          (employeeSelected)="onEmployeeSelected($event)"
+        />
+      } @else {
+        <input type="number" class="form-control" [value]="form().employeeId" readonly />
+      }
+    </label>
+
+    <label class="form-field">
+      <span>Title</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="form().title"
+        (input)="updateField('title', $any($event.target).value)"
+        placeholder="e.g. Wella Master Colorist"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Issuer</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="form().issuer"
+        (input)="updateField('issuer', $any($event.target).value)"
+        placeholder="Issuing organization"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Certificate number</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="form().certificateNumber"
+        (input)="updateField('certificateNumber', $any($event.target).value)"
+        placeholder="Certificate number"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Issued at</span>
+      <input
+        type="date"
+        class="form-control"
+        [value]="form().issuedAt"
+        (input)="updateField('issuedAt', $any($event.target).value)"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Expires at</span>
+      <input
+        type="date"
+        class="form-control"
+        [value]="form().expiresAt"
+        (input)="updateField('expiresAt', $any($event.target).value)"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Document URL</span>
+      <input
+        type="url"
+        class="form-control"
+        [value]="form().documentUrl"
+        (input)="updateField('documentUrl', $any($event.target).value)"
+        placeholder="https://example.com/certificate.pdf"
+      />
+    </label>
+
+    @if (modalError()) {
+      <p class="form-error">{{ modalError() }}</p>
+    }
+    @if (store.error()) {
+      <p class="form-error">{{ store.error() }}</p>
+    }
+
+    <div class="form-actions">
+      <app-button
+        [config]="{
+          variant: 'ghost',
+          size: 'md',
+          color: '#2a1a3e',
+          borderColor: '#d8c9ea',
+          borderWidth: '1px',
+        }"
+        (clicked)="closeModal()"
+      >
+        Cancel
+      </app-button>
+
+      <app-button
+        [config]="{
+          variant: 'solid',
+          size: 'md',
+          background: '#7c5cbf',
+          color: '#fff',
+          hoverBackground: '#6b4aad',
+        }"
+        (clicked)="submit()"
+      >
+        {{ modalMode() === 'create' ? 'Create' : 'Save' }}
+      </app-button>
+    </div>
+  </div>
+</app-modal>

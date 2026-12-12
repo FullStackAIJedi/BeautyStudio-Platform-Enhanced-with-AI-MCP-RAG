@@ -1,7 +1,7 @@
 ﻿namespace Salon.Domain.Models.Appointments
 { 
     using Salon.Domain.Exceptions;
-
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
     public class Appointment : Entity<int>, IAggregateRoot

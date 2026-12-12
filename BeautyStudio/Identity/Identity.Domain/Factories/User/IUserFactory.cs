@@ -1,7 +1,7 @@
 ﻿namespace Identity.Domain.Factories.User
 {
-    using Identity.Domain.Models; 
-    using SharedKernel.Models;
+    using Identity.Domain.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public interface IUserFactory : IFactory<ApplicationUser>
     {

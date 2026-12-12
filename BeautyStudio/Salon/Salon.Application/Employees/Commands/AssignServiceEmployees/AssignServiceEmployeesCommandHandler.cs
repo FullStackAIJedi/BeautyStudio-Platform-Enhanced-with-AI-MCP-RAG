@@ -1,7 +1,9 @@
 ﻿namespace Salon.Application.Employees.Commands.AssignEmployeesToService
 { 
-    using MediatR;
     using Microsoft.Extensions.Logging;
+
+    using MediatR;
+
     using Salon.Application.Services;
     using SharedKernel.Results;
     using SharedKernel.Security;
@@ -26,7 +28,7 @@
             AssignServiceEmployeesCommand request,
             CancellationToken cancellationToken)
         {
-            var result = await this.serviceRepository.AssignEmployeesToService(
+            var result = await serviceRepository.AssignEmployeesToService(
                 request.ServiceId,
                 request.EmployeeIds,
                 cancellationToken);
@@ -34,9 +36,10 @@
             if (result.IsFailure)
                 return result;
 
-            this.logger.LogInformation(
-                "Employees assigned to service. ActorUserId: {ActorUserId}, ServiceId: {ServiceId}, EmployeeCount: {EmployeeCount}",
-                this.currentUser.UserId,
+            logger.LogInformation(
+                "Employees assigned to service. ActorUserId: {ActorUserId}, " +
+                "ServiceId: {ServiceId}, EmployeeCount: {EmployeeCount}",
+                currentUser.UserId,
                 request.ServiceId,
                 request.EmployeeIds.Count);
 

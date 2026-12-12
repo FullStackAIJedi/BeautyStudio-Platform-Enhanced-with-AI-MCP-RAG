@@ -1,5 +1,6 @@
 ﻿namespace Shop.Domain.Models.Products
 {
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
     using Shop.Domain.Exceptions;
 

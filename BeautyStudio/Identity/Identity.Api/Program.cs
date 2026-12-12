@@ -9,15 +9,13 @@ using Serilog;
 using Identity.Api.Middleware;
 using Identity.Api.Services;
 
-using Identity.Application;
-using Identity.Application.Common;
+using Identity.Application; 
 
 using Identity.Domain;
 using Identity.Domain.Models;
 
 using Identity.Infrastructure;
-using Identity.Infrastructure.Stores;
-using Identity.Infrastructure.Services;
+using Identity.Infrastructure.Stores; 
 using Identity.Infrastructure.InitialData;
 
 using SharedKernel.Security;
@@ -62,10 +60,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AngularPolicy", policy =>
     { 
         policy.WithOrigins(
-                "http://localhost:4200",   // Angular dev
-                "https://localhost:4200",  // Angular dev с SSL
-                "http://localhost:5000",   // Gateway dev
-                "https://localhost:5000"   // Gateway dev с SSL
+                "http://localhost:4200",   
+                "https://localhost:4200",  
+                "http://localhost:5000",   
+                "https://localhost:5000"   
             )
             .AllowAnyHeader()
             .AllowAnyMethod()

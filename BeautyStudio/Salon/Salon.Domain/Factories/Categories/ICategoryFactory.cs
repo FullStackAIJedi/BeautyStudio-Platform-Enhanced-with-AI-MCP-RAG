@@ -1,7 +1,7 @@
 ﻿namespace Salon.Domain.Factories.Categories
 {
     using Salon.Domain.Models.Categories;
-    using SharedKernel.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public interface ICategoryFactory : IFactory<Category>
     {

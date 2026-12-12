@@ -1,23 +1,26 @@
 ﻿namespace Salon.Application.Employees.Commands.AddSkills
-{ 
-    using MediatR;
-    using Microsoft.Extensions.Logging;
-    using SharedKernel.Results;
-    using SharedKernel.Security;
+{
+    using System.Threading;
+    using System.Threading.Tasks;
 
-    public class AddEmployeeSkillsCommandHandler : IRequestHandler<AddEmployeeSkillsCommand, Result>
+    using Microsoft.Extensions.Logging;
+
+    using MediatR;
+ 
+    using SharedKernel.Exceptions;
+    using SharedKernel.Results; 
+
+    public class AddEmployeeSkillsCommandHandler
+        : IRequestHandler<AddEmployeeSkillsCommand, Result>
     {
-        private readonly IEmployeeRepository employeeRepository;
-        private readonly ICurrentUser currentUser;
+        private readonly IEmployeeRepository employeeRepository; 
         private readonly ILogger<AddEmployeeSkillsCommandHandler> logger;
 
         public AddEmployeeSkillsCommandHandler(
-            IEmployeeRepository employeeRepository,
-            ICurrentUser currentUser,
+            IEmployeeRepository employeeRepository, 
             ILogger<AddEmployeeSkillsCommandHandler> logger)
         {
-            this.employeeRepository = employeeRepository;
-            this.currentUser = currentUser;
+            this.employeeRepository = employeeRepository; 
             this.logger = logger;
         }
 
@@ -25,19 +28,31 @@
             AddEmployeeSkillsCommand request,
             CancellationToken cancellationToken)
         {
-            var result = await this.employeeRepository.AddSkills(
+            logger.LogInformation(
+                "Adding skill {SkillName} for employee {EmployeeId}.",
+                request.SkillName,
+                request.EmployeeId);
+
+            var success = await this.employeeRepository.AddSkillAsync(
                 request.EmployeeId,
-                request.Skills,
+                request.SkillName.Trim(),
+                request.SkillLevel,
                 cancellationToken);
 
-            if (result.IsFailure)
-                return result;
+            if (!success)
+            {
+                logger.LogWarning(
+                    "Employee {EmployeeId} was not found. Skill could not be added.",
+                    request.EmployeeId);
 
-            this.logger.LogInformation(
-                "Employee skills added. ActorUserId: {ActorUserId}, EmployeeId: {EmployeeId}, SkillCount: {SkillCount}",
-                this.currentUser.UserId,
-                request.EmployeeId,
-                request.Skills.Count);
+                throw new NotFoundException(
+                    $"Employee with ID {request.EmployeeId} was not found.");
+            }
+
+            logger.LogInformation(
+                "Successfully added skill {SkillName} for employee {EmployeeId}.",
+                request.SkillName,
+                request.EmployeeId);
 
             return Result.Success();
         }

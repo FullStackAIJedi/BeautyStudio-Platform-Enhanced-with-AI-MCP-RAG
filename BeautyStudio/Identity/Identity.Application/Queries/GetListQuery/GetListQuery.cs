@@ -5,7 +5,8 @@
     using Identity.Application.Queries.GetUsersList;
     using SharedKernel.Results;
 
-    public class GetListQuery : IRequest<Result<IEnumerable<ListItemOutputModel>>>
+    public class GetListQuery : 
+        IRequest<Result<IEnumerable<ListItemOutputModel>>>
     {
         public string? Search { get; set; }
         public int? UserRoleId { get; set; } 

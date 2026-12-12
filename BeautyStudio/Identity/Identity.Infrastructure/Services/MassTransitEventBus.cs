@@ -1,7 +1,7 @@
 ﻿namespace Identity.Infrastructure.Services
-{
-    using Identity.Application.Common;
+{ 
     using MassTransit;
+    using SharedKernel.Abstractions.Messaging;
 
     public class MassTransitEventBus : IEventBus
     {

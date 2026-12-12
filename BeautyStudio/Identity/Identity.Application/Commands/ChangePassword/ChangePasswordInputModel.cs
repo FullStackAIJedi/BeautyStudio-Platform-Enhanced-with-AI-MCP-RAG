@@ -2,7 +2,10 @@
 {
     public class ChangePasswordInputModel
     {
-        public ChangePasswordInputModel(int userId, string currentPassword, string newPassword)
+        public ChangePasswordInputModel(
+            int userId, 
+            string currentPassword, 
+            string newPassword)
         {
             this.UserId = userId;
             this.CurrentPassword = currentPassword;

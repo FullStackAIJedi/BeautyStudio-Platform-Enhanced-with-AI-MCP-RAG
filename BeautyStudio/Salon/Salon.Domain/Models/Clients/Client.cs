@@ -1,6 +1,7 @@
 ﻿namespace Salon.Domain.Models.Clients
 {
     using Salon.Domain.Exceptions;
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
     public class Client : Entity<int>, IAggregateRoot
@@ -28,7 +29,6 @@
             this.Status = 1;
         }
 
-        //for Entity Framework Core only: no need to aplly all objects, ef will do that for me from the database
         private Client()
         {
             this.FirstName = default!;
@@ -36,13 +36,6 @@
             this.Avatar = default!;
         }
 
-        //public void UpdateProfile(string? firstName, string? lastName, string avatar, string? phone)
-        //{
-        //    if (firstName != null) this.FirstName = firstName;
-        //    if (lastName != null) this.LastName = lastName;
-        //    if (phone != null) this.Phone = phone;
-        //    this.Avatar = avatar;
-        //}
         public void UpdateProfile(
             string? firstName,
             string? lastName,
@@ -79,17 +72,17 @@
         }
 
         public int UserId { get; private set; } 
-        public string FirstName { get; private set; } // Available for client update
-        public string LastName { get; private set; } // Available for client update
-        public string Avatar { get; private set; } // Available for client update
-        public string? Email { get; private set; } // Available for client update
-        public string? Phone { get; private set; } // Available for client update
-        public string? Notes { get; private set; } // Available for client update
-        public string? HairType { get; private set; } // Available for client update
-        public string? HairLength { get; private set; } // Available for client update
-        public string? HairColor { get; private set; } // Available for client update
-        public string? ScalpType { get; private set; } // Available for client update
-        public string? Allergies { get; private set; } // Available for client update
+        public string FirstName { get; private set; }  
+        public string LastName { get; private set; }  
+        public string Avatar { get; private set; } 
+        public string? Email { get; private set; }  
+        public string? Phone { get; private set; }  
+        public string? Notes { get; private set; }  
+        public string? HairType { get; private set; }  
+        public string? HairLength { get; private set; }  
+        public string? HairColor { get; private set; }  
+        public string? ScalpType { get; private set; }  
+        public string? Allergies { get; private set; }  
          
         public string? Sensitivities { get; private set; } 
         public int AvailablePoints { get; private set; }

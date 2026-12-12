@@ -1,5 +1,6 @@
 ﻿namespace SharedKernel.Models
 {
+    using SharedKernel.Domain.Abstractions;
     using System.Collections.Generic;
     using System.Linq;
 

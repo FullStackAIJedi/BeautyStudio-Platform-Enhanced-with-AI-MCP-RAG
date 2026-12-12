@@ -2,6 +2,7 @@
 { 
     using Salon.Domain.Exceptions;
     using Salon.Domain.Models.Categories;
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
     public class Service : Entity<int>, IAggregateRoot

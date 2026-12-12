@@ -2,7 +2,11 @@
 { 
     public class LoginSuccessModel
     {
-        public LoginSuccessModel(int userId, string token, string roleName, int roleLevel)
+        public LoginSuccessModel(
+            int userId, 
+            string token, 
+            string roleName, 
+            int roleLevel)
         {
             UserId = userId;
             Token = token;

@@ -5,36 +5,40 @@
     using Identity.Application.Users;
     using SharedKernel.Results;
 
-    public class GetUsersListQueryHandler 
+    public class GetUsersListQueryHandler
         : IRequestHandler<GetUsersListQuery, Result<GetUsersListOutputModel>>
     {
-        private const int UsersPerPage = 20; 
+        private const int UsersPerPage = 10;
         private readonly IUserRepository userRepository;
 
-        public GetUsersListQueryHandler(IUserRepository userRepository) 
+        public GetUsersListQueryHandler(IUserRepository userRepository)
             => this.userRepository = userRepository;
 
         public async Task<Result<GetUsersListOutputModel>> Handle(
-            GetUsersListQuery request, 
+            GetUsersListQuery request,
             CancellationToken cancellationToken)
         {
             var skip = (request.Page - 1) * UsersPerPage;
 
-            var users = await this.userRepository.GetListings(
-                request.Search, 
-                request.RoleLevel, 
-                skip, UsersPerPage, 
+            var users = await userRepository.GetListings(
+                request.Search,
+                skip,
+                UsersPerPage + 1,
+                request.RoleLevel,
                 cancellationToken);
 
-            var total = await userRepository.Total(
-                request.Search, 
-                request.RoleLevel, 
-                cancellationToken);
+            var hasNextPage = users.Count > UsersPerPage;
 
-            var totalPages = (int)Math.Ceiling((double)total / UsersPerPage);
+            var items = users
+                .Take(UsersPerPage)
+                .ToList();
 
-            return Result<GetUsersListOutputModel>
-                .Success(new GetUsersListOutputModel(users, request.Page, totalPages));
+            return Result<GetUsersListOutputModel>.Success(
+                new GetUsersListOutputModel(
+                    items,
+                    request.Page,
+                    UsersPerPage,
+                    hasNextPage));
         }
-    }
+    } 
 }

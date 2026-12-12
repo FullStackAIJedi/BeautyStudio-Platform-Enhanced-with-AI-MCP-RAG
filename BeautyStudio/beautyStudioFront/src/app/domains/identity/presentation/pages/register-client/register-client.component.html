@@ -1,0 +1,105 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <h1>Create client account</h1>
+    <p class="auth-subtitle">Book appointments and manage your visits</p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <label class="field">
+        <input
+          type="text"
+          formControlName="firstName"
+          autocomplete="given-name"
+          placeholder="First name"
+        />
+        @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+          <small class="error">First name is required</small>
+        }
+      </label>
+
+      <label class="field">
+        <input
+          type="text"
+          formControlName="lastName"
+          autocomplete="family-name"
+          placeholder="Last name"
+        />
+        @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+          <small class="error">Last name is required</small>
+        }
+      </label>
+
+      <label class="field">
+        <input
+          type="text"
+          formControlName="userName"
+          autocomplete="username"
+          placeholder="Username"
+        />
+
+        @if (form.controls.userName.touched && form.controls.userName.invalid) {
+          <small class="error">Username is required</small>
+        }
+      </label>
+
+      <label class="field">
+        <input
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="you@email.com"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="error">Enter a valid email</small>
+        }
+      </label>
+
+      <label class="field">
+        <input type="text" formControlName="avatar" autocomplete="avatar" placeholder="Avatar" />
+
+        @if (form.controls.userName.touched && form.controls.userName.invalid) {
+          <small class="error">Username is required</small>
+        }
+      </label>
+
+      <label class="field">
+        <input
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          placeholder="Password Min 8 characters"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="error">Min 8 characters</small>
+        }
+      </label>
+
+      <label class="field">
+        <input
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          placeholder="Repeat password"
+        />
+        @if (form.hasError('passwordsMismatch') && form.controls.confirmPassword.touched) {
+          <small class="error">Passwords do not match</small>
+        }
+      </label>
+
+      @if (authStore.error(); as error) {
+        <p class="error-banner" role="alert">{{ error }}</p>
+      }
+
+      <button type="submit" class="primary-btn" [disabled]="form.invalid || authStore.loading()">
+        @if (authStore.loading()) {
+          Creating account...
+        } @else {
+          Create account
+        }
+      </button>
+    </form>
+
+    <div class="auth-switch">
+      <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+    </div>
+  </div>
+</section>

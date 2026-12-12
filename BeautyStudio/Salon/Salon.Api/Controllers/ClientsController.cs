@@ -1,12 +1,15 @@
 ﻿namespace Salon.Api.Controllers
 { 
     using MediatR;
+
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+
     using Salon.Application.Clients.Commands.Create;
     using Salon.Application.Clients.Commands.Delete;
     using Salon.Application.Clients.Commands.UpdateMyProfile;
     using Salon.Application.Clients.Commands.UpdateNotes;
+
     using Salon.Application.Clients.Queries.Details;
     using Salon.Application.Clients.Queries.MyClientProfile;
     using Salon.Application.Clients.Queries.Search;

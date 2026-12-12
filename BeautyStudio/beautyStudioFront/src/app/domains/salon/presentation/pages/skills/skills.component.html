@@ -1,0 +1,144 @@
+<div class="skills-page">
+  <button class="back-button" (click)="goBack()">← Back</button>
+
+  <div class="page-header">
+    @if (skills.length > 0) {
+      <h1>{{ firstName }} {{ lastName }}</h1>
+    }
+    <h2>Skills</h2>
+  </div>
+
+  @if (skills.length > 0) {
+    <div class="skills-list">
+      @for (skill of skills; track skill.id) {
+        <div class="skill-card">
+          <div class="skill-avatar">
+            <div class="skill-name">{{ skill.skillName }}</div>
+
+            <div class="skill-stars">
+              @for (star of starRatings; track star) {
+                <span [class.filled]="star <= skill.skillLevel">★</span>
+              }
+            </div>
+          </div>
+
+          <div class="skill-details">
+            <div class="skill-verification">
+              @if (skill.verifiedAt) {
+                <p class="verified">
+                  <strong>Verified:</strong>
+                  {{ skill.verifiedAt | date: 'dd.MM.yyyy' }}
+                </p>
+              } @else {
+                <p class="not-verified">Not verified</p>
+              }
+            </div>
+
+            <div class="skill-verifier">
+              @if (skill.verifiedByEmployeeId) {
+                <p>
+                  <strong>Verified by employee:</strong>
+                  {{ skill.verifiedByEmployeeId }}
+                </p>
+              }
+            </div>
+          </div>
+
+          @if (isOwnProfile) {
+            <div class="skill-actions">
+              <button type="button" class="skill-edit-button" (click)="openEditModal(skill)">
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="skill-delete-button"
+                [disabled]="store.isLoading()"
+                (click)="openDeleteModal(skill)"
+              >
+                Delete
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty-state">
+      <h3>No skills found</h3>
+    </div>
+  }
+
+  <!-- Pagination - винаги най-долу -->
+  <app-pagination
+    [page]="currentPage"
+    [hasNextPage]="hasNextPage"
+    (pageChange)="changePage($event)"
+  />
+</div>
+
+<!-- Edit Skill Modal -->
+<app-modal
+  [open]="isEditModalOpen"
+  [config]="formModalConfig"
+  title="Edit Skill"
+  (closed)="closeEditModal()"
+>
+  <div class="form-modal-content">
+    <label class="form-field">
+      <span>Skill Name</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="form.skillName"
+        (input)="updateSkillName($any($event.target).value)"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Skill Level</span>
+      <select
+        class="form-control"
+        [value]="form.skillLevel"
+        (change)="updateSkillLevel(+$any($event.target).value)"
+      >
+        @for (level of starRatings; track level) {
+          <option [value]="level">{{ level }}</option>
+        }
+      </select>
+    </label>
+
+    @if (modalError) {
+      <p class="form-error">{{ modalError }}</p>
+    }
+
+    <div class="form-actions">
+      <button type="button" (click)="closeEditModal()">Cancel</button>
+
+      <button type="button" (click)="submitEdit()">Save</button>
+    </div>
+  </div>
+</app-modal>
+
+<!-- Delete Skill Modal -->
+<app-modal
+  [open]="isDeleteModalOpen"
+  [config]="deleteModalConfig"
+  title="Delete Skill"
+  (closed)="closeDeleteModal()"
+>
+  <div class="form-modal-content">
+    <p>
+      Are you sure you want to delete
+      <strong>{{ deletingSkill?.skillName }}</strong>?
+    </p>
+
+    <p class="delete-warning">This action cannot be undone.</p>
+
+    <div class="form-actions">
+      <button type="button" (click)="closeDeleteModal()">Cancel</button>
+
+      <button type="button" [disabled]="store.isLoading()" (click)="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</app-modal>

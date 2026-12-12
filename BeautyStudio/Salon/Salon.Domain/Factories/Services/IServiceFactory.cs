@@ -1,7 +1,7 @@
 ﻿namespace Salon.Domain.Factories.Services
-{  
+{
     using Salon.Domain.Models.Services;
-    using SharedKernel.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public interface IServiceFactory : IFactory<Service>
     {

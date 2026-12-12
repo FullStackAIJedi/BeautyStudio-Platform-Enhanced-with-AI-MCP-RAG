@@ -1,9 +1,12 @@
 ﻿namespace Identity.Domain.Models
 {  
-    using Identity.Domain.Exceptions; 
+    using Identity.Domain.Exceptions;
+
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
-    public class ApplicationUser : Entity<int>, IAggregateRoot
+    public class ApplicationUser 
+        : Entity<int>, IAggregateRoot
     {
         private readonly HashSet<UserRole> userRoles;
 
@@ -16,15 +19,18 @@
             string phoneNumber,
             string passwordHash)
         {
-            this.Validate(email, userName, firstName, lastName);
+            this.Validate(
+                email, 
+                userName, 
+                firstName, 
+                lastName);
 
             this.Email = email;
             this.Avatar = avatar;
             this.UserName = userName;
             this.FirstName = firstName;
             this.LastName = lastName;
-            this.PhoneNumber = phoneNumber;
-
+            this.PhoneNumber = phoneNumber; 
             this.PasswordHash = passwordHash;
             this.CreatedAt = DateTime.UtcNow;
             this.IsActive = true;
@@ -72,86 +78,114 @@
             if (roleId < 0)
                 throw new InvalidUserException("RoleId must be positive or 0.");
 
-            if (this.userRoles.Any(x => x.RoleId == roleId))
+            if (userRoles.Any(x => x.RoleId == roleId))
                 throw new InvalidUserException("User already has this role.");
 
-            this.userRoles.Add(new UserRole(roleId));
+            userRoles.Add(new UserRole(roleId));
         }
          
         public void UpdatePassword(string passwordHash)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash);
+            ArgumentException
+                .ThrowIfNullOrWhiteSpace(passwordHash);
 
-            this.PasswordHash = passwordHash;
-            this.UpdatedAt = DateTime.UtcNow;
+            PasswordHash = passwordHash;
+            UpdatedAt = DateTime.UtcNow;
         }
+  
+        public void UpdateProfile(
+            string? firstName,
+            string? lastName,
+            string? avatar,
+            string? phoneNumber, 
+            string? email, 
+            string? userName)
+        { 
+            if (firstName is not null)
+            {
+                ValidateName(firstName, nameof(FirstName));
+                FirstName = firstName;
+            }
 
-        public void UpdateProfile(string firstName, string lastName, string avatar, string phoneNumber)
-        {
-            this.ValidateName(firstName, nameof(this.FirstName));
-            this.ValidateName(lastName, nameof(this.LastName));
+            if (lastName is not null)
+            {
+                ValidateName(lastName, nameof(LastName));
+                LastName = lastName;
+            }
 
-            this.FirstName = firstName;
-            this.LastName = lastName;
-            this.Avatar = avatar;
-            this.PhoneNumber = phoneNumber;
-            this.UpdatedAt = DateTime.UtcNow;
+            if (avatar is not null)
+                Avatar = avatar;
+
+            if (phoneNumber is not null &&
+                !string.Equals(PhoneNumber, phoneNumber, 
+                StringComparison.Ordinal))
+            {
+                PhoneNumber = phoneNumber;
+                PhoneVerified = false;
+            }
+
+            if (email is not null &&
+                !string.Equals(Email, email, 
+                StringComparison.OrdinalIgnoreCase))
+            {
+                Email = email;
+                EmailVerified = false;
+            }
+
+            if (userName is not null)
+                UserName = userName;
+
+            UpdatedAt = DateTime.UtcNow;
         }
 
         public void RecordLogin()
         {
-            this.LastLoginAt = DateTime.UtcNow;
+            LastLoginAt = DateTime.UtcNow;
         }
-
-        //public void Block()
-        //{
-        //    this.IsBlocked = true;
-        //    this.UpdatedAt = DateTime.UtcNow;
-        //}
+         
         public void Block()
         {
-            if (this.IsBlocked)
+            if (IsBlocked)
                 return;
 
-            this.IsBlocked = true;
-            this.UpdatedAt = DateTime.UtcNow;
+            IsBlocked = true;
+            UpdatedAt = DateTime.UtcNow;
         }
-
-        //public void Unblock()
-        //{
-        //    this.IsBlocked = false;
-        //    this.UpdatedAt = DateTime.UtcNow;
-        //}
+         
         public void Unblock()
         {
-            if (!this.IsBlocked)
+            if (!IsBlocked)
                 return;
 
-            this.IsBlocked = false;
-            this.UpdatedAt = DateTime.UtcNow;
+            IsBlocked = false;
+            UpdatedAt = DateTime.UtcNow;
         }
 
         public void VerifyEmail()
         {
-            this.EmailVerified = true;
-            this.UpdatedAt = DateTime.UtcNow;
+            EmailVerified = true;
+            UpdatedAt = DateTime.UtcNow;
         }
 
         public void VerifyPhone()
         {
-            this.PhoneVerified = true;
-            this.UpdatedAt = DateTime.UtcNow;
+            PhoneVerified = true;
+            UpdatedAt = DateTime.UtcNow;
         }
 
         //public void AddRole(UserRole role) => this.userRoles.Add(role);
         
-        private void Validate(string email, string userName, string firstName, string lastName)
+        private void Validate(
+            string email, 
+            string userName, 
+            string firstName, 
+            string lastName)
         {
             Guard.ForStringLength<InvalidUserException>(
                 email,
                 ModelConstants.User.MinEmailLength,
                 ModelConstants.User.MaxEmailLength,
-                nameof(this.Email));
+                nameof(Email));
 
             Guard.ForStringLength<InvalidUserException>(
                 userName,
@@ -159,8 +193,8 @@
                 ModelConstants.User.MaxUserNameLength,
                 nameof(this.UserName));
 
-            this.ValidateName(firstName, nameof(this.FirstName));
-            this.ValidateName(lastName, nameof(this.LastName));
+            ValidateName(firstName, nameof(FirstName));
+            ValidateName(lastName, nameof(LastName));
         }
 
         private void ValidateName(string name, string propertyName)

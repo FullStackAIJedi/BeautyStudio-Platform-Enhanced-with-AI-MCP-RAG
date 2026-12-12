@@ -2,7 +2,10 @@
 {
     public class SearchCategoriesOutputModel
     {
-        public SearchCategoriesOutputModel(IEnumerable<CategoryOutputModel> categories, int page, int totalPages)
+        public SearchCategoriesOutputModel(
+            IEnumerable<CategoryOutputModel> categories, 
+            int page, 
+            int totalPages)
         {
             this.Categories = categories;
             this.Page = page;

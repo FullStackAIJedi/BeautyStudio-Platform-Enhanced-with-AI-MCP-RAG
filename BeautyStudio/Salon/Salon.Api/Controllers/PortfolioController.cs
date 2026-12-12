@@ -1,10 +1,13 @@
 ﻿namespace Salon.Api.Controllers
 { 
     using MediatR;
+
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+
     using Salon.Application.Portfolio.Commands.Create;
     using Salon.Application.Portfolio.Commands.Vote;
+
     using Salon.Application.Portfolio.Queries.Details;
     using Salon.Application.Portfolio.Queries.Search;
 

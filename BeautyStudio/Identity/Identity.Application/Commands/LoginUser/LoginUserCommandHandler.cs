@@ -1,11 +1,13 @@
 ﻿namespace Identity.Application.Commands.LoginUser
 {
-    using Identity.Application.Common;
-    using MediatR;
-    using Microsoft.Extensions.Logging;
-    using SharedKernel.Results;
     using System.Diagnostics;
+    using Microsoft.Extensions.Logging;
 
+    using MediatR;
+
+    using Identity.Application.Common;
+    using SharedKernel.Results;
+ 
     public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, Result<LoginSuccessModel>>
     {
         private readonly IIdentity identity;
@@ -18,7 +20,9 @@
             this.logger = logger;
         }
 
-        public async Task<Result<LoginSuccessModel>> Handle(LoginUserCommand request, CancellationToken cancellationToken)
+        public async Task<Result<LoginSuccessModel>> Handle(
+            LoginUserCommand request, 
+            CancellationToken cancellationToken)
         {
             var result = await this.identity.Login(request);
 

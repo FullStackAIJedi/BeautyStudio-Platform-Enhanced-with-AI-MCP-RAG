@@ -1,7 +1,7 @@
 ﻿namespace Shop.Domain.Factories.Products
-{  
+{
     using Shop.Domain.Models.Products;
-    using SharedKernel.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public interface IProductFactory : IFactory<Product>
     {

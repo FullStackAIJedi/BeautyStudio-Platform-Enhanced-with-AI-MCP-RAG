@@ -1,6 +1,7 @@
 ﻿namespace Salon.Domain.Models.Categories
 {
     using Salon.Domain.Exceptions;
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
     public class Category : Entity<int>, IAggregateRoot

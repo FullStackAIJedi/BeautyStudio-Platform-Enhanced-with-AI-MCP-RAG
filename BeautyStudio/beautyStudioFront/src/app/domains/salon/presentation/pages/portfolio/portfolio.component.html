@@ -1,0 +1,174 @@
+<div class="portfolio-page">
+  <button class="back-button" (click)="goBack()">← Back</button>
+
+  <div class="page-header">
+    @if (portfolio.length > 0) {
+      <h1>
+        {{ firstName }}
+        {{ lastName }}
+      </h1>
+    }
+    <h2>Portfolio</h2>
+  </div>
+
+  @if (portfolio.length > 0) {
+    <div class="portfolio-list">
+      @for (item of portfolio; track item.id) {
+        <div class="portfolio-card">
+          @if (item.serviceDate) {
+            <div class="portfolio-date">
+              <b>
+                {{ item.serviceDate | date: 'dd.MM.yyyy' }}
+              </b>
+            </div>
+          }
+
+          <div class="portfolio-header">
+            <h2>{{ item.title }}</h2>
+            @if (item.description) {
+              <p>{{ item.description }}</p>
+            }
+          </div>
+
+          <div class="portfolio-images">
+            @for (image of getImages(item); track image; let i = $index) {
+              <img
+                class="portfolio-image"
+                [src]="image"
+                alt="Portfolio image"
+                (click)="openGallery(item, i)"
+              />
+            }
+          </div>
+
+          <div class="portfolio-details">
+            @if (item.tags?.length) {
+              <div class="portfolio-tags">
+                <strong>Tags:</strong>
+                @for (tag of item.tags; track tag.id) {
+                  <span class="portfolio-tag">{{ tag.name }}</span>
+                }
+              </div>
+            }
+          </div>
+
+          @if (canManagePortfolio && item.employeeId === employeeId) {
+            <button type="button" class="portfolio-edit-button" (click)="openEditModal(item)">
+              Edit
+            </button>
+
+            <button
+              type="button"
+              class="portfolio-edit-button portfolio-delete-button"
+              (click)="deletePortfolioItem(item)"
+            >
+              Delete
+            </button>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty-state">
+      <h3>No portfolio items found</h3>
+    </div>
+  }
+
+  <!-- Pagination - винаги най-долу -->
+  <app-pagination
+    [page]="currentPage"
+    [hasNextPage]="hasNextPage"
+    (pageChange)="onPageChange(+$any($event))"
+  />
+</div>
+
+<!-- Gallery Modal -->
+<app-modal
+  [open]="isGalleryOpen"
+  [title]="galleryTitle"
+  [config]="galleryModalConfig"
+  (closed)="closeGallery()"
+>
+  @if (galleryImages.length > 0) {
+    <div class="gallery-viewer">
+      <button
+        type="button"
+        class="gallery-arrow gallery-arrow-left"
+        (click)="previousImage()"
+        aria-label="Previous image"
+      >
+        &#10094;
+      </button>
+
+      <div class="gallery-image-container">
+        <img
+          class="gallery-main-image"
+          [src]="galleryImages[activeImageIndex]"
+          [alt]="galleryTitle"
+        />
+
+        <div class="gallery-counter">{{ activeImageIndex + 1 }} / {{ galleryImages.length }}</div>
+      </div>
+
+      <button
+        type="button"
+        class="gallery-arrow gallery-arrow-right"
+        (click)="nextImage()"
+        aria-label="Next image"
+      >
+        &#10095;
+      </button>
+    </div>
+  }
+</app-modal>
+
+<!-- Edit Portfolio Modal -->
+<app-modal
+  [open]="isEditModalOpen"
+  title="Edit portfolio item"
+  [config]="editModalConfig"
+  (closed)="closeEditModal()"
+>
+  <form [formGroup]="editForm" (ngSubmit)="submitEdit()" class="portfolio-edit-form">
+    <label>Title</label>
+    <input type="text" formControlName="title" />
+
+    <label>Description</label>
+    <textarea formControlName="description" rows="4"></textarea>
+
+    <label>Service ID</label>
+    <input type="number" formControlName="serviceId" />
+
+    <label>Location ID</label>
+    <input type="number" formControlName="locationId" />
+
+    <label>Service Date</label>
+    <input type="date" formControlName="serviceDate" />
+
+    <label>Image URL 1</label>
+    <input type="url" formControlName="imageUrl1" />
+
+    <label>Image URL 2</label>
+    <input type="url" formControlName="imageUrl2" />
+
+    <label>Image URL 3</label>
+    <input type="url" formControlName="imageUrl3" />
+
+    <label>Image URL 4</label>
+    <input type="url" formControlName="imageUrl4" />
+
+    <label>Image URL 5</label>
+    <input type="url" formControlName="imageUrl5" />
+
+    <label>Image URL 6</label>
+    <input type="url" formControlName="imageUrl6" />
+
+    <div class="portfolio-edit-actions">
+      <button type="button" (click)="closeEditModal()">Cancel</button>
+
+      <button type="submit" [disabled]="editForm.invalid || isSaving">
+        {{ isSaving ? 'Saving...' : 'Submit' }}
+      </button>
+    </div>
+  </form>
+</app-modal>

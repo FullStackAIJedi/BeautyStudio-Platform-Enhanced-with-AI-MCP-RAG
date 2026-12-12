@@ -3,7 +3,8 @@
     using MediatR; 
     using SharedKernel.Results;
 
-    public class RegisterClientCommand : UserInputModel, IRequest<Result<RegisterClientOutputModel>>
+    public class RegisterClientCommand 
+        : UserInputModel, IRequest<Result<RegisterClientOutputModel>>
     {
     }
 }

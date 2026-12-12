@@ -1,12 +1,14 @@
 ﻿namespace Salon.Application.Portfolio.Commands.Create
-{ 
+{
+    using Microsoft.Extensions.Logging; 
     using MediatR;
-    using Microsoft.Extensions.Logging;
+ 
     using Salon.Domain.Factories.Portfolio;
     using SharedKernel.Results;
     using SharedKernel.Security;
 
-    public class CreatePortfolioItemCommandHandler : IRequestHandler<CreatePortfolioItemCommand, Result<CreatePortfolioItemOutputModel>>
+    public class CreatePortfolioItemCommandHandler : 
+        IRequestHandler<CreatePortfolioItemCommand, Result<CreatePortfolioItemOutputModel>>
     {
         private readonly IPortfolioRepository portfolioRepository;
         private readonly IPortfolioItemFactory portfolioFactory;
@@ -25,25 +27,32 @@
             _logger = logger;
         }
 
-        public async Task<Result<CreatePortfolioItemOutputModel>> Handle(CreatePortfolioItemCommand request, CancellationToken cancellationToken)
-        {  
-            var item = this.portfolioFactory
-                .WithEmployee(this.currentUser.UserId)
+        public async Task<Result<CreatePortfolioItemOutputModel>> Handle(
+            CreatePortfolioItemCommand request, 
+            CancellationToken cancellationToken)
+        {
+            var item = portfolioFactory
+                .WithEmployee(currentUser.UserId)
                 .WithService(request.ServiceId)
                 .WithLocation(request.LocationId)
                 .WithTitle(request.Title)
                 .WithDescription(request.Description)
-                .WithImageUrl(request.ImageUrl)
-                .WithThumbnailUrl(request.ThumbnailUrl)
+                .WithImageUrl1(request.ImageUrl1)
+                .WithImageUrl2(request.ImageUrl2)
+                .WithImageUrl3(request.ImageUrl3)
+                .WithImageUrl4(request.ImageUrl4)
+                .WithImageUrl5(request.ImageUrl5)
+                .WithImageUrl6(request.ImageUrl6) 
                 .WithServiceDate(request.ServiceDate)
                 .WithTags(request.TagIds)
                 .Build();
 
-            await this.portfolioRepository.Save(item, cancellationToken);
+            await portfolioRepository.Save(item, cancellationToken);
 
-            this._logger.LogInformation(
-                "Portfolio item created. ActorUserId: {ActorUserId}, PortfolioItemId: {PortfolioItemId}, ServiceId: {ServiceId}, LocationId: {LocationId}",
-                this.currentUser.UserId,
+            _logger.LogInformation(
+                "Portfolio item created. ActorUserId: {ActorUserId}, PortfolioItemId: " +
+                "{PortfolioItemId}, ServiceId: {ServiceId}, LocationId: {LocationId}",
+                currentUser.UserId,
                 item.Id,
                 request.ServiceId,
                 request.LocationId);

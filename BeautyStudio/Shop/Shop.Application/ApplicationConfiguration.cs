@@ -9,7 +9,7 @@
 
     using Shop.Application.Common.Behaviours;
     using Shop.Application.Common.Mapping;
-    using SharedKernel.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public static class ApplicationConfiguration
     {

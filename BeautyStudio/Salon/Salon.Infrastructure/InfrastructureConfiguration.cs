@@ -1,9 +1,11 @@
 ﻿namespace Salon.Infrastructure
 {
     using MassTransit;
+
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+
     using Salon.Application.Admin;
     using Salon.Application.Appointments;
     using Salon.Application.Categories;
@@ -13,19 +15,23 @@
     using Salon.Application.Portfolio;
     using Salon.Application.Services;
     using Salon.Application.Votes;
+
     using Salon.Domain.Factories.Appointments;
     using Salon.Domain.Factories.Categories;
     using Salon.Domain.Factories.Locations;
     using Salon.Domain.Factories.Portfolio;
     using Salon.Domain.Factories.Services;
     using Salon.Domain.Factories.Votes;
+
     using Salon.Infrastructure.Messaging.Consumers;
     using Salon.Infrastructure.Persistence;
     using Salon.Infrastructure.Persistence.Common;
     using Salon.Infrastructure.Persistence.InitialData;
     using Salon.Infrastructure.Persistence.Repositories;
     using Salon.Infrastructure.Persistence.Repositories.Salon.Infrastructure.Persistence.Repositories;
-    using SharedKernel.Messages;
+    using Salon.Infrastructure.Services;
+
+    using SharedKernel.Abstractions.Messaging;
 
     public static class InfrastructureConfiguration
     {
@@ -65,7 +71,7 @@
                     });
                 });
             });
-
+            services.AddScoped<IEventBus, MassTransitEventBus>();
             services.AddScoped<IServiceRepository, ServiceRepository>();
             services.AddScoped<IEmployeeRepository, EmployeeRepository>();
             services.AddScoped<IAppointmentRepository, AppointmentRepository>();

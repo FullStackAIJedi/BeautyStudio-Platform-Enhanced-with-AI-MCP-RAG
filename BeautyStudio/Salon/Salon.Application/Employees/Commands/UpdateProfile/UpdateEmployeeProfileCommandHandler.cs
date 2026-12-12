@@ -5,21 +5,25 @@
 
     using SharedKernel.Results;
     using SharedKernel.Security;
+    using SharedKernel.Abstractions.Messaging;
 
     public class UpdateEmployeeProfileCommandHandler : 
         IRequestHandler<UpdateEmployeeProfileCommand, Result>
     {
         private readonly IEmployeeRepository employeeRepository;
-        private readonly ICurrentUser currentUser; 
+        private readonly ICurrentUser currentUser;
+        private readonly IEventBus _eventBus;
         private readonly ILogger<UpdateEmployeeProfileCommandHandler> logger;
 
         public UpdateEmployeeProfileCommandHandler(
             IEmployeeRepository employeeRepository,
             ICurrentUser currentUser,
+            IEventBus eventBus,
             ILogger<UpdateEmployeeProfileCommandHandler> logger)
         {
             this.employeeRepository = employeeRepository;
             this.currentUser = currentUser;
+            this._eventBus = eventBus;
             this.logger = logger;
         }
 
@@ -28,14 +32,15 @@
             CancellationToken cancellationToken)
         {
             var findResult = await employeeRepository
-                .FindByUserId(this.currentUser.UserId, cancellationToken);
+                .FindByUserId(currentUser.UserId, cancellationToken);
 
             if (findResult.IsFailure) 
                 return findResult; 
 
             var employee = findResult.Value;
 
-            employee.UpdateProfile(
+            //in this case is ok to use domainmethod here!  
+            employee.Update(
                 request.FirstName,
                 request.LastName,
                 request.Bio,
@@ -49,6 +54,18 @@
                 request.IsVisibleInBooking);
 
             await employeeRepository.Save(employee, cancellationToken);
+
+            await _eventBus.PublishAsync(
+                new SharedKernel.Messages.EmployeeUpdateUserRegisteredEvent
+                {
+                    UserId = employee.UserId,
+                    FirstName = employee.FirstName,
+                    LastName = employee.LastName,
+                    Avatar = employee.ProfilePhotoUrl,
+                    PhoneNumber = employee.PhoneNumber,
+                    Email = employee.Email,
+                    UserName = employee.UserName
+                });
 
             logger.LogInformation(
                 "Employee profile updated. ActorUserId: {ActorUserId}, EmployeeId: {EmployeeId}",

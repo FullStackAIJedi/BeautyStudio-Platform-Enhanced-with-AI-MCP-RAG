@@ -1,8 +1,6 @@
 services:
 
-  # ==========================================
   # SQL SERVER
-  # ==========================================
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
     container_name: beautystudio-sqlserver
@@ -25,9 +23,7 @@ services:
       start_period: 20s
     restart: unless-stopped
 
-  # ==========================================
   # RABBITMQ
-  # ==========================================
   rabbitmq:
     image: rabbitmq:3-management
     container_name: beautystudio-rabbitmq
@@ -45,9 +41,7 @@ services:
       start_period: 30s
     restart: unless-stopped
 
-  # ==========================================
   # IDENTITY API
-  # ==========================================
   identity-api:
     build:
       context: .
@@ -75,9 +69,7 @@ services:
       start_period: 60s            
     restart: unless-stopped
 
-  # ==========================================
   # SALON API
-  # ==========================================
   salon-api:
     build:
       context: .
@@ -105,9 +97,7 @@ services:
       start_period: 60s             
     restart: unless-stopped
 
-  # ==========================================
   # SHOP API
-  # ==========================================
   shop-api:
     build:
       context: .
@@ -135,9 +125,7 @@ services:
       start_period: 60s             
     restart: unless-stopped
 
-  # ==========================================
   # DATABASE SEED ROLES
-  # ==========================================
   database-seed:
     image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
     depends_on:
@@ -161,9 +149,7 @@ services:
       - "/scripts/init.sql"
     restart: "no"
 
-  # ==========================================
   # API GATEWAY 
-  # ==========================================
   gateway:
     build:
       context: .

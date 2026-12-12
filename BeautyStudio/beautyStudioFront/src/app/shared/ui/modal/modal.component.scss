@@ -1,0 +1,178 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 15, 20, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.modal-panel {
+  position: relative;
+  background: #fff;
+  color: #1a1a1a;
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  max-width: 92vw;
+  max-height: 90vh;
+  overflow: auto;
+  animation: popIn 0.18s ease-out;
+
+  // --- Sizes ---
+  &.modal-size-sm {
+    width: 360px;
+  }
+  &.modal-size-md {
+    width: 520px;
+  }
+  &.modal-size-lg {
+    width: 720px;
+  }
+  &.modal-size-xl {
+    width: 960px;
+  }
+
+  // --- Shapes ---
+  &.modal-shape-square {
+    aspect-ratio: 1 / 1;
+    width: auto;
+    height: 90vh;
+    max-height: 640px;
+  }
+  &.modal-shape-circle {
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    width: 420px;
+    height: 420px;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    &.modal-circle-sm {
+      width: 280px;
+      height: 280px;
+      padding: 32px;
+    }
+    &.modal-circle-md {
+      width: 420px;
+      height: 420px;
+    }
+    &.modal-circle-lg {
+      width: 560px;
+      height: 560px;
+      padding: 64px;
+    }
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #de2d74;
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.12);
+  }
+}
+
+.modal-title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.modal-body {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .modal-panel {
+    padding: 24px 20px;
+    &.modal-size-sm,
+    &.modal-size-md,
+    &.modal-size-lg,
+    &.modal-size-xl {
+      width: 100%;
+    }
+    &.modal-shape-circle,
+    &.modal-shape-square {
+      width: 90vw;
+      height: 90vw;
+      max-width: 90vw;
+      max-height: 90vw;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes popIn {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* Само Portfolio галерията */
+.modal-panel.portfolio-gallery-modal {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.modal-panel.portfolio-gallery-modal .modal-body {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.modal-panel.portfolio-gallery-modal .modal-title {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.gallery-viewer {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: calc(100vh - 60px);
+  min-height: 300px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: transparent;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+}

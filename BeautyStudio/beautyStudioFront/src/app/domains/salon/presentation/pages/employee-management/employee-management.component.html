@@ -1,0 +1,630 @@
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1">Employee Management</h2>
+        <p class="text-muted mb-0">All Employees - {{ store.totalCount() }}</p>
+      </div>
+
+      <button type="button" class="btn btn-primary" (click)="openRegisterModal()">+ New</button>
+    </div>
+
+    <div class="card employee-card">
+      <div class="card-body employee-card-body">
+        <input
+          type="search"
+          [value]="search"
+          (input)="onSearch($event)"
+          class="form-control mb-3"
+          placeholder="Search by name, email or role..."
+        />
+
+        @if (store.isLoading()) {
+          <p class="text-muted">Loading...</p>
+        }
+
+        @if (store.error()) {
+          <div class="alert alert-danger">
+            {{ store.error() }}
+          </div>
+        }
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Avatar</th>
+                <th>Name</th>
+                <th>Nick</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Role Level</th>
+                <th>Active</th>
+                <th>Blocked</th>
+                <th>Mail Verified</th>
+                <th>Phone Verified</th>
+                <th>Created</th>
+                <th>Last Login</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (user of store.employees(); track user.id) {
+                <tr
+                  class="user-row"
+                  (click)="openUserModal(user)"
+                  (keydown.enter)="openUserModal(user)"
+                  tabindex="0"
+                >
+                  <td>
+                    @if (user.avatar) {
+                      <img
+                        [src]="user.avatar"
+                        [alt]="user.firstName + ' ' + user.lastName"
+                        class="user-avatar"
+                      />
+                    } @else {
+                      <div class="user-avatar avatar-placeholder">
+                        {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+                      </div>
+                    }
+                  </td>
+
+                  <td>{{ user.firstName }} {{ user.lastName }}</td>
+                  <td>{{ user.userName }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>{{ user.phoneNumber || '-' }}</td>
+
+                  <td>
+                    @if (user.roleName) {
+                      <span class="badge bg-light-primary">
+                        {{ user.roleName }}
+                      </span>
+                    } @else {
+                      <span class="text-muted">No role</span>
+                    }
+                  </td>
+
+                  <td>{{ user.roleLevel }}</td>
+
+                  <td>
+                    @if (user.isActive) {
+                      <span class="badge bg-success">Active</span>
+                    } @else {
+                      <span class="badge bg-secondary">Inactive</span>
+                    }
+                  </td>
+
+                  <td>
+                    @if (user.isBlocked) {
+                      <span class="badge bg-danger">Blocked</span>
+                    } @else {
+                      <span class="badge bg-success">No</span>
+                    }
+                  </td>
+
+                  <td>
+                    @if (user.emailVerified) {
+                      <span class="badge bg-success">Yes</span>
+                    } @else {
+                      <span class="badge bg-warning">No</span>
+                    }
+                  </td>
+
+                  <td>
+                    @if (user.phoneVerified) {
+                      <span class="badge bg-success">Yes</span>
+                    } @else {
+                      <span class="badge bg-warning">No</span>
+                    }
+                  </td>
+
+                  <td>
+                    {{ user.createdAt | date: 'dd.MM.yyyy HH:mm' }}
+                  </td>
+
+                  <td>
+                    {{ user.lastLoginAt ? (user.lastLoginAt | date: 'dd.MM.yyyy HH:mm') : '-' }}
+                  </td>
+                </tr>
+              } @empty {
+                @if (!store.isLoading()) {
+                  <tr>
+                    <td colspan="13" class="text-center text-muted py-4">No employees found.</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- <app-pagination
+          [page]="store.currentPage()"
+          [hasNextPage]="store.hasNextPage()"
+          (pageChange)="onPageChange($event)"
+        /> -->
+      </div>
+    </div>
+
+    <app-pagination
+      [page]="store.currentPage()"
+      [hasNextPage]="store.hasNextPage()"
+      (pageChange)="onPageChange($event)"
+    />
+  </div>
+</div>
+
+<app-modal [open]="modalOpen()" [config]="circleModalConfig" (closed)="closeUserModal()">
+  @if (activeUser(); as user) {
+    <div class="user-modal-content">
+      <h1>{{ user.firstName }} {{ user.lastName }}</h1>
+
+      <div class="user-modal-avatar">
+        @if (user.avatar) {
+          <img [src]="user.avatar" [alt]="user.firstName" />
+        } @else {
+          {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+        }
+      </div>
+
+      <p class="user-modal-email">
+        {{ user.email }}
+      </p>
+
+      <div class="user-modal-actions">
+        <div class="user-modal-button-row">
+          <app-button
+            [config]="{
+              variant: 'solid',
+              size: 'md',
+              background: '#7c5cbf',
+              color: '#fff',
+              hoverBackground: '#6b4aad',
+            }"
+            (clicked)="openAssignModal()"
+          >
+            Assign Role
+          </app-button>
+
+          <app-button
+            [config]="{
+              variant: 'outline',
+              size: 'md',
+              color: '#6b3fa0',
+              borderColor: '#c8b3e8',
+              hoverBackground: '#f0e6fa',
+            }"
+            (clicked)="openRemoveModal()"
+          >
+            Remove Role
+          </app-button>
+
+          <app-button
+            [config]="{
+              variant: 'outline',
+              size: 'md',
+              color: '#2a1a3e',
+              borderColor: '#d8c9ea',
+              hoverBackground: '#f0e6fa',
+            }"
+            (clicked)="openPasswordModal()"
+          >
+            Change Pass
+          </app-button>
+        </div>
+
+        <div class="user-modal-button-row">
+          <app-button
+            [config]="{
+              variant: 'solid',
+              size: 'md',
+              background: '#e8f5e9',
+              color: '#2e7d32',
+              hoverBackground: '#c8e6c9',
+            }"
+            (clicked)="onVerifyPhone()"
+          >
+            Verify Phone
+          </app-button>
+
+          <app-button
+            [config]="{
+              variant: 'solid',
+              size: 'md',
+              background: '#e3f2fd',
+              color: '#1565c0',
+              hoverBackground: '#bbdefb',
+            }"
+            (clicked)="onVerifyEmail()"
+          >
+            Verify Mail
+          </app-button>
+        </div>
+      </div>
+    </div>
+  }
+</app-modal>
+
+<app-modal
+  [open]="assignModalOpen()"
+  [config]="formModalConfig"
+  title="Assign Role"
+  (closed)="closeAssignModal()"
+>
+  @if (activeUser(); as user) {
+    <div class="form-modal-content">
+      <div class="form-modal-user-info">
+        <div class="form-modal-user">{{ user.firstName }} {{ user.lastName }}</div>
+        <div class="form-modal-user">{{ user.email }}</div>
+      </div>
+
+      <label class="form-field">
+        <span>Current role</span>
+        <input type="text" class="form-control" [value]="user.roleName ?? 'No role'" readonly />
+      </label>
+
+      <label class="form-field">
+        <span>New role</span>
+
+        <select
+          class="form-select"
+          [value]="assignRoleId() ?? ''"
+          (change)="
+            updateAssignRoleId($any($event.target).value ? +$any($event.target).value : null)
+          "
+        >
+          <option value="">Select a role…</option>
+
+          @for (role of roleOptions; track role.id) {
+            <option [value]="role.id" [disabled]="role.id === user.roleLevel">
+              {{ role.name }}
+              {{ role.id === user.roleLevel ? '(current)' : '' }}
+            </option>
+          }
+        </select>
+      </label>
+
+      @if (assignError(); as err) {
+        <p class="form-error">
+          {{ err }}
+        </p>
+      }
+
+      @if (store.error(); as err) {
+        <p class="form-error">
+          {{ err }}
+        </p>
+      }
+
+      <div class="form-actions">
+        <app-button
+          [config]="{
+            variant: 'ghost',
+            size: 'md',
+            color: '#2a1a3e',
+            borderColor: '#d8c9ea',
+            borderWidth: '1px',
+          }"
+          (clicked)="closeAssignModal()"
+        >
+          Cancel
+        </app-button>
+
+        <app-button
+          [config]="{
+            variant: 'solid',
+            size: 'md',
+            background: '#7c5cbf',
+            color: '#fff',
+            hoverBackground: '#6b4aad',
+          }"
+          (clicked)="submitAssignRole()"
+        >
+          Save
+        </app-button>
+      </div>
+    </div>
+  }
+</app-modal>
+
+<app-modal
+  [open]="removeModalOpen()"
+  [config]="formModalConfig"
+  title="Remove Role"
+  (closed)="closeRemoveModal()"
+>
+  @if (activeUser(); as user) {
+    <div class="form-modal-content">
+      <div class="form-modal-user-info">
+        <div class="form-modal-user">{{ user.firstName }} {{ user.lastName }}</div>
+        <div class="form-modal-user">{{ user.email }}</div>
+      </div>
+
+      <p class="form-modal-warning">
+        Are you sure you want to remove the role
+
+        <strong>
+          {{ user.roleName ?? 'No role' }}
+        </strong>
+
+        from this user?
+      </p>
+
+      @if (removeError(); as err) {
+        <p class="form-error">
+          {{ err }}
+        </p>
+      }
+
+      @if (store.error(); as err) {
+        <p class="form-error">
+          {{ err }}
+        </p>
+      }
+
+      <div class="form-actions">
+        <app-button
+          [config]="{
+            variant: 'ghost',
+            size: 'md',
+            color: '#2a1a3e',
+            borderColor: '#d8c9ea',
+            borderWidth: '1px',
+          }"
+          (clicked)="closeRemoveModal()"
+        >
+          Cancel
+        </app-button>
+
+        <app-button
+          [config]="{
+            variant: 'solid',
+            size: 'md',
+            background: '#c62828',
+            color: '#fff',
+            hoverBackground: '#a91f1f',
+          }"
+          (clicked)="submitRemoveRole()"
+        >
+          Remove
+        </app-button>
+      </div>
+    </div>
+  }
+</app-modal>
+
+<app-modal
+  [open]="passwordModalOpen()"
+  [config]="formModalConfig"
+  title="Change Password"
+  (closed)="closePasswordModal()"
+>
+  @if (activeUser(); as user) {
+    <div class="form-modal-content">
+      <div class="form-modal-user-info">
+        <div class="form-modal-user">{{ user.firstName }} {{ user.lastName }}</div>
+        <div class="form-modal-user">{{ user.email }}</div>
+      </div>
+
+      <label class="form-field">
+        <span>Current password</span>
+
+        <input
+          type="password"
+          class="form-control"
+          [value]="passwordForm().currentPassword"
+          (input)="updatePasswordField('currentPassword', $any($event.target).value)"
+          autocomplete="current-password"
+        />
+      </label>
+
+      <label class="form-field">
+        <span>New password</span>
+
+        <input
+          type="password"
+          class="form-control"
+          [value]="passwordForm().newPassword"
+          (input)="updatePasswordField('newPassword', $any($event.target).value)"
+          autocomplete="new-password"
+        />
+      </label>
+
+      <label class="form-field">
+        <span>Confirm new password</span>
+
+        <input
+          type="password"
+          class="form-control"
+          [value]="passwordForm().confirmNewPassword"
+          (input)="updatePasswordField('confirmNewPassword', $any($event.target).value)"
+          autocomplete="new-password"
+        />
+      </label>
+
+      @if (passwordError(); as err) {
+        <p class="form-error">
+          {{ err }}
+        </p>
+      }
+
+      @if (store.error(); as err) {
+        <p class="form-error">
+          {{ err }}
+        </p>
+      }
+
+      <div class="form-actions">
+        <app-button
+          [config]="{
+            variant: 'ghost',
+            size: 'md',
+            color: '#2a1a3e',
+            borderColor: '#d8c9ea',
+            borderWidth: '1px',
+          }"
+          (clicked)="closePasswordModal()"
+        >
+          Cancel
+        </app-button>
+
+        <app-button
+          [config]="{
+            variant: 'solid',
+            size: 'md',
+            background: '#7c5cbf',
+            color: '#fff',
+            hoverBackground: '#6b4aad',
+          }"
+          (clicked)="submitChangePassword()"
+        >
+          Save
+        </app-button>
+      </div>
+    </div>
+  }
+</app-modal>
+
+<app-modal
+  [open]="registerModalOpen()"
+  [config]="formModalConfig"
+  title="Register Employee"
+  (closed)="closeRegisterModal()"
+>
+  <div class="form-modal-content register-modal-content">
+    <label class="form-field">
+      <span>First Name</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="registerForm().firstName"
+        (input)="updateRegisterField('firstName', $any($event.target).value)"
+        autocomplete="given-name"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Last Name</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="registerForm().lastName"
+        (input)="updateRegisterField('lastName', $any($event.target).value)"
+        autocomplete="family-name"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Username</span>
+      <input
+        type="text"
+        class="form-control"
+        [value]="registerForm().userName"
+        (input)="updateRegisterField('userName', $any($event.target).value)"
+        autocomplete="username"
+        placeholder="Enter username"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Email</span>
+      <input
+        type="email"
+        class="form-control"
+        [value]="registerForm().email"
+        (input)="updateRegisterField('email', $any($event.target).value)"
+        autocomplete="email"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Phone Number</span>
+      <input
+        type="tel"
+        class="form-control"
+        [value]="registerForm().phoneNumber"
+        (input)="updateRegisterField('phoneNumber', $any($event.target).value)"
+        autocomplete="tel"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Employee Role</span>
+
+      <select
+        class="form-select"
+        [value]="registerForm().roleId"
+        (change)="updateRegisterRoleId(+$any($event.target).value)"
+      >
+        <option [value]="0" disabled>Select employee role</option>
+
+        @for (role of roleOptions; track role.id) {
+          <option [value]="role.id">{{ role.name }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="form-field">
+      <span>Password</span>
+      <input
+        type="password"
+        class="form-control"
+        [value]="registerForm().password"
+        (input)="updateRegisterField('password', $any($event.target).value)"
+        autocomplete="new-password"
+      />
+    </label>
+
+    <label class="form-field">
+      <span>Confirm Password</span>
+      <input
+        type="password"
+        class="form-control"
+        [value]="registerForm().confirmPassword"
+        (input)="updateRegisterField('confirmPassword', $any($event.target).value)"
+        autocomplete="new-password"
+      />
+    </label>
+
+    @if (registerError(); as err) {
+      <p class="form-error">
+        {{ err }}
+      </p>
+    }
+
+    @if (store.error(); as err) {
+      <p class="form-error">
+        {{ err }}
+      </p>
+    }
+
+    <div class="form-actions">
+      <app-button
+        [config]="{
+          variant: 'ghost',
+          size: 'md',
+          color: '#2a1a3e',
+          borderColor: '#d8c9ea',
+          borderWidth: '1px',
+        }"
+        (clicked)="closeRegisterModal()"
+      >
+        Cancel
+      </app-button>
+
+      <app-button
+        [config]="{
+          variant: 'solid',
+          size: 'md',
+          background: '#7c5cbf',
+          color: '#fff',
+          hoverBackground: '#6b4aad',
+        }"
+        (clicked)="submitRegisterEmployee()"
+      >
+        Create Employee
+      </app-button>
+    </div>
+  </div>
+</app-modal>

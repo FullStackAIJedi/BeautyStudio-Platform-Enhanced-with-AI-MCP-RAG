@@ -1,5 +1,6 @@
 ﻿namespace Shop.Domain.Models.Carts
 {
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
     using Shop.Domain.Exceptions;
 

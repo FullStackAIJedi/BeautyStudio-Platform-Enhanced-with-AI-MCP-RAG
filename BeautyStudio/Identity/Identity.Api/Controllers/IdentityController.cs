@@ -6,9 +6,13 @@
 
     using MediatR;
 
+
     using Identity.Application.Commands.AssignRole;
-    using Identity.Application.Commands.ChangePassword; 
+    using Identity.Application.Commands.ChangePassword;
+    using Identity.Application.Commands.CreateRole;
+    using Identity.Application.Commands.DeleteRole;
     using Identity.Application.Commands.EditProfile;
+    using Identity.Application.Commands.EditRole;
     using Identity.Application.Commands.LoginUser;
     using Identity.Application.Commands.RegisterClient;
     using Identity.Application.Commands.RegisterEmployee;
@@ -18,10 +22,10 @@
 
     using Identity.Application.Queries.GetCurrentUser;
     using Identity.Application.Queries.GetEmployeeById;
-    using Identity.Application.Queries.GetListQuery;
+    using Identity.Application.Queries.GetRolesList;
     using Identity.Application.Queries.GetUserById;
     using Identity.Application.Queries.GetUsersList;
- 
+  
     using SharedKernel.Security;
 
     [Route("api/[controller]")]
@@ -49,41 +53,49 @@
 
         [HttpGet("users")]
         [Authorize]
-        public async Task<IActionResult> GetUsers([FromQuery] GetUsersListQuery query)
+        public async Task<IActionResult> GetUsers(
+            [FromQuery] GetUsersListQuery query)
             => HandleResult(await mediator.Send(query));
 
 
         [HttpGet("users/{id:int}")]
         [Authorize]
         public async Task<IActionResult> GetUserById(int id)
-            => HandleResult(await mediator.Send(new GetUserByIdQuery { UserId = id }));
+            => HandleResult(await mediator.Send(
+                new GetUserByIdQuery { UserId = id }));
 
         [HttpGet("employee/{id:int}")]
         [Authorize]
         public async Task<IActionResult> GetEmployeeById(int id)
-            => HandleResult(await mediator.Send(new GetEmployeeByIdQuery { UserId = id }));
+            => HandleResult(await mediator.Send(
+                new GetEmployeeByIdQuery { UserId = id }));
 
+        //http://localhost:5000/api/identity/all?RoleLevel=1&Page=2
         [HttpGet("all")]
         [Authorize]
-        public async Task<IActionResult> GetList([FromQuery] GetListQuery query)
+        public async Task<IActionResult> GetList(
+            [FromQuery] GetUsersListQuery query)
             => HandleResult(await mediator.Send(query));
 
         [HttpPost("register-client")]
         [AllowAnonymous]
         //[IgnoreAntiforgeryToken]
-        public async Task<IActionResult> RegisterClient([FromBody] RegisterClientCommand command)
+        public async Task<IActionResult> RegisterClient(
+            [FromBody] RegisterClientCommand command)
             => HandleResult(await mediator.Send(command));
             
 
         [HttpPost("register-employee")]
         [Authorize(Roles = "Boss")]
-        public async Task<IActionResult> RegisterEmployee([FromBody] RegisterEmployeeCommand command)
+        public async Task<IActionResult> RegisterEmployee(
+            [FromBody] RegisterEmployeeCommand command)
             => HandleResult(await mediator.Send(command));
 
         [HttpPost("login")]
         [AllowAnonymous]
         //[IgnoreAntiforgeryToken]
-        public async Task<IActionResult> Login([FromBody] LoginUserCommand command)
+        public async Task<IActionResult> Login(
+            [FromBody] LoginUserCommand command)
         {
             var result = await mediator.Send(command);
             if (result.IsFailure) 
@@ -93,7 +105,9 @@
             {
                 HttpOnly = true,
                 Secure = !environment.IsDevelopment(),
-                SameSite = environment.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None,
+                SameSite = environment.IsDevelopment() ? 
+                SameSiteMode.Lax : 
+                SameSiteMode.None,
                 Expires = DateTime.UtcNow.AddHours(8),
                 Path = "/"
             };
@@ -119,35 +133,41 @@
             Response.Cookies.Delete("access_token");
             Response.Cookies.Delete("XSRF-TOKEN");
 
-            logger.LogInformation("User logged out. UserId: {UserId}", currentUser.UserId);
+            logger.LogInformation(
+                "User logged out. UserId: {UserId}", currentUser.UserId);
             return Ok();
         }
 
         [HttpGet("me")]
         [Authorize]
         public async Task<IActionResult> Me()
-            => HandleResult(await mediator.Send(new GetCurrentUserQuery()));
+            => HandleResult(await mediator.Send(
+                new GetCurrentUserQuery()));
 
         [HttpPut("edit-profile")]
         [Authorize]
-        public async Task<IActionResult> EditProfile([FromBody] EditProfileCommand command)
+        public async Task<IActionResult> EditProfile(
+            [FromBody] EditProfileCommand command)
             => HandleResult(await mediator.Send(command));
 
         [HttpPost("assign-role")]
         [Authorize(Roles = "Boss")]
-        public async Task<IActionResult> AssignRole([FromBody] AssignRoleCommand command)
+        public async Task<IActionResult> AssignRole(
+            [FromBody] AssignRoleCommand command)
+            => HandleResult(await mediator.Send(command));
+
+        [HttpDelete("remove-role")]
+        [Authorize(Roles = "Boss")]
+        public async Task<IActionResult> RemoveRole(
+            [FromBody] RemoveRoleCommand command)
             => HandleResult(await mediator.Send(command));
 
         [HttpPost("change-password")]
         [Authorize]
         //[ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand command)
-            => HandleResult(await mediator.Send(command));
-
-        [HttpDelete("remove-role")]
-        [Authorize(Roles = "Boss")]
-        public async Task<IActionResult> RemoveRole([FromBody] RemoveRoleCommand command)
-            => HandleResult(await mediator.Send(command));
+        public async Task<IActionResult> ChangePassword(
+            [FromBody] ChangePasswordCommand command)
+            => HandleResult(await mediator.Send(command)); 
 
         [HttpPut("verify-email/{userId:int}")]
         [Authorize(Roles = "Boss")]
@@ -161,5 +181,43 @@
         public async Task<IActionResult> VerifyPhone(int userId)
             => HandleResult(await mediator.Send(
                 new VerifyPhoneCommand { UserId = userId }));
-    }
+
+        // GET: api/roles?page=1
+        [HttpGet("roles")]
+        public async Task<IActionResult> GetRolesList(
+            [FromQuery] int page = 1,
+            [FromQuery] string? search = null,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await mediator.Send(
+                new GetRolesListQuery(page, search),
+                cancellationToken);
+
+            return HandleResult(result);
+        }
+
+        // POST: api/identity/roles
+        [HttpPost("roles")]
+        public async Task<IActionResult> Create(
+            [FromBody] CreateRoleCommand command,
+            CancellationToken cancellationToken) 
+                =>  HandleResult(await mediator.Send(command, cancellationToken));
+
+        // PUT: api/identity/roles/1
+        [HttpPut("roles/{id:int}")] 
+        public async Task<IActionResult> Edit(
+            int id,
+            [FromBody] EditRoleCommand command,
+            CancellationToken cancellationToken)
+            =>  HandleResult(await mediator.Send(command, cancellationToken));
+
+        // DELETE: api/identity/roles/1
+        [HttpDelete("roles/{id:int}")]
+        public async Task<IActionResult> Delete(
+            int id,
+            CancellationToken cancellationToken)
+                => HandleResult(await mediator.Send(
+                    new DeleteRoleCommand(id), cancellationToken));
+         
+    } 
 }

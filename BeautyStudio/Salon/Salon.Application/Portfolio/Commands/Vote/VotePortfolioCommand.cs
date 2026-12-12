@@ -6,6 +6,6 @@
     public class VotePortfolioCommand : IRequest<Result>
     {
         public int PortfolioItemId { get; set; }
-        public int Vote { get; set; } // 1 или -1
+        public int Vote { get; set; } // 1 or -1
     }
 }

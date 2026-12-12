@@ -2,8 +2,10 @@
 {
     using Identity.Application.Common;
     using Identity.Application.Users;
+    using Identity.Domain.Factories.Roles;
     using Identity.Domain.Factories.User;
     using Identity.Infrastructure.InitialData;
+    using Identity.Infrastructure.Messaging.Consumers;
     using Identity.Infrastructure.Persistence;
     using Identity.Infrastructure.Persistence.Repositories;
     using Identity.Infrastructure.Services;
@@ -11,6 +13,7 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using SharedKernel.Abstractions.Messaging;
 
     public static class InfrastructureConfiguration
     {
@@ -25,6 +28,7 @@
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IUserFactory, UserFactory>(); 
             services.AddScoped<IPasswordHasher, PasswordHasher>();
+            services.AddTransient<IRoleFactory, RoleFactory>();  
             services.AddScoped<ITokenGenerator>(sp =>
                 new JwtTokenGenerator(
                     configuration["Jwt:Secret"]!,
@@ -36,6 +40,8 @@
 
             services.AddMassTransit(x =>
             {
+                x.AddConsumer<EmployeeUpdateUserRegisteredEventHandler>();
+
                 x.UsingRabbitMq((context, cfg) =>
                 {
                     cfg.Host(
@@ -45,11 +51,14 @@
                             h.Username(configuration["RabbitMq:Username"] ?? "guest");
                             h.Password(configuration["RabbitMq:Password"] ?? "guest");
                         });
+                    cfg.ReceiveEndpoint("employee-update-user-registered", e =>
+                    {
+                        e.ConfigureConsumer<EmployeeUpdateUserRegisteredEventHandler>(context);
+                    });
                 });
             });
 
             services.AddScoped<IEventBus, MassTransitEventBus>();
-
             services.AddScoped<DatabaseInitializer>();
 
             return services;

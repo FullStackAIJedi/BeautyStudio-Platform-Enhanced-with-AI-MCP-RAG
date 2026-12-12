@@ -2,6 +2,7 @@
 {
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
     using Salon.Domain.Models;
     using Salon.Domain.Models.Employees;
     using Salon.Domain.Models.Services;
@@ -32,23 +33,29 @@
             builder.HasIndex(e => e.UserId).IsUnique();
             builder.HasIndex(e => e.RoleId);
             builder.HasIndex(e => e.IsVisibleInBooking);
-
-            builder
-            .HasMany(e => e.Skills)
-            .WithOne()
-            .HasForeignKey(s => s.EmployeeId)
-            .OnDelete(DeleteBehavior.Cascade);
-
+               
             builder.HasMany<EmployeeService>()
             .WithOne(es => es.Employee)
             .HasForeignKey(es => es.EmployeeId)
             .OnDelete(DeleteBehavior.Cascade);
 
             builder
-            .HasMany(e => e.Certifications)
-            .WithOne()
-            .HasForeignKey(c => c.EmployeeId)
-            .OnDelete(DeleteBehavior.Cascade);
+                .HasMany(e => e.Certifications)
+                .WithOne(c => c.Employee)
+                .HasForeignKey(c => c.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .HasMany(e => e.Skills)
+                .WithOne(c => c.Employee)
+                .HasForeignKey(c => c.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Navigation(e => e.Skills)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+            builder.Navigation(e => e.Certifications)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
 }

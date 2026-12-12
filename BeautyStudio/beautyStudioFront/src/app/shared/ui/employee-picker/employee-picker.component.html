@@ -1,0 +1,127 @@
+<div class="employee-picker" [style.width]="styles().width">
+  <button
+    type="button"
+    class="picker-trigger"
+    [disabled]="disabled"
+    [style.height]="styles().triggerHeight"
+    [style.border]="styles().border"
+    [style.border-radius]="styles().borderRadius"
+    [style.background]="styles().backgroundColor"
+    [style.color]="styles().textColor"
+    [style.font-size]="styles().fontSize"
+    (click)="toggleDropdown()"
+  >
+    <span class="trigger-content">
+      @if (selectedEmployee(); as employee) {
+        <img
+          class="trigger-avatar"
+          [src]="employee.avatarUrl || 'assets/default-avatar.png'"
+          [alt]="getFullName(employee)"
+        />
+        <span>{{ getFullName(employee) }}</span>
+      } @else {
+        <span>{{ placeholder }}</span>
+      }
+    </span>
+
+    <span class="arrow" [class.rotated]="isOpen()">⌄</span>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      class="dropdown-panel"
+      [style.width]="styles().width"
+      [style.border]="styles().border"
+      [style.border-radius]="styles().borderRadius"
+      [style.background]="styles().backgroundColor"
+      [style.box-shadow]="styles().dropdownShadow"
+    >
+      <div class="search-container">
+        <input
+          type="text"
+          placeholder="First Name Last Name"
+          [value]="fullName()"
+          [style.background]="styles().searchBackgroundColor"
+          [style.color]="styles().searchTextColor"
+          (input)="fullName.set($any($event.target).value)"
+          (keydown)="onSearchKeydown($event)"
+        />
+
+        <div class="search-icons">
+          <button
+            type="button"
+            class="search-icon-button"
+            [disabled]="loading()"
+            (click)="search()"
+            title="Search"
+          >
+            <span class="search-icon">⌕</span>
+          </button>
+
+          <button
+            type="button"
+            class="clear-icon-button"
+            [disabled]="loading()"
+            (click)="clearSearch()"
+            title="Clear"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="employee-list"
+        [style.max-height]="styles().listHeight"
+        (scroll)="onListScroll($event)"
+      >
+        @for (employee of employees(); track employee.employeeId) {
+          <button
+            type="button"
+            class="employee-row"
+            [class.selected]="selectedEmployee()?.employeeId === employee.employeeId"
+            [style.color]="styles().textColor"
+            [style.font-size]="styles().fontSize"
+            (click)="selectEmployee(employee)"
+          >
+            <img
+              class="employee-avatar"
+              [style.width]="styles().avatarSize"
+              [style.height]="styles().avatarSize"
+              [src]="employee.avatarUrl || 'assets/default-avatar.png'"
+              [alt]="getFullName(employee)"
+            />
+
+            <span class="employee-name"> {{ employee.firstName }} {{ employee.lastName }} </span>
+
+            @if (selectedEmployee()?.employeeId === employee.employeeId) {
+              <span class="check-icon">✓</span>
+            }
+          </button>
+        }
+
+        @if (loading()) {
+          <div class="loader-container">
+            <span class="loader"></span>
+            <span>Loading employees...</span>
+          </div>
+        }
+
+        @if (error()) {
+          <div class="error-state">
+            {{ error() }}
+            <button type="button" (click)="search()">Retry</button>
+          </div>
+        }
+
+        @if (!loading() && employees().length === 0 && !error()) {
+          <div class="empty-state">No employees found</div>
+        }
+
+        @if (!loading() && employees().length > 0 && !hasMore()) {
+          <div class="end-state">No more employees</div>
+        }
+      </div>
+    </div>
+  }
+</div>

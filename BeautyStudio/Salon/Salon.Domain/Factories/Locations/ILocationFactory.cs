@@ -1,7 +1,7 @@
 ﻿namespace Salon.Domain.Factories.Locations
 {
     using Salon.Domain.Models.Locations;
-    using SharedKernel.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public interface ILocationFactory : IFactory<Location>
     {

@@ -1,0 +1,110 @@
+@if (user; as u) {
+  <div class="user-menu">
+    <button type="button" class="avatar-circle" (click)="toggleMenu()">
+      @if (u.avatar) {
+        <img [src]="u.avatar" alt="Profile picture" />
+      } @else {
+        {{ initials() }}
+      }
+    </button>
+
+    @if (isMenuOpen) {
+      <div class="user-dropdown">
+        <div class="dropdown-header">
+          <div class="avatar-large">
+            @if (u.avatar) {
+              <img [src]="u.avatar" alt="Profile picture" />
+            } @else {
+              {{ initials() }}
+            }
+          </div>
+          <p class="dropdown-name">{{ u.firstName }} {{ u.lastName }}</p>
+          <p class="dropdown-username">{{ u.userName }}</p>
+        </div>
+
+        <hr />
+
+        @if (!isEditing) {
+          <div class="prop">
+            <dt>Username</dt>
+            <dd>{{ u.userName }}</dd>
+          </div>
+
+          <div class="prop">
+            <dt>First Name</dt>
+            <dd>{{ u.firstName }}</dd>
+          </div>
+
+          <div class="prop">
+            <dt>Last Name</dt>
+            <dd>{{ u.lastName }}</dd>
+          </div>
+
+          <div class="prop">
+            <dt>Email</dt>
+            <dd>{{ u.email }}</dd>
+          </div>
+
+          <div class="prop">
+            <dt>Phone</dt>
+            <dd>{{ u.phoneNumber || 'Not provided' }}</dd>
+          </div>
+
+          <div class="prop">
+            <dt>Roles</dt>
+            <dd>
+              @for (r of u.roles; track r.roleId) {
+                <span class="role-badge">{{ r.role?.name }}</span>
+              } @empty {
+                <span class="role-badge">Client</span>
+              }
+            </dd>
+          </div>
+        } @else {
+          <div class="edit-profile-form">
+            <label>
+              First Name
+              <input type="text" [(ngModel)]="editProfile.firstName" />
+            </label>
+
+            <label>
+              Last Name
+              <input type="text" [(ngModel)]="editProfile.lastName" />
+            </label>
+
+            <label>
+              Phone
+              <input type="text" [(ngModel)]="editProfile.phoneNumber" />
+            </label>
+
+            <label>
+              Avatar
+              <input type="text" [(ngModel)]="editProfile.avatar" placeholder="Avatar URL" />
+            </label>
+
+            <button type="button" class="save-btn" (click)="saveProfile()" [disabled]="updating">
+              {{ updating ? 'Saving...' : 'Save changes' }}
+            </button>
+
+            <button type="button" class="cancel-btn" (click)="cancelEdit()" [disabled]="updating">
+              Cancel
+            </button>
+          </div>
+        }
+
+        <hr />
+
+        @if (!isEditing) {
+          <div class="dropdown-actions">
+            @if (!employeeLinks()) {
+              <button type="button" class="update-btn" (click)="openEditProfile()">Update</button>
+            }
+            <button type="button" class="logout-btn" (click)="logout()" [disabled]="loading">
+              Logout
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

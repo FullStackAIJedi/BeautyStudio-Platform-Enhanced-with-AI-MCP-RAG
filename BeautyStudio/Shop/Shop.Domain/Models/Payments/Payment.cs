@@ -1,5 +1,6 @@
 ﻿namespace Shop.Domain.Models.Payments
 {
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models; 
     using Shop.Domain.Exceptions;
 

@@ -408,10 +408,25 @@ namespace Salon.Infrastructure.Migrations
                     b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ImageUrl")
+                    b.Property<string>("ImageUrl1")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ImageUrl2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl3")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl4")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl5")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl6")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsFeatured")
                         .HasColumnType("bit");
@@ -433,10 +448,6 @@ namespace Salon.Infrastructure.Migrations
 
                     b.Property<int?>("ServiceId")
                         .HasColumnType("int");
-
-                    b.Property<string>("ThumbnailUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -615,20 +626,24 @@ namespace Salon.Infrastructure.Migrations
 
             modelBuilder.Entity("Salon.Domain.Models.Employees.EmployeeCertification", b =>
                 {
-                    b.HasOne("Salon.Domain.Models.Employees.Employee", null)
+                    b.HasOne("Salon.Domain.Models.Employees.Employee", "Employee")
                         .WithMany("Certifications")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("Salon.Domain.Models.Employees.EmployeeSkill", b =>
                 {
-                    b.HasOne("Salon.Domain.Models.Employees.Employee", null)
+                    b.HasOne("Salon.Domain.Models.Employees.Employee", "Employee")
                         .WithMany("Skills")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("Salon.Domain.Models.Portfolio.PortfolioVote", b =>

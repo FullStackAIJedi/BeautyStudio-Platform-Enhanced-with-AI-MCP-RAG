@@ -3,6 +3,7 @@
     using Identity.Application.Common;
     using MediatR;
     using Microsoft.Extensions.Logging;
+
     using SharedKernel.Results;
     using SharedKernel.Security;
 

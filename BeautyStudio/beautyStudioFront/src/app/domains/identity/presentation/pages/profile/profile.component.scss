@@ -1,0 +1,761 @@
+/* =========================================
+   PROFILE PAGE
+========================================= */
+
+.profile-page {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 12px 24px;
+  min-height: 50vh;
+  max-width: 1600px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.profile-page > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* =========================================
+   PROFILE CARD
+========================================= */
+
+.profile-card {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.profile-username {
+  margin: 0;
+  color: #000;
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.names {
+  margin: 1rem 0 0;
+  color: #000;
+  font-size: 2.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.profile-avatar {
+  width: 360px;
+  height: 360px;
+  min-width: 230px;
+  margin-top: 1rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1a1a1a;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 800;
+  text-transform: uppercase;
+  border: 2px solid #1b0b2e;
+  box-shadow:
+    0 0 38px 8px rgba(76, 48, 104, 0.55),
+    0 0 95px 18px rgba(108, 56, 154, 0.36),
+    0 0 175px 30px rgba(138, 66, 186, 0.2);
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.profile-email {
+  margin: 1px 0 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #555;
+  word-break: break-word;
+}
+
+/* =========================================
+   PROFILE ROLES
+========================================= */
+
+.profile-roles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 11px;
+  margin-top: 12px;
+}
+
+.role-badge {
+  padding: 7px 19px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: #e8e2ee;
+  color: #000;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.profile-points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 11px;
+  margin-top: 12px;
+}
+
+.points-badge {
+  padding: 7px 19px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: #f4f0f9;
+  color: #000;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+/* =========================================
+   SCHEDULE
+========================================= */
+
+.my-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 11px;
+  margin-top: 12px;
+}
+
+.schedule-badge {
+  padding: 7px 21px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: #392c47;
+  color: #fff;
+  font-size: 2.4rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.schedule-badge:hover {
+  box-shadow:
+    0 0 38px 8px rgba(76, 48, 104, 0.55),
+    0 0 95px 18px rgba(108, 56, 154, 0.36),
+    0 0 175px 30px rgba(138, 66, 186, 0.2);
+}
+
+.schedule-badge:active {
+  box-shadow:
+    0 0 38px 8px rgba(255, 80, 170, 0.65),
+    0 0 95px 18px rgba(255, 45, 145, 0.45),
+    0 0 175px 30px rgba(255, 20, 120, 0.3);
+}
+
+/* =========================================
+   SERVICES COLUMN
+========================================= */
+
+.services-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  margin-top: 4rem;
+  gap: 3rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.category-item {
+  width: 100%;
+  border-bottom: 1px solid #eadde2;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  cursor: pointer;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #392c47;
+  transition: background 0.2s ease;
+}
+
+.category-header:hover {
+  background: #392c47;
+  color: #fff;
+}
+
+.category-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 0.25s ease;
+}
+
+.category-arrow.expanded {
+  transform: rotate(90deg);
+}
+
+.category-content {
+  padding: 0 16px 16px;
+  animation: expand 0.2s ease;
+}
+
+.category-description {
+  margin: 0 0 14px;
+  color: #777;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.service-item {
+  padding: 12px;
+  border-radius: 8px;
+  background: #faf6f8;
+  border-left: 3px solid #b77b91;
+}
+
+.service-item h4 {
+  margin: 0 0 6px;
+  color: #5a2d3d;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.service-description {
+  margin: 0 0 10px;
+  color: #666;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.service-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #5a2d3d;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+@keyframes expand {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   EMPLOYMENT STATUS
+========================================= */
+
+.employee-meta-line {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.4rem;
+  line-height: 1.3;
+  font-weight: 400;
+  color: #888;
+  white-space: nowrap;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.4rem;
+}
+
+.meta-item span {
+  color: #666;
+  font-size: 1.4rem;
+}
+
+.meta-item-employmentStatus {
+  display: inline-flex;
+  align-items: center;
+  font-size: 4rem;
+  font-weight: 900;
+  color: #7bf1b8;
+}
+
+.meta-item strong {
+  color: #222;
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.meta-sep {
+  color: #b77b91;
+  font-size: 1.4rem;
+  user-select: none;
+}
+
+/* =========================================
+   EMPLOYEE DETAILS / BIO
+========================================= */
+
+.employee-details-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.employee-details {
+  width: 50vw;
+  max-width: 100%;
+  margin-top: 0;
+  padding: 22px;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: center;
+}
+
+.employee-bio-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.employee-bio-center span {
+  font-weight: 400;
+  color: #888;
+  font-size: 1.4rem;
+}
+
+.employee-bio-center strong {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #000;
+  overflow-wrap: anywhere;
+}
+
+.employee-loading {
+  width: 100%;
+  margin-top: 20px;
+  color: #777;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* =========================================
+   PROFILE MODAL FORMS
+========================================= */
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.profile-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.profile-form .field span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.profile-form .field input,
+.profile-form .field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.profile-form .field input[type='checkbox'] {
+  width: auto;
+  height: 18px;
+  cursor: pointer;
+}
+
+.profile-form .field input:focus,
+.profile-form .field textarea:focus {
+  border-color: #c08497;
+  box-shadow: 0 0 0 3px rgba(192, 132, 151, 0.15);
+}
+
+.profile-form .field input::placeholder,
+.profile-form .field textarea::placeholder {
+  color: #aaa;
+}
+
+.profile-form .field small {
+  font-size: 12px;
+  color: #777;
+}
+
+.profile-form .field textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.profile-form .primary-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: #1a1a1a;
+  cursor: pointer;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.profile-form .primary-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.profile-form .primary-btn:active {
+  transform: translateY(0);
+}
+
+.profile-form .primary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.profile-form input:invalid:not(:placeholder-shown) {
+  border-color: #ddd;
+}
+
+.employee-meta-spacer {
+  margin-bottom: 4rem;
+}
+
+/* =========================================
+   PROFILE ACTIONS - FLEXBOX
+========================================= */
+
+.profile-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  max-width: 1000px;
+  margin: 15px auto;
+  padding: 0 16px;
+
+  box-sizing: border-box;
+}
+
+/* Общи настройки за двата реда */
+
+.profile-actions-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+}
+
+/* =========================================
+   ГОРЕН РЕД - 3 ЛИНКА
+========================================= */
+
+.profile-links-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.profile-links-row > a {
+  display: inline-flex;
+  flex: 0 0 auto;
+
+  align-items: center;
+  justify-content: center;
+
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 52px;
+
+  padding: 0 16px;
+  box-sizing: border-box;
+
+  background: #392c47;
+  color: #fff;
+  border: 2px solid #392c47;
+  border-radius: 1.5rem;
+
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-links-row > a:hover {
+  background: #514064;
+  border-color: #514064;
+}
+
+/* =========================================
+   ДОЛЕН РЕД - 4 БУТОНА
+========================================= */
+
+.profile-buttons-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.profile-buttons-row app-button {
+  display: block;
+  flex: 0 0 auto;
+
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 52px;
+
+  box-sizing: border-box;
+}
+
+.profile-buttons-row app-button ::ng-deep button {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+
+  border-radius: 1.5rem !important;
+
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1050px) {
+  .profile-page {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 24px 12px;
+  }
+
+  .profile-card {
+    flex: 1 1 100%;
+  }
+
+  .services-column {
+    flex: 1 1 100%;
+    margin-top: 2rem;
+  }
+
+  .profile-avatar {
+    width: 230px;
+    height: 230px;
+  }
+
+  .profile-username {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .category-header {
+    font-size: 1rem;
+    padding: 12px;
+  }
+
+  .employee-details {
+    width: 85vw;
+  }
+}
+
+/* =========================================
+   SMALLER SCREENS
+========================================= */
+
+@media (max-width: 900px) {
+  .profile-actions {
+    max-width: 760px;
+  }
+}
+
+/* =========================================
+   MOBILE - МАЩАБИРАНЕ НА ДВАТА РЕДА ЗАЕДНО
+========================================= */
+
+@media (max-width: 700px) {
+  .profile-actions {
+    width: 125%;
+    max-width: none;
+    margin: 15px 0 15px -12.5%;
+    padding: 0 16px;
+    zoom: 0.8;
+  }
+
+  .profile-actions-row {
+    flex-wrap: nowrap;
+    flex-direction: row;
+  }
+
+  .profile-links-row > a {
+    flex: 0 0 auto;
+    font-size: 1.2rem;
+  }
+
+  .profile-buttons-row app-button {
+    flex: 0 0 auto;
+  }
+
+  .profile-buttons-row app-button ::ng-deep button {
+    font-size: 1.2rem !important;
+  }
+}
+
+/* =========================================
+   ПО-МАЛЪК ТЕЛЕФОН
+========================================= */
+
+@media (max-width: 500px) {
+  .profile-actions {
+    width: 153.846%;
+    margin-left: -26.923%;
+    zoom: 0.65;
+  }
+}
+
+/* =========================================
+   МНОГО МАЛЪК ЕКРАН
+========================================= */
+
+@media (max-width: 400px) {
+  .profile-actions {
+    width: 166.667%;
+    margin-left: -33.333%;
+    zoom: 0.6;
+  }
+}
+:host ::ng-deep .portfolio-gallery-modal {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+:host ::ng-deep .portfolio-gallery-modal .modal-body {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}

@@ -2,13 +2,13 @@
 {
     using System.Reflection;
     using Microsoft.Extensions.DependencyInjection;
-    
+
     using MediatR;
     using FluentValidation;
 
     using Identity.Application.Common.Behaviours;
-    using Identity.Application.Common.Mapping; 
-    using SharedKernel.Models;
+    using Identity.Application.Common.Mapping;
+    using SharedKernel.Domain.Abstractions;
 
     public static class ApplicationConfiguration
     {

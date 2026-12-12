@@ -1,0 +1,28 @@
+@if (isOpen()) {
+  <div
+    class="modal-backdrop"
+    (click)="onBackdropClick()"
+    (keydown)="onKeydown($event)"
+    tabindex="0"
+  >
+    <div
+      class="{{ modalClasses }} {{ config.customClass || '' }}"
+      [ngStyle]="modalStyles"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+    >
+      @if (config.showCloseButton !== false) {
+        <button type="button" class="modal-close" (click)="close()" aria-label="Close">×</button>
+      }
+
+      @if (title) {
+        <h3 class="modal-title">{{ title }}</h3>
+      }
+
+      <div class="modal-body">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}

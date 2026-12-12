@@ -31,7 +31,8 @@
                             request.RoleId))
             {
                 this._logger.LogWarning(
-                    "Unauthorized role assignment attempt. ActorUserId: {ActorUserId}, ActorRoleLevel: {ActorRoleLevel}, TargetEmployeeId: {TargetEmployeeId}, TargetRoleId: {TargetRoleId}",
+                    "Unauthorized role assignment attempt. ActorUserId: {ActorUserId}, " +
+                    "ActorRoleLevel: {ActorRoleLevel}, TargetEmployeeId: {TargetEmployeeId}, TargetRoleId: {TargetRoleId}",
                     this.currentUser.UserId,
                     this.currentUser.RoleLevel,
                     request.EmployeeId,
@@ -51,7 +52,8 @@
 
             await this.employeeRepository.Save(employee, cancellationToken);
             this._logger.LogInformation(
-                "Role assigned to employee. ActorUserId: {ActorUserId}, EmployeeId: {EmployeeId}, RoleId: {RoleId}",
+                "Role assigned to employee. ActorUserId: " +
+                "{ActorUserId}, EmployeeId: {EmployeeId}, RoleId: {RoleId}",
                 this.currentUser.UserId,
                 request.EmployeeId,
                 request.RoleId);

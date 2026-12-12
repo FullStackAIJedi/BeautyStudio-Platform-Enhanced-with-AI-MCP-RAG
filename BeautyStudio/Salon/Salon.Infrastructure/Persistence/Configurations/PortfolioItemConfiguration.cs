@@ -6,7 +6,8 @@
     using Salon.Domain.Models.Portfolio;
     using Salon.Domain.Models;
 
-    internal class PortfolioItemConfiguration : IEntityTypeConfiguration<PortfolioItem>
+    internal class PortfolioItemConfiguration 
+        : IEntityTypeConfiguration<PortfolioItem>
     {
         public void Configure(EntityTypeBuilder<PortfolioItem> builder)
         {
@@ -19,12 +20,9 @@
             builder.Property(p => p.Description)
                 .HasMaxLength(ModelConstants.Portfolio.MaxDescriptionLength);
 
-            builder.Property(p => p.ImageUrl)
+            builder.Property(p => p.ImageUrl1)
                 .IsRequired()
-                .HasMaxLength(500);
-
-            builder.Property(p => p.ThumbnailUrl)
-                .HasMaxLength(500);
+                .HasMaxLength(500); 
 
             builder.Property(p => p.LocationId).IsRequired();
             builder.HasIndex(p => p.LocationId);

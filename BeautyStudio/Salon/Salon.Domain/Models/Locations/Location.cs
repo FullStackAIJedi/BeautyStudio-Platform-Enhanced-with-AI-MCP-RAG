@@ -1,6 +1,7 @@
 ﻿namespace Salon.Domain.Models.Locations
 { 
-    using Salon.Domain.Exceptions; 
+    using Salon.Domain.Exceptions;
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
     public class Location : Entity<int>, IAggregateRoot

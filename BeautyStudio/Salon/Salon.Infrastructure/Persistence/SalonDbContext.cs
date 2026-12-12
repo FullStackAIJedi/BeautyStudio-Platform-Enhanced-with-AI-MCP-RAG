@@ -24,12 +24,10 @@
         public DbSet<Client> Clients { get; set; } = default!;
         public DbSet<RoleRule> RoleRules { get; set; } = default!;
         public DbSet<Location> Locations { get; set; } = default!;
-        public DbSet<Category> Categories { get; set; } = default!;
-
+        public DbSet<Category> Categories { get; set; } = default!; 
         public DbSet<EmployeeSkill> EmployeeSkills { get; set; } = default!;
         public DbSet<EmployeeCertification> EmployeeCertifications { get; set; } = default!;
-        public DbSet<EmployeeService> EmployeeServices { get; set; } = default!;
-
+        public DbSet<EmployeeService> EmployeeServices { get; set; } = default!; 
         public DbSet<Vote> Votes { get; set; } = default!;  
 
         protected override void OnModelCreating(ModelBuilder builder)

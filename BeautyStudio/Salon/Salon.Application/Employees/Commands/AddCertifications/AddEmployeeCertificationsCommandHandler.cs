@@ -1,40 +1,56 @@
 ﻿namespace Salon.Application.Employees.Commands.AddCertifications
 {
-    using Microsoft.Extensions.Logging;
     using MediatR;
-
+    using Microsoft.Extensions.Logging;
+    using Salon.Application.Employees.Services;
     using SharedKernel.Results;
     using SharedKernel.Security;
+    using System.Threading;
+    using System.Threading.Tasks;
 
-    public class AddEmployeeCertificationsCommandHandler : IRequestHandler<AddEmployeeCertificationsCommand, Result>
+    public class AddEmployeeCertificationsCommandHandler
+        : IRequestHandler<AddEmployeeCertificationsCommand, Result>
     {
-        private readonly IEmployeeRepository employeeRepository;
+        private readonly IEmployeeService employeeService;
         private readonly ICurrentUser currentUser;
         private readonly ILogger<AddEmployeeCertificationsCommandHandler> logger;
 
         public AddEmployeeCertificationsCommandHandler(
-                    IEmployeeRepository employeeRepository,
-                    ICurrentUser currentUser,
-                    ILogger<AddEmployeeCertificationsCommandHandler> logger)
+            IEmployeeService employeeService,
+            ICurrentUser currentUser,
+            ILogger<AddEmployeeCertificationsCommandHandler> logger)
         {
-            this.employeeRepository = employeeRepository;
+            this.employeeService = employeeService;
             this.currentUser = currentUser;
             this.logger = logger;
         }
+
         public async Task<Result> Handle(
-            AddEmployeeCertificationsCommand request, 
+            AddEmployeeCertificationsCommand request,
             CancellationToken cancellationToken)
         {
-            await this.employeeRepository.AddCertifications(
-                request.EmployeeId, 
-                request.Certifications, 
+            var certification = new AddEmployeeCertificationInputModel
+            {
+                EmployeeId = request.EmployeeId,
+                Title = request.Title,
+                Issuer = request.Issuer,
+                CertificateNumber = request.CertificateNumber,
+                IssuedAt = request.IssuedAt,
+                ExpiresAt = request.ExpiresAt,
+                DocumentUrl = request.DocumentUrl
+            };
+
+            var result = await employeeService.AddCertification(
+                certification,
                 cancellationToken);
 
-            this.logger.LogInformation(
-                "Certifications added to employee. ActorUserId: {ActorUserId}, EmployeeId: {EmployeeId}, CertificationCount: {CertificationCount}",
-                this.currentUser.UserId,
-                request.EmployeeId,
-                request.Certifications.Count());
+            if (result.IsFailure)
+                return result;
+
+            logger.LogInformation(
+                "Certification added to employee. ActorUserId: {ActorUserId}, EmployeeId: {EmployeeId}",
+                currentUser.UserId,
+                request.EmployeeId);
 
             return Result.Success();
         }

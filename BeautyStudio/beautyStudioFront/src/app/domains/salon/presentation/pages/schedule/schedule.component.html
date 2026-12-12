@@ -1,0 +1,11 @@
+<section class="schedule-page">
+  @if (hasId()) {
+    <h2>Schedule for ID: {{ scheduleId() }}</h2>
+    <p>
+      Active identifier from route: <strong>{{ scheduleId() }}</strong>
+    </p>
+  } @else {
+    <h2>General Schedule</h2>
+    <p>No <code>id</code> provided in the URL (see console).</p>
+  }
+</section>

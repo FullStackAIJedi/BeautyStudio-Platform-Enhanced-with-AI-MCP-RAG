@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Salon.Application.Votes.Commands.Create
-{ 
-
+﻿namespace Salon.Application.Votes.Commands.Create
+{  
     using FluentValidation;
 
     public class CreateVoteCommandValidator : AbstractValidator<CreateVoteCommand>

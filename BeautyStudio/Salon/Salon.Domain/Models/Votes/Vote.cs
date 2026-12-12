@@ -1,6 +1,7 @@
 ﻿namespace Salon.Domain.Models.Votes
 {
     using Salon.Domain.Exceptions;
+    using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
     public class Vote : Entity<int>, IAggregateRoot

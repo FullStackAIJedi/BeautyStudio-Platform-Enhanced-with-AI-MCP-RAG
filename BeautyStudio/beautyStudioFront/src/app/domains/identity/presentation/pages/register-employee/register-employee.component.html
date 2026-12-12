@@ -1,0 +1,149 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <h1>Register employee ддд</h1>
+
+    <p class="auth-subtitle">
+      Only a Boss can create an employee account. The employee role is assigned automatically by the
+      backend.
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <label class="field">
+        <span>First name</span>
+        <input
+          type="text"
+          formControlName="firstName"
+          autocomplete="given-name"
+          placeholder="First name"
+        />
+
+        @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+          <small class="error">First name is required</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Last name</span>
+        <input
+          type="text"
+          formControlName="lastName"
+          autocomplete="family-name"
+          placeholder="Last name"
+        />
+
+        @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+          <small class="error">Last name is required</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Username</span>
+        <input
+          type="text"
+          formControlName="userName"
+          autocomplete="username"
+          placeholder="Username"
+        />
+
+        @if (form.controls.userName.touched && form.controls.userName.invalid) {
+          <small class="error">Username is required</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Email</span>
+        <input
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="employee@studio.com"
+        />
+
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="error">Enter a valid email address</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Phone number</span>
+        <input
+          type="tel"
+          formControlName="phoneNumber"
+          autocomplete="tel"
+          placeholder="+359 888 123 456"
+        />
+
+        @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
+          <small class="error">Phone number is required</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Employee role 2</span>
+
+        <select formControlName="roleId">
+          @for (role of roles; track role.id) {
+            <option [ngValue]="role.id">
+              {{ role.name }}
+            </option>
+          }
+        </select>
+
+        @if (form.controls.roleId.touched && form.controls.roleId.invalid) {
+          <small class="error">Please select a valid role</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          placeholder="Minimum 8 characters"
+        />
+
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="error"> Password must contain at least 8 characters </small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Confirm password</span>
+        <input
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          placeholder="Repeat password"
+        />
+
+        @if (form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) {
+          <small class="error">Please confirm your password</small>
+        }
+
+        @if (form.hasError('passwordsMismatch') && form.controls.confirmPassword.touched) {
+          <small class="error">Passwords do not match</small>
+        }
+      </label>
+
+      @if (authStore.error(); as error) {
+        <p class="error-banner" role="alert">
+          {{ error }}
+        </p>
+      }
+
+      <button type="submit" class="primary-btn" [disabled]="form.invalid">Create employee</button>
+    </form>
+
+    <div class="auth-switch">
+      <p>
+        <a routerLink="/profile">Back to profile</a>
+      </p>
+
+      <p>
+        Not a Boss?
+        <a routerLink="/login">Sign in with another account</a>
+      </p>
+    </div>
+  </div>
+</section>

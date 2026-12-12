@@ -1,7 +1,7 @@
 ﻿namespace Salon.Domain
 {
-    using Microsoft.Extensions.DependencyInjection; 
-    using SharedKernel.Models;
+    using Microsoft.Extensions.DependencyInjection;
+    using SharedKernel.Domain.Abstractions;
 
     public static class DomainConfiguration
     {

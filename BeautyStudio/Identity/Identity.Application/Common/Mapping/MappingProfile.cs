@@ -19,13 +19,10 @@
 
             foreach (var type in types)
             {
-                var instance = Activator.CreateInstance(type);
-
-                const string mappingMethodName = "Mapping";
-
+                var instance = Activator.CreateInstance(type); 
+                const string mappingMethodName = "Mapping"; 
                 var methodInfo = type.GetMethod(mappingMethodName)
-                                 ?? type.GetInterface("IMapFrom`1")?.GetMethod(mappingMethodName);
-
+                    ?? type.GetInterface("IMapFrom`1")?.GetMethod(mappingMethodName); 
                 methodInfo?.Invoke(instance, new object[] { this });
             }
         }

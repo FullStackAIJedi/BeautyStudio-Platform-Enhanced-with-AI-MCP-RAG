@@ -1,7 +1,7 @@
 ﻿namespace Salon.Infrastructure.Persistence.Common
 {
-    using Microsoft.EntityFrameworkCore; 
-    using SharedKernel.Models;
+    using Microsoft.EntityFrameworkCore;
+    using SharedKernel.Domain.Abstractions;
 
     internal abstract class DataRepository<TDbContext, TEntity>
         where TDbContext : DbContext

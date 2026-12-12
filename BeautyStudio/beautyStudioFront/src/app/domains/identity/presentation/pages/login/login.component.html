@@ -1,0 +1,50 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <b>boss@beautystudio.com</b>
+    <p>Boss123!</p>
+    <b>sekul1@gmail.com</b>
+    <p>Qwerty123!</p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <label class="field">
+        <input
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="you@studio.com"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="error">Enter a valid email</small>
+        }
+      </label>
+
+      <label class="field">
+        <input
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Your password"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="error">Password is required</small>
+        }
+      </label>
+
+      @if (authStore.error(); as error) {
+        <p class="error-banner" role="alert">{{ error }}</p>
+      }
+
+      <button type="submit" class="primary-btn" [disabled]="form.invalid || authStore.loading()">
+        @if (authStore.loading()) {
+          Signing in...
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+
+    <div class="auth-switch">
+      <p>New client? <a routerLink="/register-client">Create client account</a></p>
+    </div>
+  </div>
+</section>

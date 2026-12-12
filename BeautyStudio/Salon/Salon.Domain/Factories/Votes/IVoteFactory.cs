@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace Salon.Domain.Factories.Votes
-{ 
+{
     using Salon.Domain.Models.Votes;
-    using SharedKernel.Models;
+    using SharedKernel.Domain.Abstractions;
 
     public interface IVoteFactory : IFactory<Vote>
     {
