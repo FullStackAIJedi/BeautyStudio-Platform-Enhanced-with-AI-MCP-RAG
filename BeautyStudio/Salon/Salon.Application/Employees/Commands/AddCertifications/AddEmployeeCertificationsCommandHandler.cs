@@ -1,13 +1,16 @@
 ﻿namespace Salon.Application.Employees.Commands.AddCertifications
 {
-    using MediatR;
-    using Microsoft.Extensions.Logging;
-    using Salon.Application.Employees.Services;
-    using SharedKernel.Results;
-    using SharedKernel.Security;
     using System.Threading;
     using System.Threading.Tasks;
 
+    using Microsoft.Extensions.Logging;
+
+    using MediatR;
+
+    using Salon.Application.Employees.Services;
+    using SharedKernel.Security;
+    using SharedKernel.Results;
+ 
     public class AddEmployeeCertificationsCommandHandler
         : IRequestHandler<AddEmployeeCertificationsCommand, Result>
     {
@@ -40,15 +43,17 @@
                 DocumentUrl = request.DocumentUrl
             };
 
-            var result = await employeeService.AddCertification(
-                certification,
-                cancellationToken);
+            var result = await employeeService
+                .AddCertification(
+                    certification,
+                    cancellationToken);
 
             if (result.IsFailure)
                 return result;
 
             logger.LogInformation(
-                "Certification added to employee. ActorUserId: {ActorUserId}, EmployeeId: {EmployeeId}",
+                "Certification added to employee. ActorUserId: " +
+                    "{ActorUserId}, EmployeeId: {EmployeeId}",
                 currentUser.UserId,
                 request.EmployeeId);
 

@@ -20,7 +20,6 @@ export interface EmployeeCertificationsPagedResultDto {
 }
 
 export interface CreateCertificationRequestDto {
-  employeeId: number;
   title: string;
   issuer?: string | null;
   certificateNumber?: string | null;

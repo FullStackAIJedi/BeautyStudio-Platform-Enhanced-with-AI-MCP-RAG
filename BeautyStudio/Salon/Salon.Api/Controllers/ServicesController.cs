@@ -12,6 +12,7 @@
     using Salon.Application.Services.Commands.Edit;
 
     using Salon.Application.Services.Queries.Details;
+    using Salon.Application.Services.Queries.GetServices;
     using Salon.Application.Services.Queries.Search;
      
     [Route("api/salon/services")]
@@ -22,51 +23,19 @@
             => this.mediator = mediator;
 
         /// <summary>
-        /// Retrieves the public list of services without authentication.
-        /// Intended for display on the homepage.
-        /// </summary>
-        [HttpGet("public")]
-        [AllowAnonymous]
-        public async Task<IActionResult> PublicSearch(
-            [FromQuery] SearchServicesQuery query)
-            => HandleResult(await this.mediator.Send(query));
-
-        /// <summary>
-        /// Retrieves the complete list of services.
-        /// Authentication is required.
+        /// Retrieves a paginated list of services.
         /// </summary>
         [HttpGet]
-        [Authorize(Policy = "Authenticated")]
-        public async Task<IActionResult> Search(
-            [FromQuery] SearchServicesQuery query)
-            => HandleResult(await this.mediator.Send(query));
-
-        /// <summary>
-        /// Retrieves the details of a specific service.
-        /// </summary>
-        [HttpGet("{id:int}")]
-        [Authorize(Policy = "Authenticated")]
-        public async Task<IActionResult> Details(int id)
-            => HandleResult(await this.mediator.Send(
-                new ServiceDetailsQuery { Id = id }));
-
-        /// <summary>
-        /// Deactivates a service using Service.Deactivate() without deleting it from the database.
-        /// </summary>
-        [HttpPost("{id:int}/deactivate")]
-        [Authorize(Policy = "Management")]
-        public async Task<IActionResult> Deactivate(int id)
-            => HandleResult(await this.mediator.Send(
-                new DeactivateServiceCommand { Id = id }));
-
-        /// <summary>
-        /// Reactivates a previously deactivated service.
-        /// </summary>
-        [HttpPost("{id:int}/activate")]
-        [Authorize(Policy = "Management")]
-        public async Task<IActionResult> Activate(int id)
-            => HandleResult(await this.mediator.Send(
-                new ActivateServiceCommand { Id = id }));
+        [Authorize(Policy = "Employee")]
+        public async Task<IActionResult> GetServices(
+            [FromQuery] int page = 1,
+            [FromQuery] string? search = null)
+        {
+            return HandleResult(await mediator.Send(
+                new GetServicesQuery(
+                    page,
+                    search)));
+        }
 
         /// <summary>
         /// Creates a new service. Management authorization is required (Level 8+).
@@ -75,19 +44,19 @@
         [Authorize(Policy = "Management")]
         public async Task<IActionResult> Create(
             [FromBody] CreateServiceCommand command)
-            => HandleResult(await this.mediator.Send(command));
+            => HandleResult(await mediator.Send(command));
 
         /// <summary>
         /// Updates an existing service. Management authorization is required.
         /// </summary>
         [HttpPut("{id:int}")]
         [Authorize(Policy = "Management")]
-        public async Task<IActionResult> Edit(
-            int id, 
+        public async Task<IActionResult> Update(
+            int id,
             [FromBody] EditServiceCommand command)
         {
             command.Id = id;
-            return HandleResult(await this.mediator.Send(command));
+            return HandleResult(await mediator.Send(command));
         }
 
         /// <summary>
@@ -96,7 +65,54 @@
         [HttpDelete("{id:int}")]
         [Authorize(Policy = "Management")]
         public async Task<IActionResult> Delete(int id)
-            => HandleResult(await this.mediator.Send(
+            => HandleResult(await mediator.Send(
                 new DeleteServiceCommand { Id = id }));
+
+        /// <summary> 
+        /// Retrieves the public list of services without authentication.
+        /// Intended for display on the homepage.
+        /// </summary>
+        [HttpGet("public")]
+        [AllowAnonymous]
+        public async Task<IActionResult> PublicSearch(
+            [FromQuery] SearchServicesQuery query)
+                => HandleResult(await mediator.Send(query));
+
+        /// <summary>
+        /// Retrieves the complete list of services.
+        /// Authentication is required.
+        /// </summary>
+        [HttpGet("search")]
+        [Authorize(Policy = "Authenticated")]
+        public async Task<IActionResult> Search(
+            [FromQuery] SearchServicesQuery query)
+                => HandleResult(await mediator.Send(query));
+         
+        /// <summary>
+        /// Retrieves the details of a specific service.
+        /// </summary>
+        [HttpGet("{id:int}")]
+        [Authorize(Policy = "Authenticated")]
+        public async Task<IActionResult> Details(int id)
+            => HandleResult(await mediator.Send(
+                new ServiceDetailsQuery { Id = id }));
+          
+        /// <summary>
+        /// Deactivates a service using Service.Deactivate() without deleting it from the database.
+        /// </summary>
+        [HttpPost("{id:int}/deactivate")]
+        [Authorize(Policy = "Management")]
+        public async Task<IActionResult> Deactivate(int id)
+            => HandleResult(await mediator.Send(
+                new DeactivateServiceCommand { Id = id }));
+
+        /// <summary>
+        /// Reactivates a previously deactivated service.
+        /// </summary>
+        [HttpPost("{id:int}/activate")]
+        [Authorize(Policy = "Management")]
+        public async Task<IActionResult> Activate(int id)
+            => HandleResult(await mediator.Send(
+                new ActivateServiceCommand { Id = id })); 
     }
 }

@@ -20,7 +20,7 @@
 
         private EmployeeSkill() { }
 
-        public int EmployeeId { get; set; }
+        public int EmployeeId { get; private set; }
         public string SkillName { get; private set; } = default!;
         public int SkillLevel { get; private set; }
         public int? VerifiedByEmployeeId { get; private set; }

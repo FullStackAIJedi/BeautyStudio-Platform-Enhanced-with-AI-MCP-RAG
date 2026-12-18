@@ -34,10 +34,8 @@ export class SkillsComponent implements OnInit {
   private readonly currentUserIdKey = 'auth.currentUserId';
   private readonly currentEmployeeIdKey = 'employee.currentId';
 
-  // User ID from URL: /skills/8004
   readonly userId = Number(this.route.snapshot.paramMap.get('id'));
 
-  // Employee ID
   employeeId: number | null = null;
 
   private loadedEmployeeId: number | null = null;
@@ -45,22 +43,18 @@ export class SkillsComponent implements OnInit {
   firstName = history.state?.firstName ?? '';
   lastName = history.state?.lastName ?? '';
 
-  // Skills from the currently loaded backend page.
   get skills(): SkillDto[] {
     return this.store.employeeSkills();
   }
 
   readonly starRatings = [1, 2, 3, 4, 5];
 
-  // Server-side pagination
   readonly pageSize = 10;
 
-  // Current employee page from Store.
   get currentPage(): number {
     return this.store.employeeCurrentPage();
   }
 
-  // Whether another employee page exists.
   get hasNextPage(): boolean {
     return this.store.employeeHasNextPage();
   }
@@ -101,10 +95,8 @@ export class SkillsComponent implements OnInit {
       return;
     }
 
-    // Load employee by user ID.
     this.employeeStore.loadEmployeeDetails(this.userId);
 
-    // Wait until employee details are available.
     effect(() => {
       const employee = this.employeeStore.selectedEmployee();
 
@@ -127,7 +119,6 @@ export class SkillsComponent implements OnInit {
 
       this.loadedEmployeeId = employee.id;
 
-      // Always load the first page when opening this employee.
       this.store.loadEmployeeSkills(employee.id, 1, this.pageSize);
     });
   }
@@ -169,7 +160,6 @@ export class SkillsComponent implements OnInit {
     );
   }
 
-  // Load the selected page from backend.
   changePage(page: number): void {
     if (
       page < 1 ||
@@ -180,7 +170,6 @@ export class SkillsComponent implements OnInit {
       return;
     }
 
-    // Do not request a next page if backend says there is none.
     if (page > this.currentPage && !this.hasNextPage) {
       return;
     }
@@ -188,7 +177,6 @@ export class SkillsComponent implements OnInit {
     this.store.loadEmployeeSkills(this.employeeId, page, this.pageSize);
   }
 
-  // Reload the currently selected page.
   private reloadCurrentPage(): void {
     if (this.employeeId === null) {
       return;
@@ -197,7 +185,6 @@ export class SkillsComponent implements OnInit {
     this.store.loadEmployeeSkills(this.employeeId, this.currentPage, this.pageSize);
   }
 
-  // Open edit modal.
   openEditModal(skill: SkillDto): void {
     if (!this.canManageSkills) {
       return;
@@ -245,7 +232,6 @@ export class SkillsComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // Submit edit request.
   submitEdit(): void {
     if (!this.canManageSkills || !this.editingSkill) {
       return;
@@ -288,7 +274,6 @@ export class SkillsComponent implements OnInit {
     });
   }
 
-  // Open delete confirmation modal.
   openDeleteModal(skill: SkillDto): void {
     if (!this.canManageSkills || this.store.isLoading()) {
       return;
@@ -311,7 +296,6 @@ export class SkillsComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // Confirm delete request.
   confirmDelete(): void {
     const skill = this.deletingSkill;
 

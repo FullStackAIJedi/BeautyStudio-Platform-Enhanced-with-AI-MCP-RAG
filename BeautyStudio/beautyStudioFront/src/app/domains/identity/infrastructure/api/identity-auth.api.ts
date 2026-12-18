@@ -60,12 +60,7 @@ export class IdentityAuthApi {
    * Get currently authenticated user.
    */
   getCurrentUser(): Observable<ApiResultOf<CurrentUserResponseDto>> {
-    return this.http.get<CurrentUserResponseDto>(`${this.baseUrl}/me`).pipe(
-      tap((response) => {
-        //console.log('RAW /me API RESPONSE:', response);
-        //console.log('RAW /me JSON:', JSON.stringify(response, null, 2));
-      }),
-    );
+    return this.http.get<CurrentUserResponseDto>(`${this.baseUrl}/me`);
   }
 
   /**

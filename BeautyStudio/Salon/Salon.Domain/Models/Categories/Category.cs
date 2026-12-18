@@ -1,24 +1,28 @@
 ﻿namespace Salon.Domain.Models.Categories
 {
     using Salon.Domain.Exceptions;
+
     using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
     public class Category : Entity<int>, IAggregateRoot
     {
-        internal Category(string name, string description, bool isActive = true)
+        internal Category(
+            string name, 
+            string description, 
+            bool isActive = true)
         {
-            this.Validate(name, description);
+            Validate(name, description);
 
-            this.Name = name;
-            this.Description = description;
-            this.IsActive = isActive;
+            Name = name;
+            Description = description;
+            IsActive = isActive;
         }
 
         private Category()
         {
-            this.Name = default!;
-            this.Description = default!;
+            Name = default!;
+            Description = default!;
         }
 
         public string Name { get; private set; }
@@ -27,15 +31,15 @@
 
         public Category Update(string name, string description)
         {
-            this.Validate(name, description);
-            this.Name = name;
-            this.Description = description;
+            Validate(name, description);
+            Name = name;
+            Description = description;
             return this;
         }
 
         public Category SetStatus(bool isActive)
         {
-            this.IsActive = isActive;
+            IsActive = isActive;
             return this;
         }
 
@@ -45,13 +49,13 @@
                 name,
                 ModelConstants.Category.MinNameLength,
                 ModelConstants.Category.MaxNameLength,
-                nameof(this.Name));
+                nameof(Name));
 
             Guard.ForStringLength<InvalidCategoryException>(
                 description,
                 ModelConstants.Category.MinDescriptionLength,
                 ModelConstants.Category.MaxDescriptionLength,
-                nameof(this.Description));
+                nameof(Description));
         }
     }
 }

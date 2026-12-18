@@ -1,11 +1,13 @@
 ﻿namespace Salon.Application.Locations.Commands.Delete
-{ 
-    using MediatR;
+{
     using Microsoft.Extensions.Logging;
+    using MediatR;
+
     using SharedKernel.Results;
     using SharedKernel.Security;
 
-    public class DeleteLocationCommandHandler : IRequestHandler<DeleteLocationCommand, Result>
+    public class DeleteLocationCommandHandler 
+        : IRequestHandler<DeleteLocationCommand, Result>
     {
         private readonly ILocationRepository locationRepository;
         private readonly ICurrentUser currentUser;
@@ -25,16 +27,17 @@
             DeleteLocationCommand request,
             CancellationToken cancellationToken)
         {
-            var result = await this.locationRepository.Delete(
+            var result = await locationRepository.Delete(
                 request.Id,
                 cancellationToken);
 
             if (result.IsFailure)
                 return result;
 
-            this.logger.LogInformation(
-                "Location deleted. ActorUserId: {ActorUserId}, LocationId: {LocationId}",
-                this.currentUser.UserId,
+            logger.LogInformation(
+                "Location deleted. ActorUserId: " +
+                    "{ActorUserId}, LocationId: {LocationId}",
+                currentUser.UserId,
                 request.Id);
 
             return Result.Success();

@@ -1,13 +1,15 @@
 ﻿namespace Salon.Application.Categories.Commands.Create
 {
-     
-    using MediatR;
     using Microsoft.Extensions.Logging;
+    using MediatR;
+
     using Salon.Domain.Factories.Categories;
+
     using SharedKernel.Results;
     using SharedKernel.Security;
 
-    public class CreateCategoryCommandHandler : IRequestHandler<CreateCategoryCommand, Result<CreateCategoryOutputModel>>
+    public class CreateCategoryCommandHandler 
+        : IRequestHandler<CreateCategoryCommand, Result<CreateCategoryOutputModel>>
     {
         private readonly ICategoryRepository categoryRepository;
         private readonly ICategoryFactory categoryFactory;
@@ -30,17 +32,18 @@
             CreateCategoryCommand request,
             CancellationToken cancellationToken)
         {
-            var category = this.categoryFactory
+            var category = categoryFactory
                 .WithName(request.Name)
                 .WithDescription(request.Description)
                 .WithStatus(request.IsActive)
                 .Build();
 
-            await this.categoryRepository.Save(category, cancellationToken);
+            await categoryRepository.Save(category, cancellationToken);
 
-            this.logger.LogInformation(
-                "Category created. ActorUserId: {ActorUserId}, CategoryId: {CategoryId}",
-                this.currentUser.UserId,
+            logger.LogInformation(
+                "Category created. ActorUserId: " +
+                    "{ActorUserId}, CategoryId: {CategoryId}",
+                currentUser.UserId,
                 category.Id);
 
             return Result<CreateCategoryOutputModel>.Success(

@@ -79,7 +79,7 @@
           <button
             type="button"
             class="employee-row"
-            [class.selected]="selectedEmployee()?.employeeId === employee.employeeId"
+            [class.selected]="isEmployeeSelected(employee)"
             [style.color]="styles().textColor"
             [style.font-size]="styles().fontSize"
             (click)="selectEmployee(employee)"

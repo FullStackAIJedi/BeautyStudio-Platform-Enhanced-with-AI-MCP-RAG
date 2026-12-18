@@ -8,6 +8,7 @@ import {
   AddEmployeeSkillsRequest,
   AssignEmployeeToServiceRequest,
   AssignServiceEmployeesRequest,
+  AssignServiceEmployeesResponse,
   DeleteEmployeeCertificationsRequest,
   DeleteEmployeeSkillsRequest,
   EmployeeDetails,
@@ -65,13 +66,10 @@ export class EmployeeManagementApiRepository extends EmployeeManagementRepositor
       .pipe(map((response) => this.ensureSuccess(response, 'Failed to load service employees')));
   }
 
-  override assignServiceEmployees(request: AssignServiceEmployeesRequest): Observable<void> {
-    return this.api.assignServiceEmployees(request).pipe(
-      map((response) => {
-        this.ensureSuccess(response, 'Failed to assign employees to service');
-        return undefined;
-      }),
-    );
+  override assignServiceEmployees(
+    request: AssignServiceEmployeesRequest,
+  ): Observable<ApiResultOf<AssignServiceEmployeesResponse>> {
+    return this.api.assignServiceEmployees(request);
   }
 
   override assignEmployeeToService(request: AssignEmployeeToServiceRequest): Observable<void> {

@@ -9,8 +9,6 @@ export class LoginUseCase {
   private readonly repository = inject(IdentityRepositoryImpl);
 
   execute(request: LoginRequestDto): Observable<AuthResponseDto> {
-    return this.repository.login(request).pipe(
-      //tap((result) => console.log('result', result))
-    );
+    return this.repository.login(request).pipe();
   }
 }

@@ -27,14 +27,12 @@ export class SkillManagementStore {
   readonly skills = signal<SkillDto[]>([]);
   readonly employeeSkills = signal<EmployeeSkillDto[]>([]);
 
-  // General skills pagination
   readonly currentPage = signal(1);
   readonly pageSize = signal(10);
   readonly totalCount = signal(0);
   readonly totalPages = signal(0);
   readonly hasNextPage = signal(false);
 
-  // Employee skills pagination
   readonly employeeCurrentPage = signal(1);
   readonly employeePageSize = signal(10);
   readonly employeeHasNextPage = signal(false);
@@ -44,7 +42,6 @@ export class SkillManagementStore {
   readonly isLoading = signal(false);
   readonly error = signal<string | null>(null);
 
-  // Loads the general paginated skills list.
   loadSkills(): void {
     this.isLoading.set(true);
     this.error.set(null);

@@ -41,10 +41,21 @@
       <div class="employee-meta-line">
         <div class="meta-row">
           <div class="meta-item-employmentStatus">
-            {{ employee.employmentStatus === 1 ? 'Available' : 'Not working' }}
+            {{ employee.employmentStatus === 1 ? 'Available' : 'Not Available' }}
           </div>
         </div>
       </div>
+      <div class="location-in">in</div>
+      <!-- Location -->
+      @if (employee.location; as location) {
+        <div class="employee-location">
+          <div class="location-name">{{ location.name }}</div>
+          <div class="location-address">{{ location.address }}</div>
+          <div class="location-city-country">
+            {{ location.city }}, {{ location.country }} {{ location.phone }}
+          </div>
+        </div>
+      }
 
       @if (!isOwnProfile()) {
         <div class="my-schedule">
@@ -500,17 +511,6 @@
         Certificate
       </a>
 
-      <!-- <a
-        class="profile-action-link"
-        [routerLink]="['/portfolio', employee.userId]"
-        [state]="{
-          portfolio: employee.portfolio,
-          firstName: employee.firstName,
-          lastName: employee.lastName,
-        }"
-      >
-        Portfolio
-      </a> -->
       <a
         class="profile-action-link"
         [routerLink]="['/portfolio', employee.userId]"

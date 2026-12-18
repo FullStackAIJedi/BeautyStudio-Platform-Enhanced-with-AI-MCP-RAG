@@ -9,7 +9,6 @@ import {
   SkillDto,
   CreateSkillRequestDto,
   EditSkillRequestDto,
-  EmployeeSkillDto,
   PaginatedEmployeeSkillsDto,
 } from './dtos/skill-management.dto';
 import {

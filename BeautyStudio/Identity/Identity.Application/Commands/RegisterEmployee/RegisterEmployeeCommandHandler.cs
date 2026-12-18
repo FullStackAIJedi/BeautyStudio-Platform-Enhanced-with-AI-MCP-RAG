@@ -28,7 +28,9 @@
             RegisterEmployeeCommand request,
             CancellationToken cancellationToken)
         { 
-            var result = await identity.RegisterEmployee(request, request.RoleId);
+            var result = await identity
+                .RegisterEmployee(request, request.RoleId);
+
             if (result.IsFailure)
             {
                 return Result<RegisterEmployeeOutputModel>.Failure(
@@ -36,8 +38,9 @@
             }
 
             logger.LogInformation(
-                "Employee registered successfully. ActorUserId: {ActorUserId}, TargetUserId: {TargetUserId}, RoleId: {RoleId}",
-                this.currentUser.UserId,
+                "Employee registered successfully. ActorUserId: " +
+                    "{ActorUserId}, TargetUserId: {TargetUserId}, RoleId: {RoleId}",
+                currentUser.UserId,
                 result.Value.UserId,
                 request.RoleId);
 

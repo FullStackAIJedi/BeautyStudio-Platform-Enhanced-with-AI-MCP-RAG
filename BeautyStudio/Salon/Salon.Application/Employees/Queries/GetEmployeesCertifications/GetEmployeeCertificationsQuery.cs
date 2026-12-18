@@ -6,7 +6,9 @@
     public class GetEmployeeCertificationsQuery
         : IRequest<Result<EmployeeCertificationsOutputModel>>
     {
-        public GetEmployeeCertificationsQuery(int page, string? search = null)
+        public GetEmployeeCertificationsQuery(
+            int page, 
+            string? search = null)
         {
             Page = page;
             Search = search;

@@ -61,13 +61,13 @@ export interface Role {
 }
 
 export interface ManagedUser {
-  id: number; // Employee.Id - Entity<int>
-  userId: number; // Employee.UserId -> Identity User
+  id: number;
+  userId: number;
   firstName: string;
   lastName: string;
   fullName: string;
-  roleId: number; // Employee.RoleId 1-10
-  roles: UserRole[]; // производно от roleId, за да работи като в Identity
+  roleId: number;
+  roles: UserRole[];
   locationId: number;
   bio: string | null;
   profilePhotoUrl: string | null;
@@ -76,7 +76,7 @@ export interface ManagedUser {
   canReceiveAppointments: boolean;
   isVisibleInBooking: boolean;
   points: number;
-  email?: string; // идва от Identity, ако backend-а го връща в същия DTO
+  email?: string;
   isActive: boolean;
   createdAt: string;
 }

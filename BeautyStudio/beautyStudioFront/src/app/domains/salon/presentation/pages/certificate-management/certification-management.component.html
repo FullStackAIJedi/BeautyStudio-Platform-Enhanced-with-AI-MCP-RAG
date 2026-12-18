@@ -28,7 +28,7 @@
         @if (store.error()) {
           <div class="alert alert-danger">{{ store.error() }}</div>
         }
-
+        <div class="mt-2 text-danger">employeeId: {{ form().employeeId }}</div>
         <div class="table-responsive">
           <table class="table align-middle mb-0">
             <thead>
@@ -145,8 +145,6 @@
           placeholder="Choose User"
           (employeeSelected)="onEmployeeSelected($event)"
         />
-      } @else {
-        <input type="number" class="form-control" [value]="form().employeeId" readonly />
       }
     </label>
 

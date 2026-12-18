@@ -6,7 +6,6 @@
 
     public class Client : Entity<int>, IAggregateRoot
     {
-        //for client factory only
         internal Client(
             int userId,
             string firstName,

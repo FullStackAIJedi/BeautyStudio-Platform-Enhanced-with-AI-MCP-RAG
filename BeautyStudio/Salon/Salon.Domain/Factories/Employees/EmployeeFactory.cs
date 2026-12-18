@@ -6,6 +6,7 @@
     {
         private int userId;
         private int roleId;
+        private int locationId;  
 
         private string firstName = default!;
         private string lastName = default!;
@@ -18,7 +19,6 @@
         private bool isVisibleInBooking = true;
         private int points = 0;
 
-        private int? locationId;
         private string? bio;
         private string? profilePhotoUrl;
         private string? userName;
@@ -52,6 +52,7 @@
             this.phoneNumber = phoneNumber;
             return this;
         }
+
         public IEmployeeFactory WithUserName(string userName)
         {
             this.userName = userName;
@@ -64,7 +65,7 @@
             return this;
         }
 
-        public IEmployeeFactory WithLocationId(int? locationId)
+        public IEmployeeFactory WithLocationId(int locationId)  
         {
             this.locationId = locationId;
             return this;
@@ -81,7 +82,6 @@
             this.profilePhotoUrl = profilePhotoUrl;
             return this;
         }
-
 
         public IEmployeeFactory WithExperienceYears(int experienceYears)
         {
@@ -112,7 +112,7 @@
             this.points = points;
             return this;
         }
-         
+
         public Employee Build()
             => new Employee(
                 this.userId,
@@ -120,13 +120,13 @@
                 this.lastName,
                 this.roleId,
                 this.email,
-                this.phoneNumber, 
-                this.experienceYears,
+                this.phoneNumber,
+                this.locationId,         
+                this.experienceYears,      
                 this.employmentStatus,
                 this.points,
                 this.canReceiveAppointments,
-                this.isVisibleInBooking, 
-                this.locationId,
+                this.isVisibleInBooking,
                 this.bio,
                 this.profilePhotoUrl,
                 this.userName

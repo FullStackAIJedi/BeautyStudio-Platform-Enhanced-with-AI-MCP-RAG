@@ -1,0 +1,80 @@
+<div class="working-hours-trigger-container">
+  <button type="button" class="working-hours-trigger" (click)="openModal()">
+    <span>Working Hours</span>
+    <span class="working-hours-trigger-icon">
+      <i class="bi bi-clock"></i>
+    </span>
+  </button>
+
+  <span class="working-hours-status" *ngIf="hasWorkingHours"> Working hours configured </span>
+  <span class="working-hours-status" *ngIf="!hasWorkingHours"> Not configured </span>
+</div>
+
+<app-modal
+  [open]="modalOpen"
+  [config]="workingHoursModalConfig"
+  title="Working Hours"
+  (closed)="closeModal()"
+>
+  <div class="working-hours-modal-content">
+    <p class="working-hours-description">Set the working hours for each day of the week.</p>
+
+    <div class="working-hours-picker">
+      <div class="working-hours-header">
+        <span>Day</span>
+        <span>From</span>
+        <span>To</span>
+        <span>Working</span>
+      </div>
+
+      <div class="working-hours-row" *ngFor="let day of days">
+        <div class="day-name">
+          {{ day.label }}
+        </div>
+
+        <ng-container *ngIf="!day.closed; else closedDay">
+          <div class="time-field">
+            <input
+              type="time"
+              class="form-control"
+              [value]="day.start"
+              (change)="onTimeChange(day.key, 'start', $event)"
+            />
+          </div>
+
+          <div class="time-field">
+            <input
+              type="time"
+              class="form-control"
+              [value]="day.end"
+              (change)="onTimeChange(day.key, 'end', $event)"
+            />
+          </div>
+        </ng-container>
+
+        <ng-template #closedDay>
+          <div class="day-closed">Closed</div>
+          <div class="day-closed"></div>
+        </ng-template>
+
+        <div class="closed-field">
+          <input
+            type="checkbox"
+            [checked]="!day.closed"
+            (change)="onClosedChange(day.key, $event)"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-error" *ngIf="modalError">
+      {{ modalError }}
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="closeModal()">Cancel</button>
+
+      <button type="button" class="btn btn-primary" (click)="confirm()">OK</button>
+    </div>
+  </div>
+</app-modal>

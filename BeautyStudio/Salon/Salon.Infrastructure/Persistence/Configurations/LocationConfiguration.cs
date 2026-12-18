@@ -39,6 +39,17 @@
             builder.Property(l => l.WorkingHours)
                 .IsRequired();
 
+            builder.HasMany(l => l.Services)
+                .WithOne(ls => ls.Location)
+                .HasForeignKey(ls => ls.LocationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Navigation(l => l.Services)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+            builder.Navigation(l => l.Employees)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+
             builder.HasIndex(l => l.City);
             builder.HasIndex(l => l.Country);
             builder.HasIndex(l => l.IsAvailable);

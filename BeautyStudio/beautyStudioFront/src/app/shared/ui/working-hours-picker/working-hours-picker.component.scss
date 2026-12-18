@@ -1,0 +1,198 @@
+.working-hours-trigger-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.working-hours-trigger {
+  min-width: 220px;
+  padding: 11px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #d8c9ea;
+  border-radius: 10px;
+  background: #fff;
+  color: #594477;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #f8f5fc;
+    border-color: #7c5cbf;
+    box-shadow: 0 0 0 3px rgba(124, 92, 191, 0.08);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: #7c5cbf;
+    box-shadow: 0 0 0 3px rgba(124, 92, 191, 0.15);
+  }
+}
+
+.working-hours-trigger-icon {
+  font-size: 16px;
+}
+
+.working-hours-status {
+  color: #81768e;
+  font-size: 12px;
+}
+
+.working-hours-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.working-hours-description {
+  margin: 0;
+  color: #746a80;
+  font-size: 13px;
+}
+
+.working-hours-picker {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.working-hours-header,
+.working-hours-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1.2fr) minmax(90px, 1fr) minmax(90px, 1fr) 65px;
+  align-items: center;
+  gap: 10px;
+}
+
+.working-hours-header {
+  padding: 0 10px 6px;
+  color: #6b6175;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.working-hours-row {
+  padding: 8px 10px;
+  border: 1px solid #eee8f5;
+  border-radius: 10px;
+  background: #fff;
+
+  &:hover {
+    background: #faf8fc;
+    border-color: #d8c9ea;
+  }
+}
+
+.day-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #3f354b;
+}
+
+.time-field {
+  min-width: 0;
+
+  .form-control {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #d8c9ea;
+    border-radius: 10px;
+    color: #3f354b;
+    font-size: 13px;
+    background: #fff;
+
+    &:focus {
+      outline: none;
+      border-color: #7c5cbf;
+      box-shadow: 0 0 0 3px rgba(124, 92, 191, 0.12);
+    }
+
+    &:disabled {
+      background: #f3f1f5;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.closed-field {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  input {
+    width: 17px;
+    height: 17px;
+    accent-color: #7c5cbf;
+    cursor: pointer;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #eee8f5;
+}
+
+.form-error {
+  color: #dc3545;
+  font-size: 13px;
+}
+
+@media (max-width: 550px) {
+  .working-hours-header,
+  .working-hours-row {
+    grid-template-columns: minmax(75px, 1fr) minmax(75px, 1fr) minmax(75px, 1fr) 45px;
+    gap: 5px;
+  }
+
+  .working-hours-header {
+    font-size: 11px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .working-hours-row {
+    padding: 8px 4px;
+  }
+
+  .day-name {
+    font-size: 12px;
+  }
+
+  .time-field .form-control {
+    padding: 7px 3px;
+    font-size: 11px;
+  }
+}
+
+.day-closed {
+  color: #999;
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+}
+
+.closed-field {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  input {
+    width: 17px;
+    height: 17px;
+    accent-color: #7c5cbf;
+    cursor: pointer;
+  }
+}

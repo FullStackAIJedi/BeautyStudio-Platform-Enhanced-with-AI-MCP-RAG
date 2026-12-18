@@ -39,19 +39,16 @@ export class UserManagementComponent implements OnInit {
   readonly activeUser = signal<ManagedUserDto | null>(null);
   readonly modalOpen = signal(false);
 
-  // Assign Role nested modal
   readonly assignModalOpen = signal(false);
   readonly assignRoleId = signal<number | null>(null);
   readonly assignSubmitting = signal(false);
   readonly assignError = signal<string | null>(null);
 
-  // Remove Role nested modal
   readonly removeModalOpen = signal(false);
   readonly removeRoleId = signal<number | null>(null);
   readonly removeSubmitting = signal(false);
   readonly removeError = signal<string | null>(null);
 
-  // Change Password nested modal
   readonly passwordModalOpen = signal(false);
   readonly passwordForm = signal({
     currentPassword: '',
@@ -98,7 +95,6 @@ export class UserManagementComponent implements OnInit {
     this.store.loadUsers();
   }
 
-  // Search
   onSearch(event: Event): void {
     const input = event.target as HTMLInputElement;
 
@@ -106,7 +102,6 @@ export class UserManagementComponent implements OnInit {
     this.searchSubject.next(input.value);
   }
 
-  // Pagination - same logic as Employee Management
   onPageChange(page: number): void {
     if (
       page < 1 ||
@@ -124,7 +119,6 @@ export class UserManagementComponent implements OnInit {
     return this.store.users();
   }
 
-  // User modal
   openUserModal(user: ManagedUserDto): void {
     this.activeUser.set(user);
     this.modalOpen.set(true);
@@ -142,7 +136,6 @@ export class UserManagementComponent implements OnInit {
     this.resetPasswordForm();
   }
 
-  // Verify Email
   onVerifyEmail(): void {
     const user = this.activeUser();
 
@@ -154,7 +147,6 @@ export class UserManagementComponent implements OnInit {
     });
   }
 
-  // Verify Phone
   onVerifyPhone(): void {
     const user = this.activeUser();
 
@@ -166,7 +158,6 @@ export class UserManagementComponent implements OnInit {
     });
   }
 
-  // Assign Role
   openAssignModal(): void {
     this.resetAssignForm();
     this.assignModalOpen.set(true);
@@ -213,7 +204,6 @@ export class UserManagementComponent implements OnInit {
     this.assignSubmitting.set(false);
   }
 
-  // Remove Role
   openRemoveModal(): void {
     this.resetRemoveForm();
     this.removeModalOpen.set(true);
@@ -249,7 +239,6 @@ export class UserManagementComponent implements OnInit {
     this.removeSubmitting.set(false);
   }
 
-  // Change Password
   openPasswordModal(): void {
     this.resetPasswordForm();
     this.passwordModalOpen.set(true);

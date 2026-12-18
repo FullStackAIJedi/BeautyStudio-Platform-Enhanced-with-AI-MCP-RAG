@@ -5,6 +5,7 @@ import {
   AddEmployeeSkillsRequest,
   AssignEmployeeToServiceRequest,
   AssignServiceEmployeesRequest,
+  AssignServiceEmployeesResponse,
   DeleteEmployeeCertificationsRequest,
   DeleteEmployeeSkillsRequest,
   EmployeeDetails,
@@ -25,7 +26,11 @@ export abstract class EmployeeManagementRepository {
   abstract updateEmployeeProfile(request: UpdateEmployeeProfileRequest): Observable<void>;
   abstract getEmployeeServices(id: number): Observable<ApiResultOf<EmployeeServices>>;
   abstract getServiceEmployees(serviceId: number): Observable<ApiResultOf<ServiceEmployees>>;
-  abstract assignServiceEmployees(request: AssignServiceEmployeesRequest): Observable<void>;
+
+  abstract assignServiceEmployees(
+    request: AssignServiceEmployeesRequest,
+  ): Observable<AssignServiceEmployeesResponse>;
+
   abstract assignEmployeeToService(request: AssignEmployeeToServiceRequest): Observable<void>;
   abstract removeEmployeeFromService(serviceId: number, employeeId: number): Observable<void>;
   abstract addEmployeeSkills(request: AddEmployeeSkillsRequest): Observable<void>;

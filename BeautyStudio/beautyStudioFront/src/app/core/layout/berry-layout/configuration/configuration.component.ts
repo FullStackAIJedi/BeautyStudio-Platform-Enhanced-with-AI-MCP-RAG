@@ -1,8 +1,6 @@
-// Angular import
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, Renderer2 } from '@angular/core';
 
-// project import
 import { BerryDefaultConfig } from '../../../../app-config';
 
 @Component({

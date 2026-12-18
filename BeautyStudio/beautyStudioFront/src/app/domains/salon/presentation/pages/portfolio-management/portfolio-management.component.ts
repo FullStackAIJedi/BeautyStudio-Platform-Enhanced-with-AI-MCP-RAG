@@ -93,11 +93,6 @@ export class PortfolioManagementComponent implements OnInit {
     tagIds: '',
   });
 
-  // constructor() {
-  //   this.searchSubject
-  //     .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed())
-  //     .subscribe((value) => this.store.setSearch(value));
-  // }
   constructor() {
     this.searchSubject
       .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed())
@@ -110,26 +105,13 @@ export class PortfolioManagementComponent implements OnInit {
       });
   }
 
-  ngOnInit(): void {
-    //this.store.loadPortfolioItems();
-  }
+  ngOnInit(): void {}
 
-  // ======================================
-  // EMPLOYEE
-  // ======================================
-
-  // onEmployeeSelected(employeeId: number): void {
-  //   this.updateField('employeeId', employeeId);
-  // }
   onEmployeeSelected(employeeId: number): void {
     this.updateField('employeeId', employeeId);
     this.store.currentPage.set(1);
     this.store.loadPortfolioItems(employeeId);
   }
-
-  // ======================================
-  // SEARCH AND PAGINATION
-  // ======================================
 
   onSearch(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -139,9 +121,6 @@ export class PortfolioManagementComponent implements OnInit {
     this.searchSubject.next(input.value);
   }
 
-  // onPageChange(page: number): void {
-  //   this.store.changePage(page);
-  // }
   onPageChange(page: number): void {
     const employeeId = this.form().employeeId;
 
@@ -149,10 +128,6 @@ export class PortfolioManagementComponent implements OnInit {
       this.store.changePage(page, employeeId);
     }
   }
-
-  // ======================================
-  // MODAL
-  // ======================================
 
   openCreateModal(): void {
     this.modalMode.set('create');
@@ -220,10 +195,6 @@ export class PortfolioManagementComponent implements OnInit {
     this.modalError.set(null);
   }
 
-  // ======================================
-  // FORM
-  // ======================================
-
   updateField(field: FormField, value: string | number): void {
     this.form.update((f) => ({
       ...f,
@@ -258,10 +229,6 @@ export class PortfolioManagementComponent implements OnInit {
       imageUrl6: f.imageUrl6.trim() || null,
     };
   }
-
-  // ======================================
-  // SUBMIT
-  // ======================================
 
   submit(): void {
     const f = this.form();
@@ -351,10 +318,6 @@ export class PortfolioManagementComponent implements OnInit {
     }
   }
 
-  // ======================================
-  // IMAGES
-  // ======================================
-
   getImages(item: PortfolioItemDto): string[] {
     return [
       item.imageUrl1,
@@ -365,10 +328,6 @@ export class PortfolioManagementComponent implements OnInit {
       item.imageUrl6,
     ].filter((url): url is string => !!url?.trim());
   }
-
-  // ======================================
-  // DELETE
-  // ======================================
 
   deletePortfolioItem(item: PortfolioItemDto): void {
     if (!confirm(`Delete portfolio item "${item.title}"?`)) {

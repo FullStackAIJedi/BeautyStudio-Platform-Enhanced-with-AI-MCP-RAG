@@ -5,7 +5,10 @@
 
 .employee-picker {
   position: relative;
+  display: block;
+  width: 100% !important;
   font-family: inherit;
+  box-sizing: border-box;
 }
 
 .picker-trigger {
@@ -58,11 +61,15 @@
 }
 
 .dropdown-panel {
-  position: absolute;
-  top: calc(100% + 5px);
-  left: 0;
-  z-index: 1000;
+  position: relative;
+  top: auto;
+  left: auto;
 
+  display: block;
+  width: 100% !important;
+  margin-top: 5px;
+
+  z-index: 1;
   box-sizing: border-box;
   overflow: hidden;
 }

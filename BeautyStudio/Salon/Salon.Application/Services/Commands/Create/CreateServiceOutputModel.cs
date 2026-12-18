@@ -2,7 +2,8 @@
 {
     public class CreateServiceOutputModel
     {
-        public CreateServiceOutputModel(int serviceId) => this.ServiceId = serviceId;
+        public CreateServiceOutputModel(int serviceId) 
+            => ServiceId = serviceId;
         public int ServiceId { get; }
     }
 }

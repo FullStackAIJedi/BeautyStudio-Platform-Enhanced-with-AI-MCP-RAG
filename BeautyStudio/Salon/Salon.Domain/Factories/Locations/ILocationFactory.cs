@@ -6,7 +6,10 @@
     public interface ILocationFactory : IFactory<Location>
     {
         ILocationFactory WithName(string name);
-        ILocationFactory WithAddress(string address, string city, string country);
+        ILocationFactory WithAddress(
+            string address, 
+            string city, 
+            string country);
         ILocationFactory WithPhone(string phone);
         ILocationFactory WithTimeZone(string timeZone);
         ILocationFactory WithWorkingHours(string workingHours);

@@ -1,0 +1,520 @@
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1">Service Management</h2>
+        <p class="text-muted mb-0">All Services - {{ store.totalCount() }}</p>
+      </div>
+
+      <app-button [config]="{ variant: 'solid' }" (clicked)="openCreateModal()">
+        <i class="bi bi-plus-lg me-1"></i>
+        New Service
+      </app-button>
+    </div>
+
+    <div class="card employee-card">
+      <div class="card-body employee-card-body">
+        <input
+          type="search"
+          [value]="search"
+          (input)="onSearch($event)"
+          class="form-control mb-3"
+          placeholder="Search by name or category..."
+        />
+
+        @if (store.isLoading()) {
+          <p class="text-muted">Loading...</p>
+        }
+
+        @if (store.error()) {
+          <div class="alert alert-danger">
+            {{ store.error() }}
+          </div>
+        }
+
+        <div class="table-responsive service-table-wrapper">
+          <table class="table align-middle mb-0 service-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Price</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (service of store.services(); track service.id) {
+                <tr
+                  class="user-row service-clickable-row"
+                  [class.service-row-expanded]="expandedServiceId() === service.id"
+                  (click)="toggleServiceEmployees(service.id)"
+                >
+                  <td>{{ service.id }}</td>
+
+                  <td class="service-name-cell">
+                    {{ service.name }}
+                  </td>
+
+                  <td class="service-description-cell" (click)="$event.stopPropagation()">
+                    @if (service.description?.trim()) {
+                      <app-button
+                        [config]="{ variant: 'ghost' }"
+                        (clicked)="openDescriptionModal(service.description)"
+                      >
+                        <i class="bi bi-file-text me-1"></i>
+                        View
+                      </app-button>
+                    } @else {
+                      —
+                    }
+                  </td>
+
+                  <td>
+                    <span class="badge bg-light-primary">
+                      {{ service.categoryName || '—' }}
+                    </span>
+                  </td>
+
+                  <td class="service-description-cell" (click)="$event.stopPropagation()">
+                    @if (service.locationName) {
+                      <app-button
+                        [config]="{ variant: 'ghost' }"
+                        (clicked)="openLocationModal(service)"
+                      >
+                        <i class="bi bi-geo-alt me-1"></i>
+                        View
+                      </app-button>
+                    } @else {
+                      —
+                    }
+                  </td>
+
+                  <td class="service-number-cell">
+                    {{ service.price != null ? (service.price | number: '1.2-2') : '—' }}
+                  </td>
+
+                  <td class="service-number-cell">
+                    @if (service.durationMinutes != null) {
+                      {{ service.durationMinutes }} min
+                    } @else {
+                      —
+                    }
+                  </td>
+
+                  <td>
+                    @if (service.isAvailable) {
+                      <span class="badge bg-success">Active</span>
+                    } @else {
+                      <span class="badge bg-warning">Inactive</span>
+                    }
+                  </td>
+
+                  <td (click)="$event.stopPropagation()">
+                    <div class="d-flex gap-2 service-actions">
+                      <app-button
+                        [config]="{ variant: 'ghost' }"
+                        (clicked)="openEditModal(service)"
+                      >
+                        <i class="bi bi-pencil"></i>
+                        Edit
+                      </app-button>
+
+                      <app-button
+                        [config]="{
+                          variant: 'ghost',
+                          color: '#dc3545',
+                        }"
+                        (clicked)="deleteService(service)"
+                      >
+                        <i class="bi bi-trash"></i>
+                        Delete
+                      </app-button>
+                    </div>
+                  </td>
+                </tr>
+
+                @if (expandedServiceId() === service.id) {
+                  <tr class="service-employees-expanded-row">
+                    <td colspan="9">
+                      <div class="service-employees-container">
+                        <h6 class="mb-3">Employees assigned to {{ service.name }}</h6>
+
+                        @if (store.employeesLoading() === service.id) {
+                          <div class="text-muted py-3">Loading employees...</div>
+                        } @else if (store.employeesErrors()[service.id]) {
+                          <div class="text-danger py-3">
+                            {{ store.employeesErrors()[service.id] }}
+                          </div>
+                        } @else if ((store.serviceEmployees()[service.id] ?? []).length === 0) {
+                          <div class="text-muted py-3">No employees assigned to this service.</div>
+                        } @else {
+                          <div class="table-responsive">
+                            <table
+                              class="table table-sm align-middle mb-0 service-employees-table"
+                            ></table>
+                          </div>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              } @empty {
+                @if (!store.isLoading()) {
+                  <tr>
+                    <td colspan="9" class="text-center text-muted py-4">No services found.</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <app-pagination
+      [page]="store.currentPage()"
+      [hasNextPage]="store.hasNextPage()"
+      (pageChange)="onPageChange($event)"
+    />
+  </div>
+</div>
+
+<app-modal
+  [open]="modalOpen()"
+  [config]="formModalConfig"
+  [title]="modalMode() === 'create' ? 'Create Service' : 'Edit Service'"
+  (closed)="closeModal()"
+>
+  <div class="form-modal-content">
+    <div class="form-field">
+      <label for="serviceName">Name</label>
+
+      <input
+        id="serviceName"
+        type="text"
+        class="form-control"
+        [value]="form().name"
+        (input)="updateField('name', $any($event.target).value)"
+        placeholder="Enter service name"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="serviceDescription">Description</label>
+
+      <textarea
+        id="serviceDescription"
+        class="form-control"
+        rows="3"
+        [value]="form().description"
+        (input)="updateField('description', $any($event.target).value)"
+        placeholder="Enter service description"
+      ></textarea>
+    </div>
+
+    <div class="form-field">
+      <app-searchable-dropdown
+        label="Category"
+        placeholder="Select a category"
+        [options]="categoryOptions()"
+        [selectedId]="form().categoryId"
+        [selectedNameFallback]="selectedCategoryName"
+        [loading]="categoriesLoading()"
+        [hasNextPage]="categoriesHasNextPage()"
+        [error]="categoriesError()"
+        (selectionChange)="updateField('categoryId', $event)"
+        (opened)="onCategoryDropdownOpened()"
+        (loadMore)="loadCategoryPage()"
+        (retry)="loadCategoryPage(categoryOptions().length === 0)"
+      />
+    </div>
+    <p>
+      Categories: {{ categoryOptions().length }}, Page: {{ categoriesPage() }}, Has next:
+      {{ categoriesHasNextPage() }}
+    </p>
+    <div class="form-field">
+      <app-searchable-dropdown
+        label="Location"
+        placeholder="Select a location"
+        [options]="locationOptions()"
+        [selectedId]="form().locationId"
+        [selectedNameFallback]="selectedLocationName"
+        [loading]="locationsLoading()"
+        [hasNextPage]="locationsHasNextPage()"
+        [error]="locationsError()"
+        (selectionChange)="updateField('locationId', $event)"
+        (opened)="onLocationDropdownOpened()"
+        (loadMore)="loadLocationPage()"
+        (retry)="loadLocationPage(locationOptions().length === 0)"
+      />
+    </div>
+    <p>
+      Locations: {{ locationOptions().length }}, Page: {{ locationsPage() }}, Has next:
+      {{ locationsHasNextPage() }}
+    </p>
+    <div class="form-field">
+      <label for="servicePrice">Price</label>
+
+      <input
+        id="servicePrice"
+        type="number"
+        min="0"
+        step="0.01"
+        class="form-control"
+        [value]="form().price"
+        (input)="updateField('price', $any($event.target).valueAsNumber)"
+        placeholder="Enter service price"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="serviceDuration">Duration (minutes)</label>
+
+      <input
+        id="serviceDuration"
+        type="number"
+        min="1"
+        step="1"
+        class="form-control"
+        [value]="form().durationMinutes"
+        (input)="updateField('durationMinutes', $any($event.target).valueAsNumber)"
+        placeholder="Enter duration in minutes"
+      />
+    </div>
+
+    <div class="form-field form-checkbox-field">
+      <label for="serviceIsAvailable">Active</label>
+
+      <input
+        id="serviceIsAvailable"
+        type="checkbox"
+        [checked]="form().isAvailable"
+        (change)="updateField('isAvailable', $any($event.target).checked)"
+      />
+    </div>
+
+    @if (modalError()) {
+      <div class="form-error">
+        {{ modalError() }}
+      </div>
+    }
+
+    @if (store.error()) {
+      <div class="form-error">
+        {{ store.error() }}
+      </div>
+    }
+
+    <div class="form-actions">
+      <app-button [config]="{ variant: 'ghost' }" (clicked)="closeModal()"> Cancel </app-button>
+
+      <app-button [config]="{ variant: 'solid' }" (clicked)="submit()">
+        {{ modalMode() === 'create' ? 'Create Service' : 'Save Changes' }}
+      </app-button>
+    </div>
+  </div>
+</app-modal>
+
+<app-modal
+  [open]="deleteModalOpen()"
+  [config]="deleteModalConfig"
+  title="Delete Service"
+  (closed)="closeDeleteModal()"
+>
+  <div class="delete-modal-content">
+    <div class="delete-modal-icon">
+      <i class="bi bi-exclamation-triangle"></i>
+    </div>
+
+    <h3>Are you sure?</h3>
+
+    <p>
+      Do you really want to delete
+      <strong>{{ serviceToDelete()?.name }}</strong>? This action cannot be undone.
+    </p>
+
+    <div class="delete-modal-actions">
+      <app-button [config]="{ variant: 'ghost' }" (clicked)="closeDeleteModal()">
+        Cancel
+      </app-button>
+
+      <app-button
+        [config]="{
+          variant: 'solid',
+          background: '#dc3545',
+          color: '#fff',
+          hoverBackground: '#bb2d3b',
+        }"
+        (clicked)="confirmDeleteService()"
+      >
+        Delete
+      </app-button>
+    </div>
+  </div>
+</app-modal>
+
+<app-modal
+  [open]="bioModalOpen()"
+  [config]="bioModalConfig"
+  title="Employee Bio"
+  (closed)="closeBioModal()"
+>
+  <div class="bio-modal-content">
+    <p class="bio-modal-text">
+      {{ selectedEmployeeBio() }}
+    </p>
+
+    <div class="bio-modal-actions">
+      <app-button [config]="{ variant: 'solid' }" (clicked)="closeBioModal()"> Close </app-button>
+    </div>
+  </div>
+</app-modal>
+
+<app-modal
+  [open]="descriptionModalOpen()"
+  [config]="bioModalConfig"
+  title="Service Description"
+  (closed)="closeDescriptionModal()"
+>
+  <div class="bio-modal-content">
+    <p class="bio-modal-text">
+      {{ selectedServiceDescription() }}
+    </p>
+
+    <div class="bio-modal-actions">
+      <app-button [config]="{ variant: 'solid' }" (clicked)="closeDescriptionModal()">
+        Close
+      </app-button>
+    </div>
+  </div>
+</app-modal>
+
+<app-modal
+  [open]="locationModalOpen()"
+  [config]="bioModalConfig"
+  title="Location Details"
+  (closed)="closeLocationModal()"
+>
+  @if (selectedLocation(); as location) {
+    <div class="location-details-modal">
+      <div class="location-details-header">
+        <div class="location-details-icon">
+          <i class="bi bi-geo-alt-fill"></i>
+        </div>
+
+        <div class="location-details-heading">
+          <h4>{{ location.name }}</h4>
+
+          <p>{{ location.city }}, {{ location.country }}</p>
+        </div>
+
+        <span
+          class="badge"
+          [class.bg-success]="location.isAvailable"
+          [class.bg-warning]="!location.isAvailable"
+        >
+          {{ location.isAvailable ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+
+      <div class="location-details-section">
+        <h6>
+          <i class="bi bi-info-circle me-2"></i>
+          Contact Information
+        </h6>
+
+        <div class="location-details-grid">
+          <div class="location-detail-item">
+            <span class="location-detail-label">Location ID</span>
+            <strong>{{ location.id }}</strong>
+          </div>
+
+          <div class="location-detail-item">
+            <span class="location-detail-label">Address</span>
+            <strong>{{ location.address || '—' }}</strong>
+          </div>
+
+          <div class="location-detail-item">
+            <span class="location-detail-label">City</span>
+            <strong>{{ location.city || '—' }}</strong>
+          </div>
+
+          <div class="location-detail-item">
+            <span class="location-detail-label">Country</span>
+            <strong>{{ location.country || '—' }}</strong>
+          </div>
+
+          <div class="location-detail-item">
+            <span class="location-detail-label">Phone</span>
+            <strong>{{ location.phone || '—' }}</strong>
+          </div>
+
+          <div class="location-detail-item">
+            <span class="location-detail-label">Time Zone</span>
+            <strong>{{ location.timeZone || '—' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="location-details-section">
+        <h6>
+          <i class="bi bi-clock me-2"></i>
+          Working Hours
+        </h6>
+
+        <div class="location-working-hours">
+          @for (day of workingDays; track day.key) {
+            <div class="location-working-day">
+              <span>{{ day.label }}</span>
+
+              @if (location.workingHours[day.key]) {
+                <strong>
+                  {{ location.workingHours[day.key] }}
+                </strong>
+              } @else {
+                <span class="location-day-closed"> Closed </span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="location-details-section">
+        <h6>
+          <i class="bi bi-calendar3 me-2"></i>
+          System Information
+        </h6>
+
+        <div class="location-details-grid">
+          <div class="location-detail-item">
+            <span class="location-detail-label">Created At</span>
+
+            <strong>
+              {{ location.createdAt ? (location.createdAt | date: 'medium') : '—' }}
+            </strong>
+          </div>
+
+          <div class="location-detail-item">
+            <span class="location-detail-label">Last Updated</span>
+
+            <strong>
+              {{ location.updatedAt ? (location.updatedAt | date: 'medium') : 'Never' }}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="location-details-actions">
+        <app-button [config]="{ variant: 'solid' }" (clicked)="closeLocationModal()">
+          Close
+        </app-button>
+      </div>
+    </div>
+  }
+</app-modal>

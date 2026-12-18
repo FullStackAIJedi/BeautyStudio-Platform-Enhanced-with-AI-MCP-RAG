@@ -44,7 +44,6 @@ export class EmployeeManagementStore {
   private addEmployeeCertificationsUseCase = inject(AddEmployeeCertificationsUseCase);
   private deleteEmployeeCertificationsUseCase = inject(DeleteEmployeeCertificationsUseCase);
 
-  //LocalStorage
   private readonly storage = inject(STORAGE_PORT);
   readonly currentEmployeeId = signal<number | null>(
     this.storage.get<number>('employee.currentId'),
@@ -100,7 +99,7 @@ export class EmployeeManagementStore {
       .subscribe({
         next: (response) => {
           const employee = response.data ?? null;
-
+          console.log('employee', employee);
           this.selectedEmployee.set(employee);
 
           if (employee?.id != null) {
@@ -208,6 +207,8 @@ export class EmployeeManagementStore {
       .subscribe({
         next: (response) => {
           this.employeeServices.set(response.data ?? null);
+          console.log('Loaded employee Services:', response.data);
+
           onSuccess?.();
         },
         error: () => this.error.set('Failed to load employee services'),
@@ -231,13 +232,32 @@ export class EmployeeManagementStore {
   }
 
   assignServiceEmployees(request: AssignServiceEmployeesRequest, onSuccess?: () => void): void {
-    this.assignServiceEmployeesUseCase.execute(request).subscribe({
-      next: () => {
-        this.error.set(null);
-        onSuccess?.();
-      },
-      error: () => this.error.set('Failed to assign employees to service'),
-    });
+    this.error.set(null);
+    this.isLoading.set(true);
+
+    this.assignServiceEmployeesUseCase
+      .execute(request)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (response) => {
+          if (!response.succeeded) {
+            this.error.set(response.errors?.join(', ') || 'Failed to assign employees to service.');
+            return;
+          }
+
+          this.error.set(null);
+          onSuccess?.();
+        },
+        error: (error) => {
+          const backendErrors = error?.error?.errors;
+
+          this.error.set(
+            Array.isArray(backendErrors) && backendErrors.length > 0
+              ? backendErrors.join(', ')
+              : error?.message || 'Failed to assign employees to service.',
+          );
+        },
+      });
   }
 
   assignEmployeeToService(request: AssignEmployeeToServiceRequest, onSuccess?: () => void): void {

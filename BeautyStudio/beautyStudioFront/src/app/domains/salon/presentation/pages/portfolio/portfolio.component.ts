@@ -11,6 +11,7 @@ import { EmployeeManagementStore } from '../../stores/employee-management.store'
 import { PortfolioManagementStore } from '../../stores/portfolio-management.store';
 import { EditPortfolioItemRequest } from '../../../domain/models/portfolio-management.model';
 import { PaginationComponent } from 'src/app/shared/ui/pagination/pagination.component';
+
 @Component({
   selector: 'app-portfolio',
   standalone: true,
@@ -577,7 +578,7 @@ export class PortfolioComponent implements OnInit {
   // userId от URL: /portfolio/8004
   readonly userId = Number(this.route.snapshot.paramMap.get('id'));
 
-  // employeeId на потребителя от URL
+  // employeeId from user from url URL
   employeeId: number | null = null;
 
   private loadedEmployeeId: number | null = null;
@@ -611,10 +612,8 @@ export class PortfolioComponent implements OnInit {
       return;
     }
 
-    // Зареждаме служителя по userId от URL.
     this.employeeStore.loadEmployeeDetails(this.userId);
 
-    // Изчакваме данните за конкретния служител.
     effect(() => {
       const employee = this.employeeStore.selectedEmployee();
 
@@ -636,8 +635,6 @@ export class PortfolioComponent implements OnInit {
       }
 
       this.loadedEmployeeId = employee.id;
-
-      // Зареждаме портфолиото на намерения служител.
       this.store.loadPortfolioItems(employee.id);
     });
   }
@@ -679,7 +676,6 @@ export class PortfolioComponent implements OnInit {
     );
   }
 
-  // Gallery state
   isGalleryOpen = false;
   galleryImages: string[] = [];
   activeImageIndex = 0;
@@ -698,7 +694,6 @@ export class PortfolioComponent implements OnInit {
     customClass: 'portfolio-gallery-modal',
   };
 
-  // Edit modal state
   isEditModalOpen = false;
   isSaving = false;
   editingItem: PortfolioItemDto | null = null;
@@ -753,13 +748,6 @@ export class PortfolioComponent implements OnInit {
     if (!confirmed) {
       return;
     }
-
-    // Извикването към Store за изтриване трябва да използва
-    // точната структура на DeletePortfolioItemRequest.
-    console.log('Delete portfolio item:', {
-      employeeId,
-      portfolioItemId: item.id,
-    });
   }
 
   openGallery(item: PortfolioItemDto, imageIndex: number): void {

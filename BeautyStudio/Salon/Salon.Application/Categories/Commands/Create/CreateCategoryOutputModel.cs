@@ -2,7 +2,8 @@
 {
     public class CreateCategoryOutputModel
     {
-        public CreateCategoryOutputModel(int categoryId) => this.CategoryId = categoryId;
+        public CreateCategoryOutputModel(int categoryId) 
+            => CategoryId = categoryId;
         public int CategoryId { get; }
     }
 }

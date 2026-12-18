@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -10,9 +10,17 @@ import { RegisterEmployeeRequestDto } from '../../../infrastructure/api/dtos/reg
 import { ModalComponent, ModalConfig } from 'src/app/shared/ui/modal/modal.component';
 import { ButtonComponent } from 'src/app/shared/ui/button/button.component';
 import { ROLES } from 'src/app/shared/roles';
-import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize, Subject } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PaginationComponent } from 'src/app/shared/ui/pagination/pagination.component';
+import { EmployeeManagementStore } from '../../stores/employee-management.store';
+import { ServiceManagementStore } from '../../stores/service-management.store';
+import { ServiceDto } from '../../../infrastructure/api/dtos/service-management.dto';
+import { EmployeeDropdownDto } from '../../../domain/models/employee-dropdown.models';
+import { EmployeePickerComponent } from 'src/app/shared/ui/employee-picker/employee-picker.component';
+import { SearchableDropdownComponent } from 'src/app/shared/ui/searchable-dropdown/searchable-dropdown.component';
+import { GetLocationsUseCase } from '../../../application/use-cases/location-management/get-locations.use-case';
+import { LocationDto } from '../../../infrastructure/api/dtos/location-management.dto';
 
 @Component({
   selector: 'app-employee-management',
@@ -24,16 +32,108 @@ import { PaginationComponent } from 'src/app/shared/ui/pagination/pagination.com
     ModalComponent,
     ButtonComponent,
     PaginationComponent,
+    EmployeePickerComponent,
+    SearchableDropdownComponent,
   ],
   templateUrl: './employee-management.component.html',
   styleUrl: './employee-management.component.scss',
 })
 export class EmployeeManagementComponent implements OnInit {
   readonly store = inject(UserManagementStore);
-  //search = '';
-  //readonly roleOptions = ROLES;
+
   readonly activeUser = signal<ManagedUserDto | null>(null);
   readonly modalOpen = signal(false);
+
+  readonly employeeManagementStore = inject(EmployeeManagementStore);
+  readonly serviceStore = inject(ServiceManagementStore);
+
+  readonly isAssignManyModalOpen = signal(false);
+  readonly isServiceDropdownOpen = signal(false);
+
+  readonly selectedService = signal<ServiceDto | null>(null);
+  readonly selectedEmployees = signal<EmployeeDropdownDto[]>([]);
+  private readonly getLocationsUseCase = inject(GetLocationsUseCase);
+
+  readonly locationOptions = signal<LocationDto[]>([]);
+  readonly locationsLoading = signal(false);
+  readonly locationsHasNextPage = signal(false);
+  readonly locationsPage = signal(1);
+  readonly locationsError = signal<string | null>(null);
+
+  private readonly locationsPageSize = 10;
+  readonly expandedEmployeeId = signal<number | null>(null);
+
+  toggleEmployeeServices(userId: number): void {
+    if (this.expandedEmployeeId() === userId) {
+      this.expandedEmployeeId.set(null);
+      return;
+    }
+
+    this.expandedEmployeeId.set(userId);
+    this.employeeManagementStore.loadEmployeeServices(userId);
+  }
+
+  removeEmployeeFromService(serviceId: number, employeeId: number): void {
+    this.employeeManagementStore.removeEmployeeFromService(serviceId, employeeId, () => {
+      this.employeeManagementStore.loadEmployeeServices(employeeId);
+    });
+  }
+
+  openAssignManyModal(): void {
+    this.selectedService.set(null);
+    this.selectedEmployees.set([]);
+    this.employeeManagementStore.error.set(null);
+
+    this.serviceStore.currentPage.set(1);
+    this.serviceStore.search.set('');
+    this.serviceStore.services.set([]);
+    this.serviceStore.hasNextPage.set(false);
+
+    this.isAssignManyModalOpen.set(true);
+    this.serviceStore.loadServices();
+  }
+
+  closeAssignManyModal(): void {
+    this.isAssignManyModalOpen.set(false);
+    this.isServiceDropdownOpen.set(false);
+    this.employeeManagementStore.error.set(null);
+  }
+
+  selectService(service: ServiceDto): void {
+    this.selectedService.set(service);
+    this.isServiceDropdownOpen.set(false);
+  }
+
+  onEmployeesSelected(employees: EmployeeDropdownDto[]): void {
+    this.selectedEmployees.set(employees);
+  }
+
+  onServicesScroll(event: Event): void {
+    const element = event.target as HTMLElement;
+
+    const reachedBottom = element.scrollTop + element.clientHeight >= element.scrollHeight - 20;
+
+    if (reachedBottom) {
+      this.serviceStore.loadMoreServices();
+    }
+  }
+
+  sendAssignMany(): void {
+    const service = this.selectedService();
+    const employees = this.selectedEmployees();
+
+    if (!service || employees.length === 0) return;
+
+    this.employeeManagementStore.assignServiceEmployees(
+      {
+        serviceId: service.id,
+        employeeIds: employees.map((employee) => employee.employeeId),
+      },
+      () => {
+        this.closeAssignManyModal();
+      },
+    );
+  }
 
   readonly circleModalConfig: ModalConfig = {
     shape: 'circle',
@@ -74,6 +174,7 @@ export class EmployeeManagementComponent implements OnInit {
     firstName: '',
     lastName: '',
     userName: '',
+    locationId: 0,
     email: '',
     password: '',
     confirmPassword: '',
@@ -91,6 +192,11 @@ export class EmployeeManagementComponent implements OnInit {
     this.searchSubject
       .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((value) => this.store.setSearch(value));
+
+    effect(() => {
+      const employees = this.store.employees();
+      console.log('Loaded employees:', employees);
+    });
   }
 
   ngOnInit(): void {
@@ -110,10 +216,6 @@ export class EmployeeManagementComponent implements OnInit {
   onRoleChange(roleLevel: number | undefined): void {
     this.store.setRoleLevel(roleLevel);
   }
-
-  // ngOnInit(): void {
-  //   this.store.loadEmployees();
-  // }
 
   get filteredUsers(): ManagedUserDto[] {
     const q = this.search.toLowerCase().trim();
@@ -323,7 +425,7 @@ export class EmployeeManagementComponent implements OnInit {
     this.resetRegisterForm();
   }
 
-  updateRegisterField(field: keyof RegisterEmployeeRequestDto, value: string): void {
+  updateRegisterField(field: keyof RegisterEmployeeRequestDto, value: string | number): void {
     this.registerForm.update((form) => ({
       ...form,
       [field]: value,
@@ -343,7 +445,10 @@ export class EmployeeManagementComponent implements OnInit {
 
   submitRegisterEmployee(): void {
     const request = this.registerForm();
-
+    if (!request.locationId || request.locationId <= 0) {
+      this.registerError.set('Please select a location.');
+      return;
+    }
     if (
       !request.firstName.trim() ||
       !request.lastName.trim() ||
@@ -392,6 +497,7 @@ export class EmployeeManagementComponent implements OnInit {
       firstName: '',
       lastName: '',
       userName: '',
+      locationId: 0,
       email: '',
       password: '',
       confirmPassword: '',
@@ -401,5 +507,61 @@ export class EmployeeManagementComponent implements OnInit {
     });
 
     this.registerError.set(null);
+  }
+
+  onLocationDropdownOpened(): void {
+    if (this.locationOptions().length === 0 && !this.locationsLoading()) {
+      this.loadLocationPage(true);
+    }
+  }
+
+  loadLocationPage(reset = false): void {
+    if (this.locationsLoading()) return;
+
+    if (!reset && !this.locationsHasNextPage()) return;
+
+    if (reset) {
+      this.locationsPage.set(1);
+      this.locationOptions.set([]);
+      this.locationsHasNextPage.set(false);
+      this.locationsError.set(null);
+    }
+
+    const page = this.locationsPage();
+
+    this.locationsLoading.set(true);
+    this.locationsError.set(null);
+
+    this.getLocationsUseCase
+      .execute({
+        page,
+        pageSize: this.locationsPageSize,
+        search: '',
+      })
+      .pipe(finalize(() => this.locationsLoading.set(false)))
+      .subscribe({
+        next: (response) => {
+          if (!response.succeeded) {
+            this.locationsError.set(response.errors.join(', ') || 'Failed to load locations.');
+            return;
+          }
+
+          const result = response.data;
+
+          this.locationOptions.update((current) => {
+            const existingIds = new Set(current.map((location) => location.id));
+
+            const newLocations = result.data.filter((location) => !existingIds.has(location.id));
+
+            return [...current, ...newLocations];
+          });
+
+          this.locationsHasNextPage.set(result.hasNextPage);
+          this.locationsPage.set(result.page + 1);
+        },
+        error: () => {
+          this.locationsError.set('Failed to load locations.');
+        },
+      });
   }
 }

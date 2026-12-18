@@ -38,19 +38,16 @@ export class EmployeePickerComponent implements ControlValueAccessor {
   private readonly elementRef = inject(ElementRef);
 
   @Input() config: EmployeePickerConfig = {};
-
   @Input() placeholder = 'Choose User';
-
   @Input() disabled = false;
-
   @Output() employeeSelected = new EventEmitter<number>();
 
+  @Input() multiple = false;
+  @Output() employeesSelected = new EventEmitter<EmployeeDropdownDto[]>();
+  readonly selectedEmployees = signal<EmployeeDropdownDto[]>([]);
+
   readonly isOpen = signal(false);
-
-  //   readonly firstName = signal('');
-  //   readonly lastName = signal('');
   readonly fullName = signal('');
-
   readonly selectedEmployee = signal<EmployeeDropdownDto | null>(null);
 
   readonly employees = this.store.employeeDropdownItems;
@@ -97,7 +94,6 @@ export class EmployeePickerComponent implements ControlValueAccessor {
     this.disabled = disabled;
   }
 
-  // Dropdown
   toggleDropdown(): void {
     if (this.disabled) return;
 
@@ -144,14 +140,34 @@ export class EmployeePickerComponent implements ControlValueAccessor {
   }
 
   selectEmployee(employee: EmployeeDropdownDto): void {
-    this.selectedEmployee.set(employee);
+    if (this.multiple) {
+      const current = this.selectedEmployees();
 
+      const exists = current.some((item) => item.employeeId === employee.employeeId);
+
+      const updated = exists
+        ? current.filter((item) => item.employeeId !== employee.employeeId)
+        : [...current, employee];
+
+      this.selectedEmployees.set(updated);
+      this.employeesSelected.emit(updated);
+      this.onTouched();
+
+      return;
+    }
+
+    this.selectedEmployee.set(employee);
     this.onChange(employee.employeeId);
     this.onTouched();
-
     this.employeeSelected.emit(employee.employeeId);
-
     this.closeDropdown();
+  }
+  isEmployeeSelected(employee: EmployeeDropdownDto): boolean {
+    if (this.multiple) {
+      return this.selectedEmployees().some((item) => item.employeeId === employee.employeeId);
+    }
+
+    return this.selectedEmployee()?.employeeId === employee.employeeId;
   }
 
   @HostListener('document:click', ['$event'])

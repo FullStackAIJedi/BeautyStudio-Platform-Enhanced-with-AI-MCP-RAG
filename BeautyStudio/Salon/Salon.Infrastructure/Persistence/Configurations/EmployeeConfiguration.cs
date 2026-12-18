@@ -4,8 +4,8 @@
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
     using Salon.Domain.Models;
-    using Salon.Domain.Models.Employees;
-    using Salon.Domain.Models.Services;
+    using Salon.Domain.Models.Employees; 
+    using EmployeeService = Domain.Models.Employees.EmployeeService;
 
     internal class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
     {
@@ -27,17 +27,23 @@
             builder.Property(e => e.ProfilePhotoUrl)
                 .HasMaxLength(500); 
 
-            builder.Property(e => e.LocationId).IsRequired(false); 
+            builder.Property(e => e.LocationId).IsRequired();
+            builder.HasOne(e => e.Location)
+                .WithMany(l => l.Employees)
+                .HasForeignKey(e => e.LocationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasIndex(e => e.LocationId);
 
             builder.HasIndex(e => e.UserId).IsUnique();
             builder.HasIndex(e => e.RoleId);
-            builder.HasIndex(e => e.IsVisibleInBooking);
-               
-            builder.HasMany<EmployeeService>()
-            .WithOne(es => es.Employee)
-            .HasForeignKey(es => es.EmployeeId)
-            .OnDelete(DeleteBehavior.Cascade);
+            builder.HasIndex(e => e.IsVisibleInBooking); 
+
+            builder
+                .HasMany(e => e.Services)
+                .WithOne(es => es.Employee)
+                .HasForeignKey(es => es.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder
                 .HasMany(e => e.Certifications)

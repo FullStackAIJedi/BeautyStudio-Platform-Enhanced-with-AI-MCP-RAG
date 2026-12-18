@@ -26,7 +26,7 @@
 
         private EmployeeCertification() { }
 
-        public int EmployeeId { get; set; }
+        public int EmployeeId { get; private set; }
         public string Title { get; private set; } = default!;
         public string? Issuer { get; private set; }
         public string? CertificateNumber { get; private set; }

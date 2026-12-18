@@ -2,7 +2,8 @@
 {
     using FluentValidation;
 
-    public class AssignRoleCommandValidator : AbstractValidator<AssignRoleCommand>
+    public class AssignRoleCommandValidator 
+        : AbstractValidator<AssignRoleCommand>
     {
         public AssignRoleCommandValidator()
         {

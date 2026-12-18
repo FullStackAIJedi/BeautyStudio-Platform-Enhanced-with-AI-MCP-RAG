@@ -19,7 +19,10 @@
             return this;
         }
 
-        public ILocationFactory WithAddress(string address, string city, string country)
+        public ILocationFactory WithAddress(
+            string address, 
+            string city, 
+            string country)
         {
             this.address = address;
             this.city = city;

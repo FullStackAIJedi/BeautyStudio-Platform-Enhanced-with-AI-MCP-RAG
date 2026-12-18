@@ -70,17 +70,19 @@
             await userRepository.Save(user);
 
             await _eventBus.PublishAsync(
-                new SharedKernel.Messages.UserRegisteredEvent
-            {
-                UserId = user.Id, 
-                Email = user.Email,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                Avatar = user.Avatar,
-                PhoneNumber = user.PhoneNumber 
-            });
+                new SharedKernel.Messages.
+                    UserRegisteredEvent
+                    {
+                        UserId = user.Id,  
+                        Email = user.Email,
+                        FirstName = user.FirstName,
+                        LastName = user.LastName,
+                        Avatar = user.Avatar,
+                        PhoneNumber = user.PhoneNumber 
+                    });
 
-            return Result<IUser>.Success(new User(user.Id, string.Empty));
+            return Result<IUser>.Success(
+                new User(user.Id, string.Empty));
         }
 
         public async Task<Result<IUser>> RegisterEmployee(
@@ -93,11 +95,13 @@
 
             if (roleId < 0 || roleId > 10)
                 return Result<IUser>.Failure(
-                    Error.Validation("User.InvalidRole", "Invalid role for employee."));
+                    Error.Validation("User.InvalidRole", 
+                        "Invalid role for employee."));
 
             if (await userRepository.Exists(input.Email))
                 return Result<IUser>.Failure(
-                    Error.Conflict("User.EmailExists", "Email is already taken."));
+                    Error.Conflict("User.EmailExists", 
+                        "Email is already taken."));
 
             var passwordHash = passwordHasher
                 .HashPassword(input.Password);
@@ -120,6 +124,7 @@
                 {
                     UserId = user.Id,
                     RoleId = input.RoleId,
+                    LocationId = input.LocationId,
                     Email = user.Email,
                     UserName = user.UserName, 
                     FirstName = user.FirstName,
@@ -128,7 +133,8 @@
                     PhoneNumber = user.PhoneNumber 
                 });
 
-            return Result<IUser>.Success(new User(user.Id, string.Empty));
+            return Result<IUser>.Success(
+                new User(user.Id, string.Empty));
         }
 
         public async Task<Result<LoginSuccessModel>> Login(LoginUserModel input)

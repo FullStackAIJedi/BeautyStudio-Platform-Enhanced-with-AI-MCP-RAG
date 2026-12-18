@@ -1,10 +1,11 @@
 ﻿namespace Salon.Application.Locations.Commands.Create
 {  
-    using MediatR;
-    using Salon.Application.Locations.Commands.Common;
+    using MediatR; 
     using SharedKernel.Results;
 
-    public class CreateLocationCommand : LocationCommand<CreateLocationCommand>, IRequest<Result<CreateLocationOutputModel>>
+    public class CreateLocationCommand 
+        : IRequest<Result<CreateLocationOutputModel>>
+
     {
         public string Name { get; set; } = default!;
         public string Address { get; set; } = default!;

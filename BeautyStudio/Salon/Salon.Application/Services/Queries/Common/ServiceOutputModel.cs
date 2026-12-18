@@ -7,13 +7,13 @@
 
     public class ServiceOutputModel : IMapFrom<Service>
     {
-        public int Id { get; private set; }
-        public string Name { get; private set; } = default!;
-        public string Description { get; private set; } = default!;
-        public int DurationMinutes { get; private set; }
-        public decimal Price { get; private set; }
+        public int Id { get; set; }
+        public string Name { get; set; } = default!;
+        public string Description { get; set; } = default!;
+        public int DurationMinutes { get; set; }
+        public decimal Price { get; set; }
 
-        public int CategoryId { get; private set; } 
+        public int CategoryId { get; set; } 
         public string CategoryName { get; set; } = default!;
         public string CategoryDescription { get; set; } = default!;
 

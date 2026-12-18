@@ -15,11 +15,12 @@ using Identity.Domain;
 using Identity.Domain.Models;
 
 using Identity.Infrastructure;
-using Identity.Infrastructure.Stores; 
-using Identity.Infrastructure.InitialData;
+using Identity.Infrastructure.Stores;  
 
 using SharedKernel.Security;
- 
+using Identity.Infrastructure.Persistence;
+using Identity.Infrastructure.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
@@ -124,13 +125,11 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-app.UseMiddleware<RequestLoggingMiddleware>();
+//db migrations
+await app.MigrateDatabaseAsync<IdentityDbContext>();
 
-using (var scope = app.Services.CreateScope())
-{
-    var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
-    await initializer.InitializeAsync();
-}
+app.UseMiddleware<RequestLoggingMiddleware>();
+ 
 
 app.MapHealthChecks("/health");
 

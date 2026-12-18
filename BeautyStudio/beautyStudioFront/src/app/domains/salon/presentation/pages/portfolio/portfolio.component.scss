@@ -72,9 +72,7 @@
   min-width: 260px;
   padding: 20px;
   box-sizing: border-box;
-  //border-radius: 12px;
   background: #fff;
-  //box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   text-align: center;
 }
 
@@ -168,10 +166,6 @@
   padding: 48px 16px;
 }
 
-/* =========================================
-   FULLSCREEN IMAGE GALLERY
-========================================= */
-
 .gallery-viewer {
   position: relative;
   display: flex;
@@ -262,10 +256,6 @@
     transform: scale(1);
   }
 }
-
-/* =========================================
-   RESPONSIVE
-========================================= */
 
 @media (max-width: 768px) {
   .gallery-viewer {
@@ -360,7 +350,6 @@
   box-shadow: none !important;
 }
 
-//edit
 .portfolio-edit-button {
   display: block;
   width: 100%;
@@ -442,7 +431,6 @@
   }
 }
 
-//delete
 .portfolio-card-actions {
   display: flex;
   flex-direction: column;
@@ -501,7 +489,6 @@
   text-align: center;
 }
 
-/* Layout за pagination в долната част на страницата */
 :host {
   display: flex;
   flex-direction: column;

@@ -1,9 +1,9 @@
 ﻿namespace Salon.Application.Common.Behabiors
 { 
-    using MediatR;
     using FluentValidation;
-
+    using MediatR;
     using Salon.Application.Common.Exceptions;
+    using System.Text.Json;
 
     public class RequestValidationBehavior<TRequest, TResponse>
         : IPipelineBehavior<TRequest, TResponse>
@@ -31,7 +31,11 @@
                 .ToList();
 
             if (errors.Count != 0)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(request, new JsonSerializerOptions { WriteIndented = true }));
+                Console.WriteLine(string.Join("; ", errors.Select(e => $"{e.PropertyName}: {e.ErrorMessage}")));
                 throw new ModelValidationException(errors);
+            }
 
             return next();
         }

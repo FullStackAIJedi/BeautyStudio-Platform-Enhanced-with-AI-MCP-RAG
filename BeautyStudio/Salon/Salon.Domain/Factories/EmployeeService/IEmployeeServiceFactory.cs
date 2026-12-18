@@ -1,6 +1,6 @@
 ﻿namespace Salon.Domain.Factories.EmployeeService
 {
-    using Salon.Domain.Models.Services;
+    using Salon.Domain.Models.Employees;
 
     public interface IEmployeeServiceFactory
     {

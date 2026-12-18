@@ -24,19 +24,34 @@
         public ClientRepository(SalonDbContext db, IMapper mapper) : base(db) 
             => this.mapper = mapper;
        
-        public async Task<Result<Client>> Find(int id, CancellationToken cancellationToken = default)
+        public async Task<Result<Client>> Find(
+            int id, 
+            CancellationToken cancellationToken = default)
         {
-            var client = await this.All().FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-            return client is null ? Result<Client>.Failure(Error.NotFound("Client.NotFound", "Client not found.")) : Result<Client>.Success(client);
+            var client = await All()
+                .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+            return client is null ? 
+                Result<Client>.Failure(
+                    Error.NotFound("Client.NotFound", "Client not found.")) : 
+                Result<Client>.Success(client);
         }
 
-        public async Task<Result<Client>> FindByUserId(int userId, CancellationToken cancellationToken = default)
+        public async Task<Result<Client>> FindByUserId(
+            int userId, 
+            CancellationToken cancellationToken = default)
         {
-            var client = await this.All().FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
-            return client is null ? Result<Client>.Failure(Error.NotFound("Client.NotFound", "Client not found.")) : Result<Client>.Success(client);
+            var client = await All()
+                .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+
+            return client is null ? 
+                Result<Client>.Failure(Error.NotFound("Client.NotFound", "Client not found.")) : 
+                Result<Client>.Success(client);
         }
 
-        public async Task Save(Client client, CancellationToken cancellationToken = default)
+        public async Task Save(
+            Client client, 
+            CancellationToken cancellationToken = default)
         {
             if (client.Id == 0) this.Data.Clients.Add(client);
             else this.Data.Clients.Update(client);
@@ -50,7 +65,7 @@
             CancellationToken cancellationToken = default)
         {
             var listings = await this.mapper.ProjectTo<TOutputModel>(
-                this.All()
+                All()
                 .Where(specification))
                 .Skip(skip).Take(take)
                 .ToListAsync(cancellationToken);
@@ -68,14 +83,17 @@
                 .FirstOrDefaultAsync(cancellationToken);
 
             return details is null ? 
-                Result<ClientDetailsOutputModel>.Failure(Error.NotFound("Client.NotFound", "Client details not found.")) : 
+                Result<ClientDetailsOutputModel>.Failure(
+                    Error.NotFound("Client.NotFound", "Client details not found.")) : 
                     Result<ClientDetailsOutputModel>.Success(details);
         }
 
         public async Task<Result<int>> Total(
             Specification<Client> specification, 
             CancellationToken cancellationToken = default)
-            => Result<int>.Success(await this.All().Where(specification).CountAsync(cancellationToken));
+            => Result<int>.Success(await All()
+                .Where(specification)
+                .CountAsync(cancellationToken));
 
         public async Task<Result> Delete(
             int id, 
@@ -90,8 +108,8 @@
                     "Client.NotFound", 
                     "Client not found."));
 
-            this.Data.Clients.Remove(client);
-            await this.Data.SaveChangesAsync(cancellationToken);
+            Data.Clients.Remove(client);
+            await Data.SaveChangesAsync(cancellationToken);
             return Result.Success();
         }
     }

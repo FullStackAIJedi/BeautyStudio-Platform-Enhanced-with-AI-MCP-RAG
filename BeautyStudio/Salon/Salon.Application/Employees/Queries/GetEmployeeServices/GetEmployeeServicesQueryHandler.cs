@@ -9,8 +9,9 @@
         IRequestHandler<GetEmployeeServicesQuery, Result<IEnumerable<ServiceOutputModel>>>
     {
         private readonly IEmployeeRepository employeeRepository;
-        public GetEmployeeServicesQueryHandler(IEmployeeRepository employeeRepository) 
-            => this.employeeRepository = employeeRepository;
+        public GetEmployeeServicesQueryHandler(
+            IEmployeeRepository employeeRepository) 
+                => this.employeeRepository = employeeRepository;
 
         public async Task<Result<IEnumerable<ServiceOutputModel>>> Handle(
             GetEmployeeServicesQuery request, 

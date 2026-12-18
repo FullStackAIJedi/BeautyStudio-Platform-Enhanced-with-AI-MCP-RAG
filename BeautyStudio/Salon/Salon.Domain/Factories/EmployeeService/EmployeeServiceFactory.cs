@@ -1,7 +1,6 @@
 ﻿namespace Salon.Domain.Factories.EmployeeService
 {
-    using Salon.Domain.Models.Services;
-
+    using Salon.Domain.Models.Employees;   
     public class EmployeeServiceFactory : IEmployeeServiceFactory
     {
         private int employeeId;

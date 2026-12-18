@@ -9,9 +9,7 @@
     using SharedKernel.Results;
 
     public class GetEmployeeCertificationsQueryHandler
-        : IRequestHandler<
-            GetEmployeeCertificationsQuery,
-            Result<EmployeeCertificationsOutputModel>>
+        : IRequestHandler<GetEmployeeCertificationsQuery, Result<EmployeeCertificationsOutputModel>>
     {
         private const int PageSize = 10; 
         private readonly IEmployeeRepository employeeRepository;

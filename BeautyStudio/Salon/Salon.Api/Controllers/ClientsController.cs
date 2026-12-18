@@ -23,20 +23,23 @@
             => this.mediator = mediator;
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateClientCommand command)
-            => HandleResult(await this.mediator.Send(command));
+        public async Task<IActionResult> Create(
+            [FromBody] CreateClientCommand command)
+                => HandleResult(await mediator.Send(command));
 
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
-            => HandleResult(await this.mediator.Send(new DeleteClientCommand { ClientId = id }));
+            => HandleResult(await mediator.Send(
+                new DeleteClientCommand { ClientId = id }));
 
         /// <summary>
         /// Retrieves the list of clients – employees only (Level 1+).
         /// </summary>
         [HttpGet]
         [Authorize(Policy = "Employee")]
-        public async Task<IActionResult> Search([FromQuery] SearchClientsQuery query)
-            => HandleResult(await this.mediator.Send(query));
+        public async Task<IActionResult> Search(
+            [FromQuery] SearchClientsQuery query)
+                => HandleResult(await mediator.Send(query));
 
         /// <summary>
         /// Retrieves the details of a specific client.
@@ -44,7 +47,8 @@
         [HttpGet("{id:int}")]
         [Authorize(Policy = "Employee")]
         public async Task<IActionResult> Details(int id)
-            => HandleResult(await this.mediator.Send(new ClientDetailsQuery { Id = id }));
+            => HandleResult(await mediator.Send(
+                new ClientDetailsQuery { Id = id }));
 
         /// <summary>
         /// Creates, updates, or clears client notes.
@@ -52,10 +56,12 @@
         /// </summary>
         [HttpPut("{id:int}/notes")]
         [Authorize(Policy = "Employee")]
-        public async Task<IActionResult> UpsertNotes(int id, [FromBody] UpdateClientNotesCommand command)
+        public async Task<IActionResult> UpsertNotes(
+            int id, 
+            [FromBody] UpdateClientNotesCommand command)
         {
             command.ClientId = id;
-            return HandleResult(await this.mediator.Send(command));
+            return HandleResult(await mediator.Send(command));
         }
 
         /// <summary>
@@ -64,7 +70,8 @@
         [HttpGet("me")]
         [Authorize(Policy = "Authenticated")]
         public async Task<IActionResult> MyProfile()
-            => HandleResult(await this.mediator.Send(new MyClientProfileQuery()));
+            => HandleResult(await mediator.Send(
+                new MyClientProfileQuery()));
 
         /// <summary>
         /// Partially updates the current client's profile.
@@ -72,7 +79,8 @@
         /// </summary>
         [HttpPatch("me")]
         [Authorize(Policy = "Authenticated")]
-        public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateMyClientProfileCommand command)
-            => HandleResult(await this.mediator.Send(command));
+        public async Task<IActionResult> UpdateMyProfile(
+            [FromBody] UpdateMyClientProfileCommand command)
+                => HandleResult(await mediator.Send(command));
     }
 }

@@ -34,6 +34,12 @@ import { CertificationManagementRepository } from './domains/salon/application/p
 import { CertificationManagementApiRepository } from './domains/salon/infrastructure/repositories/certification-management-api.repository';
 import { PortfolioManagementRepository } from './domains/salon/application/ports/portfolio-management-repository.port';
 import { PortfolioManagementApiRepository } from './domains/salon/infrastructure/repositories/portfolio-management-api.repository';
+import { ServiceManagementRepository } from './domains/salon/application/ports/service-management-repository.port';
+import { ServiceManagementApiRepository } from './domains/salon/infrastructure/repositories/service-management-api.repository';
+import { CategoryManagementRepository } from './domains/salon/application/ports/category-management-repository.port';
+import { CategoryManagementApiRepository } from './domains/salon/infrastructure/repositories/category-management-api.repository';
+import { LocationManagementRepository } from './domains/salon/application/ports/location-management.repository';
+import { LocationManagementApiRepository } from './domains/salon/infrastructure/repositories/location-management-api.repository';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -61,6 +67,18 @@ export const appConfig: ApplicationConfig = {
     {
       provide: PortfolioManagementRepository,
       useClass: PortfolioManagementApiRepository,
+    },
+    {
+      provide: ServiceManagementRepository,
+      useClass: ServiceManagementApiRepository,
+    },
+    {
+      provide: CategoryManagementRepository,
+      useClass: CategoryManagementApiRepository,
+    },
+    {
+      provide: LocationManagementRepository,
+      useClass: LocationManagementApiRepository,
     },
   ],
 };

@@ -5,7 +5,7 @@
 
     public class CreateServiceCommandValidator : AbstractValidator<CreateServiceCommand>
     {
-        public CreateServiceCommandValidator(IServiceRepository serviceRepository)
-            => this.Include(new ServiceCommandValidator<CreateServiceCommand>(serviceRepository));
+        //public CreateServiceCommandValidator(IServiceRepository serviceRepository)
+        //    => this.Include(new ServiceCommandValidator<CreateServiceCommand>(serviceRepository));
     }
 }

@@ -46,7 +46,6 @@
   }
 }
 
-/* --- Variants --- */
 .btn-variant-solid {
   background: #7c5cbf;
   color: #fff;
@@ -71,7 +70,6 @@
   padding-right: 0;
 }
 
-/* --- Sizes --- */
 .btn-size-xs {
   font-size: 0.7rem;
   padding: 4px 10px;
@@ -98,7 +96,6 @@
   border-radius: 0.7rem;
 }
 
-/* --- Shapes --- */
 .btn-shape-rectangle {
   border-radius: 8px;
 }
@@ -116,7 +113,6 @@
   padding: 0;
 }
 
-/* --- Spinner --- */
 .btn-spinner {
   width: 14px;
   height: 14px;
@@ -132,7 +128,6 @@
   }
 }
 
-/* --- Responsive --- */
 @media (max-width: 640px) {
   .btn-size-lg {
     padding: 10px 20px;

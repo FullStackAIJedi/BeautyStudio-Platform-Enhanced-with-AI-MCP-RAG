@@ -8,7 +8,7 @@
         public string FirstName { get; init; } = default!;
         public string LastName { get; init; } = default!; 
         public string Avatar { get; init; } = default!;
-
+        public int LocationId { get; init; }
         public string? UserName { get; init; }  
         public string? PhoneNumber { get; init; } 
     }

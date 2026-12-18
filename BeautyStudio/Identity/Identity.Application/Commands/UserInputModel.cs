@@ -10,5 +10,6 @@
         public string PhoneNumber { get; set; } = default!;
         public string Avatar { get; set; } = default!;
         public int RoleId { get; set; } 
+        public int LocationId { get; set; } 
     }
 }

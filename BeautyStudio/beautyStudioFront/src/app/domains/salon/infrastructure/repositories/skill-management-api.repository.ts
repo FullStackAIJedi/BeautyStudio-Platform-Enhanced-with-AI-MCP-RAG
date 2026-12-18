@@ -10,11 +10,7 @@ import {
   EditSkillRequest,
   DeleteSkillRequest,
 } from '../../domain/models/skill.model';
-import {
-  EmployeeSkillDto,
-  PaginatedEmployeeSkillsDto,
-  SkillDto,
-} from '../api/dtos/skill-management.dto';
+import { PaginatedEmployeeSkillsDto, SkillDto } from '../api/dtos/skill-management.dto';
 
 @Injectable({ providedIn: 'root' })
 export class SkillManagementApiRepository extends SkillManagementRepository {

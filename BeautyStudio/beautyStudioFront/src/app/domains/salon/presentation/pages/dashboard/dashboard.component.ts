@@ -1,7 +1,5 @@
-// Angular Import
 import { Component } from '@angular/core';
 
-// project import
 import { SHARED_IMPORTS } from 'src/app/theme/shared/shared.module';
 import { BajajChartComponent } from 'src/app/theme/shared/components/apexchart/bajaj-chart/bajaj-chart.component';
 import { BarChartComponent } from 'src/app/theme/shared/components/apexchart/bar-chart/bar-chart.component';
@@ -34,7 +32,6 @@ export interface ProfileCard {
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent {
-  // public method
   ListGroup: Lists[] = [
     {
       name: 'Bajaj Finery',

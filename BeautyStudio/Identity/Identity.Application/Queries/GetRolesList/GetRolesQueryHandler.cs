@@ -19,7 +19,6 @@ public class GetRolesListQueryHandler
     {
         var skip = (request.Page - 1) * RolesPerPage;
 
-        // Подаваме search към repository-то
         var roles = await userRepository.GetRoleListings(
             request.Search,
             skip,

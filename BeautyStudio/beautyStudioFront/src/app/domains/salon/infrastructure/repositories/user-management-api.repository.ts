@@ -8,16 +8,13 @@ import {
   RegisterEmployeeRequest,
   RemoveRoleRequest,
   ROLE_BY_ID,
-  ROLE_IDS,
-  RoleName,
   UserRole,
 } from '../../domain/models/managed-user.model';
 import { UserManagementApi } from '../api/user-management.api';
-import { ManagedUserDto, ManagedUsersResponseDto } from '../api/dtos/managed-user.dto';
+import { ManagedUserDto } from '../api/dtos/managed-user.dto';
 import { ApiResultOf } from 'src/app/core/http/contracts/api-result.model';
 import {
   ChangePasswordRequest,
-  RemoveRoleRequestV2,
   VerifyEmailRequest,
   VerifyPhoneRequest,
 } from '../../domain/models/role-actions.model';
@@ -91,21 +88,6 @@ export class UserManagementApiRepository extends UserManagementRepository {
     return this.api.assignRole(req).pipe(map(() => undefined));
   }
 
-  // override removeRole(req: RemoveRoleRequest): Observable<void> {
-  //   return this.api.removeRole(req).pipe(map(() => undefined));
-  // }
-
-  // override registerEmployee(req: RegisterEmployeeRequest): Observable<RegisterEmployeeRequestDto> {
-  //   return this.api.registerEmployee(req).pipe(
-  //     map((response) => {
-  //       if (!response.data) {
-  //         throw new Error('Empty register-employee response');
-  //       }
-
-  //       return this.mapUser(response.data);
-  //     }),
-  //   );
-  // }
   override registerEmployee(req: RegisterEmployeeRequest): Observable<RegisterEmployeeRequestDto> {
     return this.api.registerEmployee(req).pipe(
       map((response) => {
@@ -121,6 +103,7 @@ export class UserManagementApiRepository extends UserManagementRepository {
           confirmPassword: response.data.password,
           phoneNumber: response.data.phoneNumber,
           roleId: response.data.roleId,
+          locationId: response.data.locationId,
           avatar: '',
         };
       }),
@@ -135,14 +118,6 @@ export class UserManagementApiRepository extends UserManagementRepository {
       }),
     );
   }
-
-  // override removeRoleByName(req: RemoveRoleRequest): Observable<void> {
-  //   const roleId = ROLE_IDS[req.role as keyof typeof ROLE_IDS];
-  //   if (roleId === undefined) {
-  //     throw new Error(`Unknown role: ${req.role}`);
-  //   }
-  //   return this.removeRole({ userId: req.userId, roleId });
-  // }
 
   override verifyEmail(req: VerifyEmailRequest): Observable<void> {
     return this.api.verifyEmail(req.userId).pipe(
@@ -187,7 +162,6 @@ export class UserManagementApiRepository extends UserManagementRepository {
       roleId: dto.roleLevel,
       roles,
 
-      // Тези полета не присъстват в Identity DTO.
       locationId: 0,
       bio: null,
       profilePhotoUrl: null,

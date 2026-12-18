@@ -50,21 +50,19 @@ export class ProfileComponent {
 
   private getStoredId(key: string): number | null {
     const id = this.storage.get<number>(key);
-
     return id !== null && Number.isInteger(Number(id)) && Number(id) > 0 ? Number(id) : null;
   }
 
   readonly currentUserId = computed(() => this.getStoredId(this.currentUserIdKey));
-
   readonly employeeId = computed(() => this.getStoredId(this.currentEmployeeIdKey));
-
   private readonly routeParams = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
   });
 
   readonly expandedCategory = signal<number | null>(null);
-
-  readonly employeeServices = computed(() => MOCK_EMPLOYEE_SERVICES);
+  readonly employeeServices = computed(() => {
+    return this.employeeStore.employeeServices();
+  });
 
   readonly categories = computed(() => {
     const services = this.employeeServices() ?? [];
@@ -100,13 +98,11 @@ export class ProfileComponent {
   });
 
   readonly leftCategories = computed(() => this.categories().filter((_, index) => index % 2 === 0));
-
   readonly rightCategories = computed(() =>
     this.categories().filter((_, index) => index % 2 !== 0),
   );
 
   readonly activeModal = signal<ModalType>(null);
-
   readonly modalConfig: ModalConfig = {
     size: 'sm',
     closeOnBackdrop: true,
@@ -144,10 +140,8 @@ export class ProfileComponent {
 
     if (routeUserId !== null) {
       const parsedUserId = Number(routeUserId);
-
       return Number.isInteger(parsedUserId) && parsedUserId > 0 ? parsedUserId : null;
     }
-
     return this.currentUserId();
   });
 
@@ -155,18 +149,19 @@ export class ProfileComponent {
     effect(() => {
       const userId = this.targetUserId();
 
-      if (userId === null) {
-        return;
-      }
+      if (userId === null) return;
+      this.employeeStore.loadEmployeeDetails(userId, () => {
+        const employee = this.employeeStore.selectedEmployee();
 
-      this.employeeStore.loadEmployeeDetails(userId);
+        if (!employee || employee.userId !== userId) return;
+        this.employeeStore.loadEmployeeServices(userId);
+      });
     });
   }
 
   readonly currentEmployee = computed(() => {
     const targetUserId = this.targetUserId();
     const employee = this.employeeStore.selectedEmployee();
-
     if (targetUserId === null || !employee || employee.userId !== targetUserId) {
       return null;
     }
@@ -237,15 +232,12 @@ export class ProfileComponent {
     if (!this.isOwnProfile()) return;
 
     const employee = this.currentEmployee();
-
     if (!employee || this.getCurrentEmployeeId() === null) return;
 
     this.editBio = employee.bio ?? '';
-
     this.email = employee.email ?? '';
     this.userName = employee.userName ?? '';
     this.phoneNumber = employee.phoneNumber ?? '';
-
     this.editProfilePhotoUrl = employee.profilePhotoUrl ?? '';
     this.editExperienceYears = employee.experienceYears;
     this.editEmploymentStatus = employee.employmentStatus === 1;
@@ -284,7 +276,6 @@ export class ProfileComponent {
 
   certificationIdsInput = '';
 
-  // Edit profile fields
   editBio = '';
   editProfilePhotoUrl = '';
   editExperienceYears = 0;
@@ -292,7 +283,6 @@ export class ProfileComponent {
   editCanReceiveAppointments = true;
   editIsVisibleInBooking = true;
 
-  // Portfolio fields
   portfolioTitle = '';
   portfolioDescription = '';
   portfolioServiceId: number | null = null;
@@ -438,17 +428,16 @@ export class ProfileComponent {
     if (!this.isOwnProfile()) return;
 
     const employeeId = this.getCurrentEmployeeId();
+    const userId = this.targetUserId();
 
-    if (employeeId === null) return;
+    if (employeeId === null || userId === null) return;
 
     this.employeeStore.updateEmployeeProfile(
       {
         bio: this.editBio.trim() || null,
-
         email: this.email.trim() || null,
         userName: this.userName.trim() || null,
         phoneNumber: this.phoneNumber.trim() || null,
-
         profilePhotoUrl: this.editProfilePhotoUrl.trim() || null,
         experienceYears: this.editExperienceYears,
         employmentStatus: this.editEmploymentStatus ? 1 : 0,
@@ -456,8 +445,8 @@ export class ProfileComponent {
         isVisibleInBooking: this.editIsVisibleInBooking,
       },
       () => {
-        this.employeeStore.loadEmployeeDetails(employeeId);
         this.closeModal();
+        this.employeeStore.loadEmployeeDetails(userId);
       },
     );
   }

@@ -7,6 +7,7 @@ import {
   AddEmployeeSkillsRequest,
   AssignEmployeeToServiceRequest,
   AssignServiceEmployeesRequest,
+  AssignServiceEmployeesResponse,
   DeleteEmployeeCertificationsRequest,
   DeleteEmployeeSkillsRequest,
   EmployeeDetails,
@@ -62,8 +63,10 @@ export class EmployeeManagementApi {
     });
   }
 
-  assignServiceEmployees(request: AssignServiceEmployeesRequest): Observable<ApiResultOf<void>> {
-    return this.http.put<ApiResultOf<void>>(
+  assignServiceEmployees(
+    request: AssignServiceEmployeesRequest,
+  ): Observable<ApiResultOf<AssignServiceEmployeesResponse>> {
+    return this.http.put<ApiResultOf<AssignServiceEmployeesResponse>>(
       `${this.baseUrl}/${request.serviceId}/employees`,
       request,
       { withCredentials: true },

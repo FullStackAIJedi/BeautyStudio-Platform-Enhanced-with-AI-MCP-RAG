@@ -1,7 +1,7 @@
 ﻿namespace Salon.Domain.Models.Employees
 {
     using Salon.Domain.Exceptions;
-
+    using Salon.Domain.Models.Locations;
     using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
@@ -9,6 +9,7 @@
     {
         private readonly HashSet<EmployeeSkill> skills;
         private readonly HashSet<EmployeeCertification> certifications;
+        private readonly HashSet<EmployeeService> services;
 
         internal Employee(
             int userId,
@@ -17,6 +18,7 @@
             int roleId,
             string email, 
             string phoneNumber,
+            int locationId,
 
             int experienceYears = 0,
             int employmentStatus = 1,
@@ -24,13 +26,16 @@
             bool canReceiveAppointments = true,
             bool isVisibleInBooking = true, 
 
-            int? locationId = 0,
+             
             string? bio = null,
             string? profilePhotoUrl = null,  
             string? userName = null 
             )
         {
-            this.Validate(firstName, lastName, roleId);
+            this.Validate(
+                firstName, 
+                lastName, 
+                roleId);
 
             this.UserId = userId;
             this.FirstName = firstName;
@@ -52,6 +57,7 @@
 
             this.skills = new HashSet<EmployeeSkill>();
             this.certifications = new HashSet<EmployeeCertification>();
+            this.services = new HashSet<EmployeeService>();
         }
 
         private Employee()
@@ -60,9 +66,10 @@
             this.LastName = default!;
             this.skills = new HashSet<EmployeeSkill>();
             this.certifications = new HashSet<EmployeeCertification>();
+            this.services = new HashSet<EmployeeService>();
         }
 
-        public int? LocationId { get; private set; }
+        public int LocationId { get; private set; }
         public string? Bio { get; private set; }
         public string? ProfilePhotoUrl { get; private set; }
 
@@ -73,16 +80,21 @@
         public int UserId { get; private set; }
         public string FirstName { get; private set; }
         public string LastName { get; private set; }
-        public int RoleId { get; private set; }
- 
+        public int RoleId { get; private set; } 
         public int ExperienceYears { get; private set; }
         public int EmploymentStatus { get; private set; }
         public bool CanReceiveAppointments { get; private set; }
         public bool IsVisibleInBooking { get; private set; }
         public int Points { get; private set; }
 
+        public Location Location { get; private set; } = default!;
+
+        public IReadOnlyCollection<EmployeeService> Services
+            => services.ToList().AsReadOnly();
+
         public IReadOnlyCollection<EmployeeSkill> Skills
             => skills.ToList().AsReadOnly();
+
         public IReadOnlyCollection<EmployeeCertification> Certifications 
             => certifications.ToList().AsReadOnly();
 
@@ -147,12 +159,16 @@
             RoleId = roleId;
         }
 
-        public void ChangeLocation(int? locationId)
+        public void ChangeLocation(int locationId)
         {
             LocationId = locationId;
         }
 
-        public void AdjustPoints(int delta, int reason, string? description, int createdByUserId)
+        public void AdjustPoints(
+            int delta, 
+            int reason, 
+            string? description, 
+            int createdByUserId)
         {
             Points += delta;
         }
@@ -163,18 +179,23 @@
         public void AddCertification(EmployeeCertification cert) 
             => certifications.Add(cert);
 
-        private void Validate(string firstName, string lastName, int roleId)
+        private void Validate(
+            string firstName, 
+            string lastName, 
+            int roleId)
         {
             ValidateName(firstName, nameof(FirstName));
             ValidateName(lastName, nameof(LastName));
             Guard.AgainstOutOfRange<InvalidEmployeeException>(roleId, 1, 10, nameof(RoleId));
         }
 
-        private void ValidateName(string name, string propertyName)
-            => Guard.ForStringLength<InvalidEmployeeException>(
-                name,
-                ModelConstants.Employee.MinNameLength,
-                ModelConstants.Employee.MaxNameLength,
-                propertyName); 
+        private void ValidateName(
+            string name, 
+            string propertyName)
+                => Guard.ForStringLength<InvalidEmployeeException>(
+                    name,
+                    ModelConstants.Employee.MinNameLength,
+                    ModelConstants.Employee.MaxNameLength,
+                    propertyName); 
     }
 }

@@ -145,8 +145,6 @@
   (closed)="closeModal()"
 >
   <div class="form-modal-content portfolio-modal-content">
-    <!-- EMPLOYEE -->
-
     <label class="form-field">
       <span>Employee</span>
 
@@ -187,8 +185,6 @@
       />
     </label>
 
-    <!-- DESCRIPTION -->
-
     <label class="form-field">
       <span>Description</span>
       <textarea
@@ -199,8 +195,6 @@
         placeholder="Describe this portfolio item..."
       ></textarea>
     </label>
-
-    <!-- SERVICE ID -->
 
     <label class="form-field">
       <span>Service ID</span>
@@ -214,8 +208,6 @@
       />
     </label>
 
-    <!-- LOCATION ID -->
-
     <label class="form-field">
       <span>Location ID</span>
       <input
@@ -228,8 +220,6 @@
       />
     </label>
 
-    <!-- SERVICE DATE -->
-
     <label class="form-field">
       <span>Service Date</span>
       <input
@@ -239,8 +229,6 @@
         (input)="updateField('serviceDate', $any($event.target).value)"
       />
     </label>
-
-    <!-- IMAGES -->
 
     <div class="portfolio-image-fields">
       <h5>Portfolio Images</h5>
@@ -271,8 +259,6 @@
       }
     </div>
 
-    <!-- TAG IDS - CREATE ONLY -->
-
     @if (modalMode() === 'create') {
       <label class="form-field">
         <span>Tag IDs</span>
@@ -294,8 +280,6 @@
     @if (store.error()) {
       <p class="form-error">{{ store.error() }}</p>
     }
-
-    <!-- ACTIONS -->
 
     <div class="form-actions">
       <app-button

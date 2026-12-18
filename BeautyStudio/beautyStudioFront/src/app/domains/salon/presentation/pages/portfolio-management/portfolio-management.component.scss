@@ -1,16 +1,8 @@
-/* ======================================
-   CARD
-====================================== */
-
 .card {
   border: none;
   border-radius: 12px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
-
-/* ======================================
-   EMPLOYEE CARD LAYOUT
-====================================== */
 
 .employee-card {
   height: 750px;
@@ -49,10 +41,6 @@ app-pagination {
   margin-top: auto;
 }
 
-/* ======================================
-   TABLE AND BADGES
-====================================== */
-
 .badge {
   font-size: 0.8rem;
   padding: 6px 8px;
@@ -84,10 +72,6 @@ app-pagination {
   vertical-align: middle;
 }
 
-/* ======================================
-   PORTFOLIO IMAGES - TABLE
-====================================== */
-
 .portfolio-images {
   display: flex;
   align-items: center;
@@ -113,10 +97,6 @@ app-pagination {
     border-color: #a084d6;
   }
 }
-
-/* ======================================
-   GENERIC TOOLTIP / IMAGE PREVIEW
-====================================== */
 
 .generic-tooltip {
   position: relative;
@@ -152,10 +132,6 @@ app-pagination {
   }
 }
 
-/* ======================================
-   FORM MODAL
-====================================== */
-
 .form-modal-content {
   display: flex;
   flex-direction: column;
@@ -183,10 +159,6 @@ app-pagination {
     margin: 4px 0;
   }
 }
-
-/* ======================================
-   FORM FIELDS
-====================================== */
 
 .form-field {
   display: flex;
@@ -244,10 +216,6 @@ app-pagination {
   margin-left: 3px;
 }
 
-/* ======================================
-   FORM IMAGE PREVIEW
-====================================== */
-
 .portfolio-form-preview {
   width: 100%;
   min-height: 80px;
@@ -271,29 +239,17 @@ app-pagination {
   }
 }
 
-/* ======================================
-   FORM ERROR
-====================================== */
-
 .form-error {
   margin: 0;
   color: #c62828;
   font-size: 0.85rem;
 }
 
-/* ======================================
-   FORM ACTIONS
-====================================== */
-
 .form-actions {
   display: flex;
   gap: 8px;
   margin-top: 8px;
 }
-
-/* ======================================
-   CUSTOM SCROLLBAR
-====================================== */
 
 .portfolio-modal-content::-webkit-scrollbar {
   width: 7px;
@@ -312,10 +268,6 @@ app-pagination {
 .portfolio-modal-content::-webkit-scrollbar-thumb:hover {
   background: #a084d6;
 }
-
-/* ======================================
-   TABLET - 768px
-====================================== */
 
 @media (max-width: 768px) {
   .card {
@@ -347,10 +299,6 @@ app-pagination {
     gap: 12px;
   }
 }
-
-/* ======================================
-   MOBILE - 640px
-====================================== */
 
 @media (max-width: 640px) {
   .employee-card {
@@ -417,10 +365,6 @@ app-pagination {
   }
 }
 
-/* ======================================
-   MOBILE - 550px
-====================================== */
-
 @media (max-width: 550px) {
   .employee-card {
     height: 680px;
@@ -444,10 +388,6 @@ app-pagination {
     }
   }
 }
-
-/* ======================================
-   SMALL MOBILE - BELOW 400px
-====================================== */
 
 @media (max-width: 399px) {
   .employee-card {
@@ -487,10 +427,6 @@ app-pagination {
     gap: 5px;
   }
 }
-
-/* ======================================
-   SMALL MOBILE BUTTONS
-====================================== */
 
 @media (max-width: 460px) {
   .form-actions {

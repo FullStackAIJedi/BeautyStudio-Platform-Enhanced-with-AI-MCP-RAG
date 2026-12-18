@@ -8,7 +8,8 @@
     using SharedKernel.Results;
     using SharedKernel.Security;
 
-    public class AssignServiceEmployeesCommandHandler : IRequestHandler<AssignServiceEmployeesCommand, Result>
+    public class AssignServiceEmployeesCommandHandler : 
+        IRequestHandler<AssignServiceEmployeesCommand, Result>
     {
         private readonly IServiceRepository serviceRepository;
         private readonly ICurrentUser currentUser;
@@ -28,22 +29,59 @@
             AssignServiceEmployeesCommand request,
             CancellationToken cancellationToken)
         {
-            var result = await serviceRepository.AssignEmployeesToService(
-                request.ServiceId,
-                request.EmployeeIds,
-                cancellationToken);
+            var validResult = await serviceRepository
+                .GetValidEmployeeIdsForService(
+                    request.ServiceId,
+                    request.EmployeeIds,
+                    cancellationToken);
+
+            if (validResult.IsFailure)
+                return Result.Failure(
+                    Error.Failure(
+                        "Employee.LocationMismatch",
+                        "Employees do not belong to the service location."));
+
+            var validEmployeeIds = validResult.Value;
+
+            if (validEmployeeIds.Count == 0)
+                return Result.Failure(Error.Validation(
+                    "Employee.LocationMismatch",
+                    "None of the employees belong to the service location."));
+             
+            var result = await serviceRepository
+                .AssignEmployeesToService(
+                    request.ServiceId,
+                    validEmployeeIds,
+                    cancellationToken);
 
             if (result.IsFailure)
                 return result;
 
             logger.LogInformation(
                 "Employees assigned to service. ActorUserId: {ActorUserId}, " +
-                "ServiceId: {ServiceId}, EmployeeCount: {EmployeeCount}",
+                    "ServiceId: {ServiceId}, EmployeeCount: {EmployeeCount}",
                 currentUser.UserId,
                 request.ServiceId,
-                request.EmployeeIds.Count);
+                validEmployeeIds.Count);
 
             return Result.Success();
+            //var result = await serviceRepository
+            //    .AssignEmployeesToService(
+            //        request.ServiceId,
+            //        request.EmployeeIds,
+            //        cancellationToken);
+
+            //if (result.IsFailure)
+            //    return result;
+
+            //logger.LogInformation(
+            //    "Employees assigned to service. ActorUserId: {ActorUserId}, " +
+            //        "ServiceId: {ServiceId}, EmployeeCount: {EmployeeCount}",
+            //    currentUser.UserId,
+            //    request.ServiceId,
+            //    request.EmployeeIds.Count);
+
+            //return Result.Success();
         }
     }
 }

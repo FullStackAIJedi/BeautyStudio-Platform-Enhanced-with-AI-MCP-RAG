@@ -37,10 +37,6 @@ export class PortfolioManagementStore {
   readonly isLoading = signal(false);
   readonly error = signal<string | null>(null);
 
-  // ======================================
-  // GET PORTFOLIO ITEMS
-  // ======================================
-
   loadPortfolioItems(employeeId: number): void {
     if (!employeeId) {
       this.error.set('Employee ID is missing');
@@ -86,10 +82,6 @@ export class PortfolioManagementStore {
       });
   }
 
-  // ======================================
-  // PAGINATION
-  // ======================================
-
   changePage(page: number, employeeId: number): void {
     if (
       page < 1 ||
@@ -103,19 +95,11 @@ export class PortfolioManagementStore {
     this.loadPortfolioItems(employeeId);
   }
 
-  // ======================================
-  // SEARCH
-  // ======================================
-
   setSearch(value: string, employeeId: number): void {
     this.search.set(value);
     this.currentPage.set(1);
     this.loadPortfolioItems(employeeId);
   }
-
-  // ======================================
-  // CREATE PORTFOLIO ITEM
-  // ======================================
 
   createPortfolioItem(
     request: CreatePortfolioItemRequest,
@@ -144,10 +128,6 @@ export class PortfolioManagementStore {
       });
   }
 
-  // ======================================
-  // EDIT PORTFOLIO ITEM
-  // ======================================
-
   editPortfolioItem(
     request: EditPortfolioItemRequest,
     employeeId: number,
@@ -174,10 +154,6 @@ export class PortfolioManagementStore {
         },
       });
   }
-
-  // ======================================
-  // DELETE PORTFOLIO ITEM
-  // ======================================
 
   deletePortfolioItem(
     request: DeletePortfolioItemRequest,

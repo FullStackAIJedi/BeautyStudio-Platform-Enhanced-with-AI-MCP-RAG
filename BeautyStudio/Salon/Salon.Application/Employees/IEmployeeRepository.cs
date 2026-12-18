@@ -1,8 +1,9 @@
 ﻿namespace Salon.Application.Employees
 {
+    using Salon.Application.Employees.Commands.UpdateCertifications;
+
     using Salon.Application.Employees.Queries.Common;
     using Salon.Application.Employees.Queries.Details;
-    using Salon.Application.Employees.Queries.EmployeeCertifications;
     using Salon.Application.Employees.Queries.EmployeeDropdown;
     using Salon.Application.Employees.Queries.GetEmployeesCertifications;
     using Salon.Application.Employees.Queries.GetEmployeeSkills;
@@ -25,7 +26,8 @@
             int userId, 
             CancellationToken cancellationToken = default);
 
-        Task<Result<IEnumerable<TOutputModel>>> GetListings<TOutputModel>(
+        Task<Result<IEnumerable<TOutputModel>>> 
+            GetListings<TOutputModel>(
             Specification<Employee> specification, 
             int skip = 0, 
             int take = int.MaxValue, 
@@ -108,7 +110,7 @@
         Task<Result<EmployeeCertification>> UpdateEmployeeCertification(
             int employeeId,
             int certificationId,
-            CertificationInputModel input,
+            UpdateCertificationInputModel input,
             CancellationToken cancellationToken);
 
         Task<Result> DeleteCertifications(

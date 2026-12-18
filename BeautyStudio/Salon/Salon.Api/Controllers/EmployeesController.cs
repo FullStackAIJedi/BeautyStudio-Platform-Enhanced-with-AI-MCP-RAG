@@ -16,10 +16,10 @@
     using Salon.Application.Employees.Commands.RemoveEmployeeFromService;
     using Salon.Application.Employees.Commands.UpdatePortfolioItem;
     using Salon.Application.Employees.Commands.UpdateProfile;
+    using Salon.Application.Employees.Commands.UpdateCertifications;
     using Salon.Application.Employees.Commands.UpdateSkill;
 
     using Salon.Application.Employees.Queries.Details;
-    using Salon.Application.Employees.Queries.EmployeeCertifications;
     using Salon.Application.Employees.Queries.EmployeeDropdown;
     using Salon.Application.Employees.Queries.GetEmployeeCertificationsById;
     using Salon.Application.Employees.Queries.GetEmployeePortfolio;
@@ -29,7 +29,7 @@
     using Salon.Application.Employees.Queries.GetEmployeeSkillsById;
     using Salon.Application.Employees.Queries.GetServiceEmployees;
     using Salon.Application.Employees.Queries.Search;
-     
+ 
     [Route("api/salon/employees")]
     public class EmployeesController : BaseApiController
     {
@@ -67,7 +67,7 @@
         [HttpGet("{id:int}")]
         [Authorize(Policy = "Employee")]
         public async Task<IActionResult> Details(int id)
-            => HandleResult(await this.mediator.Send(
+            => HandleResult(await mediator.Send(
                 new EmployeeDetailsQuery { Id = id }));
 
         /// <summary>
@@ -77,7 +77,7 @@
         [Authorize(Policy = "Employee")]
         public async Task<IActionResult> Update(
             [FromBody] UpdateEmployeeProfileCommand command)
-                => HandleResult(await this.mediator.Send(command));
+                => HandleResult(await mediator.Send(command));
          
         /// <summary>
         /// Retrieves the services assigned to a specific employee.
@@ -86,7 +86,7 @@
         [HttpGet("{id:int}/services")]
         [Authorize(Policy = "Employee")]
         public async Task<IActionResult> GetEmployeeServices(int id)
-            => HandleResult(await this.mediator.Send(
+            => HandleResult(await mediator.Send(
                 new GetEmployeeServicesQuery { EmployeeId = id }));
 
         /// <summary>
@@ -96,7 +96,7 @@
         [HttpGet("{id:int}/employees")]  //GET /api/services/2/employees
         [AllowAnonymous]
         public async Task<IActionResult> GetServiceEmployees(int id)
-            => HandleResult(await this.mediator.Send(
+            => HandleResult(await mediator.Send(
                 new GetServiceEmployeesQuery { ServiceId = id }));
 
         /// <summary>
@@ -110,7 +110,7 @@
             [FromBody] AssignServiceEmployeesCommand command)
         {
             if (id != command.ServiceId) return BadRequest();
-            return HandleResult(await this.mediator.Send(command));
+            return HandleResult(await mediator.Send(command));
         }
 
         /// <summary>
@@ -127,7 +127,7 @@
             if (id != command.ServiceId || employeeId != command.EmployeeId) 
                 return BadRequest();
 
-            return HandleResult(await this.mediator.Send(command));
+            return HandleResult(await mediator.Send(command));
         }
 
         /// <summary>
@@ -137,7 +137,8 @@
         [HttpDelete("{id:int}/employees/{employeeId:int}")]
         [Authorize(Policy = "Management")]
         public async Task<IActionResult> RemoveEmployeeFromService(
-            int id, int employeeId)
+            int id, 
+            int employeeId)
             => HandleResult(await this.mediator.Send(
                 new RemoveEmployeeFromServiceCommand { 
                     ServiceId = id, EmployeeId = employeeId 
@@ -158,40 +159,13 @@
             command.EmployeeId = id;
             return HandleResult(await mediator.Send(command));
         }
-         
-        /// <summary>
-        /// Deletes one or more skills from an employee by their IDs.
-        /// Management authorization is required.
-        /// </summary>
-        [HttpDelete("{id:int}/skills")]
-        [Authorize(Policy = "Employee")]
-        public async Task<IActionResult> DeleteSkills(
-            int id, 
-            [FromBody] DeleteEmployeeSkillsCommand command)
-        {
-            command.EmployeeId = id;
-            return HandleResult(await this.mediator.Send(command));
-        }
-
-        /// <summary>
-        /// Retrieves a paginated list of employee certifications.
-        /// </summary>
-        [HttpGet("certifications")]
-        [Authorize(Policy = "Employee")]
-        public async Task<IActionResult> GetCertificates( 
-            [FromQuery] int page = 1,
-            [FromQuery] string? search = null)
-        {
-            return HandleResult(await this.mediator.Send(
-                new GetEmployeeCertificationsQuery(page, search)));
-        }
 
         /// <summary>
         /// Retrieves a paginated list of employee skills.
         /// </summary>
         [HttpGet("skills")]
         [Authorize(Policy = "Employee")]
-        public async Task<IActionResult> GetSkills( 
+        public async Task<IActionResult> GetSkills(
             [FromQuery] int page = 1,
             [FromQuery] string? search = null)
                 => HandleResult(await this.mediator.Send(
@@ -221,6 +195,35 @@
         }
 
         /// <summary>
+        /// Deletes one or more skills from an employee by their IDs.
+        /// Management authorization is required.
+        /// </summary>
+        [HttpDelete("{id:int}/skills")]
+        [Authorize(Policy = "Employee")]
+        public async Task<IActionResult> DeleteSkills(
+            int id, 
+            [FromBody] DeleteEmployeeSkillsCommand command)
+        {
+            command.EmployeeId = id;
+            return HandleResult(await mediator.Send(command));
+        }
+
+        /// <summary>
+        /// Retrieves a paginated list of employee certifications.
+        /// </summary>
+        [HttpGet("certifications")]
+        [Authorize(Policy = "Employee")]
+        public async Task<IActionResult> GetCertificates( 
+            [FromQuery] int page = 1,
+            [FromQuery] string? search = null)
+        {
+            return HandleResult(await mediator.Send(
+                new GetEmployeeCertificationsQuery(
+                    page, 
+                    search)));
+        } 
+         
+        /// <summary>
         /// Updates an existing skill of an employee.
         /// Management authorization is required.
         /// </summary>
@@ -236,7 +239,8 @@
             command.SkillId = skillId;
 
             return HandleResult(
-                await mediator.Send(command, cancellationToken));
+                await mediator.Send(
+                    command, cancellationToken));
         }
 
         // Certifications
@@ -251,7 +255,10 @@
             [FromQuery] int page = 1,
             [FromQuery] string? search = null)
                 => HandleResult(await mediator.Send(
-                    new GetEmployeeCertificationsByIdQuery(employeeId, page, search)));
+                    new GetEmployeeCertificationsByIdQuery(
+                        employeeId, 
+                        page, 
+                        search)));
 
         /// <summary>
         /// Adds a certification to an employee.
@@ -276,7 +283,7 @@
         public async Task<IActionResult> UpdateCertification(
             int employeeId,
             int certificationId,
-            [FromBody] CertificationInputModel input,
+            [FromBody] UpdateCertificationInputModel input,
             CancellationToken cancellationToken)
         {
             var command = new UpdateEmployeeCertificationCommand
@@ -287,7 +294,9 @@
             };
 
             return HandleResult(
-                await mediator.Send(command, cancellationToken));
+                await mediator.Send(
+                    command, 
+                    cancellationToken));
         }
 
         /// <summary>
@@ -329,7 +338,9 @@
             int employeeId,
             [FromBody] CreatePortfolioItemCommand command,
             CancellationToken cancellationToken)
-                => HandleResult(await mediator.Send(command, cancellationToken));
+                => HandleResult(await mediator.Send(
+                    command, 
+                    cancellationToken));
 
         // PUT: api/employees/1/portfolio/10
         [HttpPut("{employeeId:int}/portfolio/{id:int}")]
@@ -338,7 +349,9 @@
             int id,
             [FromBody] UpdatePortfolioItemCommand command,
             CancellationToken cancellationToken)
-                => HandleResult(await mediator.Send(command, cancellationToken));
+                => HandleResult(await mediator.Send(
+                    command, 
+                    cancellationToken));
 
         // DELETE: api/employees/1/portfolio/10
         [HttpDelete("{employeeId:int}/portfolio/{id:int}")]

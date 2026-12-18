@@ -5,6 +5,7 @@
 
     using Salon.Domain.Models.Portfolio;
     using Salon.Domain.Models;
+    using Salon.Domain.Models.Locations;
 
     internal class PortfolioItemConfiguration 
         : IEntityTypeConfiguration<PortfolioItem>
@@ -22,7 +23,9 @@
 
             builder.Property(p => p.ImageUrl1)
                 .IsRequired()
-                .HasMaxLength(500); 
+                .HasMaxLength(500);
+
+            builder.HasOne<Location>().WithMany().HasForeignKey(p => p.LocationId).OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(p => p.LocationId).IsRequired();
             builder.HasIndex(p => p.LocationId);

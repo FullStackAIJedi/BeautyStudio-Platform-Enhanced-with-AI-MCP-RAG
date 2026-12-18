@@ -26,7 +26,8 @@
             CreateEmployeeFromEventCommand request,
             CancellationToken cancellationToken)
         {
-            Console.WriteLine($"[Handler] START UserId={request.UserId} RoleId={request.RoleId} Email={request.Email} FirstName={request.FirstName}");
+            Console.WriteLine($"[Handler] START UserId={request.UserId} " +
+                $"RoleId={request.RoleId} Email={request.Email} FirstName={request.FirstName}");
             var existingResult =
                 await employeeRepository
                 .FindByUserId(request.UserId, cancellationToken);
@@ -34,7 +35,8 @@
             if (existingResult.IsSuccess)
             {
                 _logger.LogInformation(
-                    "Employee with UserId {UserId} already exists. Skipping creation.",
+                    "Employee with UserId {UserId} already exists. " +
+                    "Skipping creation.",
                     request.UserId);
 
                 return Result.Success();
@@ -43,6 +45,7 @@
             var employee = new EmployeeFactory()
                 .WithUserId(request.UserId)
                 .WithFirstName(request.FirstName)
+                .WithLocationId(request.LocationId)
                 .WithLastName(request.LastName)
                 .WithRoleId(request.RoleId)
                 .WithPhoneNumber(request.PhoneNumber ?? string.Empty)
@@ -50,7 +53,8 @@
                 .WithUserName(request.UserName ?? string.Empty)
                 .Build();
              
-            await employeeRepository.Save(employee, cancellationToken);
+            await employeeRepository.
+                Save(employee, cancellationToken);
 
             _logger.LogInformation(
                 "Client successfully created from event for UserId {UserId}",

@@ -106,6 +106,7 @@ export class CertificationManagementComponent implements OnInit {
       expiresAt: certification.expiresAt ? certification.expiresAt.substring(0, 10) : '',
       documentUrl: certification.documentUrl ?? '',
     });
+
     this.modalError.set(null);
     this.modalOpen.set(true);
   }
@@ -133,6 +134,7 @@ export class CertificationManagementComponent implements OnInit {
 
   submit(): void {
     const f = this.form();
+    console.log('submit', f);
     if (f.employeeId <= 0) {
       this.modalError.set('Employee ID is required.');
       return;
@@ -169,7 +171,10 @@ export class CertificationManagementComponent implements OnInit {
           expiresAt: f.expiresAt || null,
           documentUrl: f.documentUrl.trim() || null,
         },
-        () => this.closeModal(),
+        () => {
+          this.store.loadCertifications();
+          this.closeModal();
+        },
       );
     }
   }

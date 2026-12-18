@@ -15,7 +15,7 @@
         public async Task<Result<IEnumerable<EmployeeOutputModel>>> Handle(
             GetServiceEmployeesQuery request,
             CancellationToken cancellationToken)
-            => await this.repository.GetServiceEmployees(
+            => await repository.GetServiceEmployees(
                 request.ServiceId,
                 cancellationToken);
     }

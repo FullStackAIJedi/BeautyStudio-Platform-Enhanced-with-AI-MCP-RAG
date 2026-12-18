@@ -16,15 +16,16 @@
         public async Task Consume(ConsumeContext<UserRegisteredEvent> context)
         {
             var evt = context.Message; 
-            await _mediator.Send(new CreateClientFromEventCommand
-            {
-                UserId = evt.UserId, 
-                Email = evt.Email,
-                FirstName = evt.FirstName,
-                LastName = evt.LastName,
-                Avatar = evt.Avatar,
-                PhoneNumber = evt.PhoneNumber
-            }, context.CancellationToken);
+            await _mediator.Send(
+                new CreateClientFromEventCommand
+                {
+                    UserId = evt.UserId, 
+                    Email = evt.Email,
+                    FirstName = evt.FirstName,
+                    LastName = evt.LastName,
+                    Avatar = evt.Avatar,
+                    PhoneNumber = evt.PhoneNumber
+                }, context.CancellationToken);
         }
     }
 }

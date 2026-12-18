@@ -1,14 +1,17 @@
 using System.Text;
 
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 using Serilog;
 
 using Salon.Api.Middleware;
 using Salon.Api.Services;
 using Salon.Application;
+
 using Salon.Infrastructure;
+using Salon.Infrastructure.Persistence;
+using Salon.Infrastructure.Extensions;
 
 using SharedKernel.Security;
 
@@ -133,6 +136,10 @@ builder.Services.AddAuthorization(options =>
  
 
 var app = builder.Build();
+
+//DB Migrations
+await app.MigrateDatabaseAsync<SalonDbContext>();
+
 
 app.UseMiddleware<RequestLoggingMiddleware>();
 

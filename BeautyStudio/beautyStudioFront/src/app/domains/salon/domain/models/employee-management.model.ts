@@ -27,6 +27,11 @@ export interface AssignServiceEmployeesRequest {
   employeeIds: number[];
 }
 
+export interface AssignServiceEmployeesResponse {
+  succeeded: boolean;
+  errors: string[];
+}
+
 export interface AssignEmployeeToServiceRequest {
   serviceId: number;
   employeeId: number;
@@ -93,9 +98,23 @@ export interface Employee {
   canReceiveAppointments: boolean;
   isVisibleInBooking: boolean;
   points: number;
+
   certifications: CertificationDto[];
   skills: SkillDto[];
   portfolio: PortfolioItemDto[];
+  location: LocationDto;
+}
+
+export interface LocationDto {
+  id: number;
+  name: string;
+  address: string;
+  city: string;
+  country: string;
+  phone: string;
+  timeZone: string;
+  workingHours: string;
+  isAvailable: boolean;
 }
 
 export interface EmployeeDetails extends Employee {

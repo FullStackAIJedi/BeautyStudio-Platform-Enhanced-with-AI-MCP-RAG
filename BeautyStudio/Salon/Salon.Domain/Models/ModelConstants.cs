@@ -60,5 +60,13 @@
             public const int MinDescriptionLength = 5;
             public const int MaxDescriptionLength = 500;
         }
+
+        public static class LocationService
+        {
+            public const decimal MinPrice = 20; 
+            public const decimal MaxPrice = 10000; 
+            public const int MinDuration = 5; 
+            public const int MaxDuration = 1440;
+        }
     }
 }

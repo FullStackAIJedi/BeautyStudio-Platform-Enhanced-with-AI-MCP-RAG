@@ -26,20 +26,6 @@ export class PortfolioManagementApi {
 
   private readonly baseUrl = `${API_CONFIG.salon}/employees`;
 
-  // ======================================
-  // GET PORTFOLIO ITEMS
-  // ======================================
-
-  // getPortfolioItems(
-  //   request: PortfolioPaginationRequest,
-  // ): Observable<ApiResultOf<PortfolioItemsPagedResultDto>> {
-  //   const params = new HttpParams()
-  //     .set('page', request.page.toString())
-  //     .set('pageSize', request.pageSize.toString())
-  //     .set('search', request.search ?? '');
-
-  //   return this.http.get<PortfolioItemsPagedResultDto>(`${this.baseUrl}/portfolio`, params);
-  // }
   getPortfolioItems(
     employeeId: number,
     request: PortfolioPaginationRequest,
@@ -54,10 +40,6 @@ export class PortfolioManagementApi {
       params,
     );
   }
-
-  // ======================================
-  // CREATE PORTFOLIO ITEM
-  // ======================================
 
   createPortfolioItem(request: CreatePortfolioItemRequest): Observable<ApiResultOf<number>> {
     const dto: CreatePortfolioItemRequestDto = {
@@ -83,10 +65,6 @@ export class PortfolioManagementApi {
       dto,
     );
   }
-
-  // ======================================
-  // EDIT PORTFOLIO ITEM
-  // ======================================
 
   editPortfolioItem(request: EditPortfolioItemRequest): Observable<ApiResult> {
     const dto: EditPortfolioItemRequestDto = {
@@ -114,10 +92,6 @@ export class PortfolioManagementApi {
       dto,
     );
   }
-
-  // ======================================
-  // DELETE PORTFOLIO ITEM
-  // ======================================
 
   deletePortfolioItem(request: DeletePortfolioItemRequest): Observable<ApiResult> {
     const url = `${this.baseUrl}/${request.employeeId}/portfolio/${request.id}`;

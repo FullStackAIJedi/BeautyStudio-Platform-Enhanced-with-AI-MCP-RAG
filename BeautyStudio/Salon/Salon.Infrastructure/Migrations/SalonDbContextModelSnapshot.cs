@@ -33,6 +33,9 @@ namespace Salon.Infrastructure.Migrations
                     b.Property<int>("ClientId")
                         .HasColumnType("int");
 
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
                     b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
@@ -42,9 +45,15 @@ namespace Salon.Infrastructure.Migrations
                     b.Property<int>("LocationId")
                         .HasColumnType("int");
 
+                    b.Property<int>("LocationServiceId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
@@ -62,6 +71,10 @@ namespace Salon.Infrastructure.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("LocationServiceId");
+
+                    b.HasIndex("ServiceId");
 
                     b.HasIndex("StartAt");
 
@@ -220,7 +233,7 @@ namespace Salon.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int?>("LocationId")
+                    b.Property<int>("LocationId")
                         .HasColumnType("int");
 
                     b.Property<string>("PhoneNumber")
@@ -295,6 +308,30 @@ namespace Salon.Infrastructure.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.ToTable("EmployeeCertifications");
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Employees.EmployeeService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("EmployeeId", "ServiceId")
+                        .IsUnique();
+
+                    b.ToTable("EmployeeServices");
                 });
 
             modelBuilder.Entity("Salon.Domain.Models.Employees.EmployeeSkill", b =>
@@ -390,6 +427,44 @@ namespace Salon.Infrastructure.Migrations
                     b.HasIndex("City", "Country");
 
                     b.ToTable("Locations");
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Locations.LocationService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsAvailable");
+
+                    b.HasIndex("LocationId");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("LocationId", "ServiceId")
+                        .IsUnique();
+
+                    b.ToTable("LocationServices");
                 });
 
             modelBuilder.Entity("Salon.Domain.Models.Portfolio.PortfolioItem", b =>
@@ -519,29 +594,6 @@ namespace Salon.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Salon.Domain.Models.Services.EmployeeService", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("EmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ServiceId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EmployeeId");
-
-                    b.HasIndex("ServiceId");
-
-                    b.ToTable("EmployeeServices");
-                });
-
             modelBuilder.Entity("Salon.Domain.Models.Services.Service", b =>
                 {
                     b.Property<int>("Id")
@@ -558,9 +610,6 @@ namespace Salon.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int>("DurationMinutes")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -568,10 +617,6 @@ namespace Salon.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -624,6 +669,50 @@ namespace Salon.Infrastructure.Migrations
                     b.ToTable("Votes");
                 });
 
+            modelBuilder.Entity("Salon.Domain.Models.Appointments.Appointment", b =>
+                {
+                    b.HasOne("Salon.Domain.Models.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Salon.Domain.Models.Employees.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Salon.Domain.Models.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Salon.Domain.Models.Locations.LocationService", null)
+                        .WithMany()
+                        .HasForeignKey("LocationServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Salon.Domain.Models.Services.Service", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Employees.Employee", b =>
+                {
+                    b.HasOne("Salon.Domain.Models.Locations.Location", "Location")
+                        .WithMany("Employees")
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Location");
+                });
+
             modelBuilder.Entity("Salon.Domain.Models.Employees.EmployeeCertification", b =>
                 {
                     b.HasOne("Salon.Domain.Models.Employees.Employee", "Employee")
@@ -633,6 +722,25 @@ namespace Salon.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Employees.EmployeeService", b =>
+                {
+                    b.HasOne("Salon.Domain.Models.Employees.Employee", "Employee")
+                        .WithMany("Services")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Salon.Domain.Models.Services.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Service");
                 });
 
             modelBuilder.Entity("Salon.Domain.Models.Employees.EmployeeSkill", b =>
@@ -646,6 +754,34 @@ namespace Salon.Infrastructure.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("Salon.Domain.Models.Locations.LocationService", b =>
+                {
+                    b.HasOne("Salon.Domain.Models.Locations.Location", "Location")
+                        .WithMany("Services")
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Salon.Domain.Models.Services.Service", "Service")
+                        .WithMany("LocationServices")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Portfolio.PortfolioItem", b =>
+                {
+                    b.HasOne("Salon.Domain.Models.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Salon.Domain.Models.Portfolio.PortfolioVote", b =>
                 {
                     b.HasOne("Salon.Domain.Models.Portfolio.PortfolioItem", null)
@@ -653,25 +789,6 @@ namespace Salon.Infrastructure.Migrations
                         .HasForeignKey("PortfolioItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Salon.Domain.Models.Services.EmployeeService", b =>
-                {
-                    b.HasOne("Salon.Domain.Models.Employees.Employee", "Employee")
-                        .WithMany()
-                        .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Salon.Domain.Models.Services.Service", "Service")
-                        .WithMany()
-                        .HasForeignKey("ServiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Employee");
-
-                    b.Navigation("Service");
                 });
 
             modelBuilder.Entity("Salon.Domain.Models.Services.Service", b =>
@@ -685,16 +802,39 @@ namespace Salon.Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("Salon.Domain.Models.Votes.Vote", b =>
+                {
+                    b.HasOne("Salon.Domain.Models.Appointments.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Salon.Domain.Models.Employees.Employee", b =>
                 {
                     b.Navigation("Certifications");
 
+                    b.Navigation("Services");
+
                     b.Navigation("Skills");
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Locations.Location", b =>
+                {
+                    b.Navigation("Employees");
+
+                    b.Navigation("Services");
                 });
 
             modelBuilder.Entity("Salon.Domain.Models.Portfolio.PortfolioItem", b =>
                 {
                     b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("Salon.Domain.Models.Services.Service", b =>
+                {
+                    b.Navigation("LocationServices");
                 });
 #pragma warning restore 612, 618
         }

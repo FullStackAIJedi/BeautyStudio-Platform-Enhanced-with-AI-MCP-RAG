@@ -8,8 +8,6 @@ import { RegisterEmployeeUseCase } from '../../application/use-cases/register-em
 import {
   ManagedUser,
   RegisterEmployeeRequest,
-  ROLE_IDS,
-  RoleName,
   UserRole,
 } from '../../domain/models/managed-user.model';
 import { ManagedUserDto } from '../../infrastructure/api/dtos/managed-user.dto';
@@ -96,7 +94,6 @@ export class UserManagementStore {
           }
 
           const result = response.data;
-          console.log('getEmployeeDropdownUseCase', result.data);
           this.employeeDropdownItems.update((current) =>
             reset ? result.data : [...current, ...result.data],
           );
@@ -157,16 +154,7 @@ export class UserManagementStore {
           }
 
           const result = response.data;
-          console.log('Pagination:', {
-            page: result.page,
-            pageSize: result.pageSize,
-            totalCount: result.totalCount,
-            totalPages: result.totalPages,
-            hasNextPage: result.hasNextPage,
-          });
-
           this.employees.set(result.data);
-
           this.currentPage.set(result.page);
           this.pageSize.set(result.pageSize);
           this.totalCount.set(result.totalCount);

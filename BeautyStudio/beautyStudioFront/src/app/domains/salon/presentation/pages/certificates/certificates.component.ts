@@ -78,10 +78,8 @@ export class CertificatesComponent implements OnInit {
       return;
     }
 
-    // Намираме служителя по userId от URL.
     this.employeeStore.loadEmployeeDetails(this.userId);
 
-    // Изчакваме данните за конкретния служител.
     effect(() => {
       const employee = this.employeeStore.selectedEmployee();
 
@@ -101,7 +99,6 @@ export class CertificatesComponent implements OnInit {
 
       this.loadedEmployeeId = employee.id;
 
-      // Зареждаме сертификатите на потребителя от URL.
       this.store.loadEmployeeCertifications(employee.id);
     });
   }
@@ -153,7 +150,6 @@ export class CertificatesComponent implements OnInit {
     );
   }
 
-  // Сертификатите се вземат директно от Store.
   get certifications(): EmployeeCertificationOutputDto[] {
     return this.store.employeeCertifications();
   }

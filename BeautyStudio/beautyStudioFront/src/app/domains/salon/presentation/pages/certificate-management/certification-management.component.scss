@@ -4,10 +4,6 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
-/* ======================================
-   EMPLOYEE CARD LAYOUT
-====================================== */
-
 .employee-card {
   height: 750px;
   display: flex;
@@ -44,10 +40,6 @@ app-pagination {
   width: 100%;
   margin-top: auto;
 }
-
-/* ======================================
-   BADGES AND TABLE
-====================================== */
 
 .badge {
   font-size: 0.8rem;
@@ -88,10 +80,6 @@ app-pagination {
     outline-offset: -2px;
   }
 }
-
-/* ======================================
-   USER MODAL
-====================================== */
 
 .user-modal-content {
   display: flex;
@@ -149,10 +137,6 @@ app-pagination {
   overflow-wrap: anywhere;
 }
 
-/* ======================================
-   USER MODAL ACTIONS
-====================================== */
-
 .user-modal-actions {
   display: flex;
   flex-direction: column;
@@ -196,10 +180,6 @@ app-pagination {
   top: auto !important;
 }
 
-/* ======================================
-   FORM MODALS
-====================================== */
-
 .form-modal-content {
   display: flex;
   flex-direction: column;
@@ -240,10 +220,6 @@ app-pagination {
     color: #6b3fa0;
   }
 }
-
-/* ======================================
-   FORM FIELDS
-====================================== */
 
 .form-field {
   display: flex;
@@ -297,10 +273,6 @@ app-pagination {
   margin-top: 8px;
 }
 
-/* ======================================
-   CUSTOM SCROLLBAR
-====================================== */
-
 .register-modal-content::-webkit-scrollbar {
   width: 7px;
 }
@@ -318,10 +290,6 @@ app-pagination {
 .register-modal-content::-webkit-scrollbar-thumb:hover {
   background: #a084d6;
 }
-
-/* ======================================
-   GENERIC TOOLTIP / IMAGE PREVIEW
-====================================== */
 
 .generic-tooltip {
   position: relative;
@@ -357,28 +325,21 @@ app-pagination {
   }
 }
 
-/* Example: smaller preview */
 .generic-tooltip.tooltip-small {
   --tooltip-image-width: 400px;
   --tooltip-image-height: 400px;
   --tooltip-padding: 20px;
 }
 
-/* Example: medium preview */
 .generic-tooltip.tooltip-medium {
   --tooltip-image-width: 700px;
   --tooltip-image-height: 700px;
 }
 
-/* Example: large preview */
 .generic-tooltip.tooltip-large {
   --tooltip-image-width: 90vw;
   --tooltip-image-height: 90vh;
 }
-
-/* ======================================
-   TABLET - 768px
-====================================== */
 
 @media (max-width: 768px) {
   .card {
@@ -413,10 +374,6 @@ app-pagination {
     gap: 12px;
   }
 }
-
-/* ======================================
-   MOBILE - 640px
-====================================== */
 
 @media (max-width: 640px) {
   .employee-card {
@@ -520,10 +477,6 @@ app-pagination {
   }
 }
 
-/* ======================================
-   MOBILE - 550px
-====================================== */
-
 @media (max-width: 550px) {
   .employee-card {
     height: 680px;
@@ -540,10 +493,6 @@ app-pagination {
     font-size: 4rem;
   }
 }
-
-/* ======================================
-   SMALL MOBILE - BELOW 400px
-====================================== */
 
 @media (max-width: 399px) {
   .employee-card {
@@ -595,10 +544,6 @@ app-pagination {
     gap: 5px;
   }
 }
-
-/* ======================================
-   SMALL MOBILE BUTTONS
-====================================== */
 
 @media (max-width: 460px) {
   .user-modal-button-row {

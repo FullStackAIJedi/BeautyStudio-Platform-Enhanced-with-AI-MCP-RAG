@@ -5,7 +5,7 @@
 
     public class EditLocationCommandValidator : AbstractValidator<EditLocationCommand>
     {
-        public EditLocationCommandValidator()
-            => this.Include(new LocationCommandValidator<EditLocationCommand>());
+        //public EditLocationCommandValidator()
+        //    => this.Include(new LocationCommandValidator<EditLocationCommand>());
     }
 }

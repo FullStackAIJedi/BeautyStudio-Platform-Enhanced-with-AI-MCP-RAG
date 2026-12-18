@@ -2,6 +2,7 @@
 { 
     using Salon.Domain.Exceptions;
     using Salon.Domain.Models.Categories;
+    using Salon.Domain.Models.Locations;
     using SharedKernel.Domain.Abstractions;
     using SharedKernel.Models;
 
@@ -9,47 +10,48 @@
     {
         internal Service(
             string name,
-            string description,
-            int durationMinutes,
-            decimal price,
+            string description, 
             int categoryId)
         {
-            this.Validate(name, description, durationMinutes, price);
+            Validate(
+                name, 
+                description);
 
-            this.Name = name;
-            this.Description = description;
-            this.DurationMinutes = durationMinutes;
-            this.Price = price;
-            this.CategoryId = categoryId;
-            this.IsActive = true;
+            Name = name;
+            Description = description;
+            CategoryId = categoryId;
+            IsActive = true;
         }
 
         private Service()
         {
-            this.Name = default!;
-            this.Description = default!;
+            Name = default!;
+            Description = default!;
         }
 
         public string Name { get; private set; }
         public string Description { get; private set; }
-        public int DurationMinutes { get; private set; }
-        public decimal Price { get; private set; }
         public int CategoryId { get; private set; }
         public bool IsActive { get; private set; }
 
         public Category Category { get; private set; } = default!;
 
+        public ICollection<LocationService> LocationServices { get; private set; } = new List<LocationService>();
+
+        public void AddLocationService(LocationService locationService)
+            => LocationServices.Add(locationService);
+
         public Service UpdateName(string name)
         {
-            this.ValidateName(name);
-            this.Name = name;
+            ValidateName(name);
+            Name = name;
             return this;
         }
 
         public Service UpdateDescription(string description)
         {
-            this.ValidateDescription(description);
-            this.Description = description;
+            ValidateDescription(description);
+            Description = description;
             return this;
         }
 
@@ -58,47 +60,34 @@
             Guard.AgainstOutOfRange<InvalidServiceException>(
                 duration,
                 ModelConstants.Service.MinDuration,
-                ModelConstants.Service.MaxDuration,
-                nameof(this.DurationMinutes));
-            this.DurationMinutes = duration;
-            return this;
-        }
-
-        public Service UpdatePrice(decimal price)
-        {
-            this.ValidatePrice(price);
-            this.Price = price;
+                ModelConstants.Service.MaxDuration);
             return this;
         }
 
         public Service UpdateCategory(int categoryId)
         {
-            this.CategoryId = categoryId;
+            CategoryId = categoryId;
             return this;
         }
 
         public Service Activate()
         {
-            this.IsActive = true;
+            IsActive = true;
             return this;
         }
 
         public Service Deactivate()
         {
-            this.IsActive = false;
+            IsActive = false;
             return this;
         }
 
-        private void Validate(string name, string description, int duration, decimal price)
+        private void Validate(
+            string name, 
+            string description)
         {
-            this.ValidateName(name);
-            this.ValidateDescription(description);
-            Guard.AgainstOutOfRange<InvalidServiceException>(
-                duration,
-                ModelConstants.Service.MinDuration,
-                ModelConstants.Service.MaxDuration,
-                nameof(this.DurationMinutes));
-            this.ValidatePrice(price);
+            ValidateName(name);
+            ValidateDescription(description); 
         }
 
         private void ValidateName(string name)
@@ -106,20 +95,13 @@
                 name,
                 ModelConstants.Service.MinNameLength,
                 ModelConstants.Service.MaxNameLength,
-                nameof(this.Name));
+                nameof(Name));
 
         private void ValidateDescription(string description)
             => Guard.ForStringLength<InvalidServiceException>(
                 description,
                 ModelConstants.Service.MinDescriptionLength,
                 ModelConstants.Service.MaxDescriptionLength,
-                nameof(this.Description));
-
-        private void ValidatePrice(decimal price)
-            => Guard.AgainstOutOfRange<InvalidServiceException>(
-                price,
-                0.01m,
-                decimal.MaxValue,
-                nameof(this.Price));
+                nameof(Description));
     }
 }

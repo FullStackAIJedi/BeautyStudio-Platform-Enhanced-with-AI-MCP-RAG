@@ -49,7 +49,6 @@ export class CertificationМanagementApi {
 
   createCertification(request: CreateCertificationRequest): Observable<ApiResultOf<number>> {
     const dto: CreateCertificationRequestDto = {
-      employeeId: request.employeeId,
       title: request.title,
       issuer: request.issuer ?? null,
       certificateNumber: request.certificateNumber ?? null,

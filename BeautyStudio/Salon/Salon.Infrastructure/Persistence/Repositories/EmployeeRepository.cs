@@ -1,32 +1,37 @@
 ﻿namespace Salon.Infrastructure.Persistence.Repositories
 {
-    using AutoMapper;
-    using AutoMapper.QueryableExtensions;
-    using global::Salon.Application.Employees;
-    using global::Salon.Application.Employees.Queries.Common;
-    using global::Salon.Application.Employees.Queries.Details;
-    using global::Salon.Application.Employees.Queries.EmployeeCertifications;
-    using global::Salon.Application.Employees.Queries.EmployeeDropdown;
-    using global::Salon.Application.Employees.Queries.GetEmployeesCertifications;
-    using global::Salon.Application.Employees.Queries.GetEmployeeSkills;
-    using global::Salon.Application.Employees.Queries.GetEmployeeSkillsById;
-    using global::Salon.Application.Services.Queries.Common;
-     
-    using global::Salon.Domain.Factories.Employees.EmployeeSkillFactory;
-    using global::Salon.Domain.Factories.EmployeeService;
-    using global::Salon.Domain.Models.Employees;
-    using global::Salon.Domain.Models.Portfolio;
- 
-    using global::Salon.Infrastructure.Persistence.Common;
-    using Microsoft.EntityFrameworkCore;
-  
-    using SharedKernel.Models;
-    using SharedKernel.Results; 
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
 
+    using Microsoft.EntityFrameworkCore;
+
+    using AutoMapper;
+    using AutoMapper.QueryableExtensions;
+
+    using global::Salon.Application.Employees;
+    using global::Salon.Application.Employees.Queries.Common;
+    using global::Salon.Application.Employees.Queries.Details;
+    using global::Salon.Application.Employees.Queries.EmployeeDropdown;
+    using global::Salon.Application.Employees.Queries.GetEmployeesCertifications;
+    using global::Salon.Application.Employees.Queries.GetEmployeeSkills;
+    using global::Salon.Application.Employees.Queries.GetEmployeeSkillsById;
+    using global::Salon.Application.Employees.Commands.UpdateCertifications;
+
+    using global::Salon.Application.Services.Queries.Common;
+
+    using global::Salon.Domain.Factories.Employees.EmployeeSkillFactory;
+    using global::Salon.Domain.Factories.EmployeeService;
+
+    using global::Salon.Domain.Models.Employees;
+    using global::Salon.Domain.Models.Portfolio;
+
+    using global::Salon.Infrastructure.Persistence.Common;
+
+    using SharedKernel.Models;
+    using SharedKernel.Results;
+ 
     internal class EmployeeRepository : 
         DataRepository<SalonDbContext, Employee>, IEmployeeRepository
     {
@@ -50,7 +55,8 @@
 
             return employee is null ? 
                 Result<Employee>.Failure(
-                    Error.NotFound("Employee.NotFound", "Employee not found.")) : 
+                    Error.NotFound("Employee.NotFound", 
+                    "Employee not found.")) : 
                 Result<Employee>.Success(employee);
         }
 
@@ -63,51 +69,505 @@
 
             return employee is null ? 
                 Result<Employee>.Failure(
-                    Error.NotFound("Employee.NotFound", "Employee not found.")) : 
+                    Error.NotFound("Employee.NotFound", 
+                    "Employee not found.")) : 
                 Result<Employee>.Success(employee);
         }
 
-        public async Task<Result<IEnumerable<TOutputModel>>> GetListings<TOutputModel>(
-            Specification<Employee> specification, 
-            int skip = 0, 
-            int take = int.MaxValue, 
-            CancellationToken cancellationToken = default)
+        public async Task<Result<IEnumerable<TOutputModel>>> 
+            GetListings<TOutputModel>(
+                Specification<Employee> specification, 
+                int skip = 0, 
+                int take = int.MaxValue, 
+                CancellationToken cancellationToken = default)
         {
             var listings = await mapper.ProjectTo<TOutputModel>(
-                All().Where(specification)).Skip(skip).Take(take)
+                All()
+                .Where(specification))
+                .Skip(skip)
+                .Take(take)
                 .ToListAsync(cancellationToken);
 
             return Result<IEnumerable<TOutputModel>>.Success(listings);
         }
-         
-        public async Task<Result<EmployeeDetailsOutputModel>> GetDetails(
-            int id,
-            CancellationToken cancellationToken = default)
+
+        //public async Task<Result<EmployeeDetailsOutputModel>> 
+        //    GetDetails(
+        //    int id,
+        //    CancellationToken cancellationToken = default)
+        //{
+        //    //var employee = await Data.Employees
+        //    //    .AsNoTracking()
+        //    //    .AsSplitQuery()
+        //    //    .Include(e => e.Skills)
+        //    //    .Include(e => e.Certifications)
+        //    //    .FirstOrDefaultAsync(e => e.UserId == id, cancellationToken);
+
+        //    var employee = await Data.Employees
+        //        .AsNoTracking()
+        //        .AsSplitQuery()
+        //        .Where(e => e.UserId == id)
+        //        .Select(e => new EmployeeDetailsOutputModel
+        //        {
+        //            Id = e.Id,
+        //            UserId = e.UserId,
+        //            FirstName = e.FirstName,
+        //            LastName = e.LastName,
+        //            Email = e.Email,
+        //            UserName = e.UserName,
+        //            PhoneNumber = e.PhoneNumber,
+        //            RoleId = e.RoleId,
+        //            LocationId = e.LocationId,
+        //            Bio = e.Bio,
+        //            ProfilePhotoUrl = e.ProfilePhotoUrl,
+        //            ExperienceYears = e.ExperienceYears,
+        //            EmploymentStatus = e.EmploymentStatus,
+        //            CanReceiveAppointments = e.CanReceiveAppointments,
+        //            IsVisibleInBooking = e.IsVisibleInBooking,
+        //            Points = e.Points,
+
+        //            Skills = e.Skills
+        //                .Select(s => new Application.Employees.Queries.Details.EmployeeSkillOutputModel
+        //                {
+        //                    Id = s.Id,
+        //                    SkillName = s.SkillName,
+        //                    SkillLevel = s.SkillLevel,
+        //                    VerifiedByEmployeeId = s.VerifiedByEmployeeId,
+        //                    VerifiedAt = s.VerifiedAt
+        //                })
+        //                .ToList(),
+
+        //            Certifications = e.Certifications
+        //                .Select(c => new Application.Employees.Queries.Details.EmployeeCertificationOutputModel
+        //                {
+        //                    Id = c.Id,
+        //                    Title = c.Title,
+        //                    Issuer = c.Issuer,
+        //                    CertificateNumber = c.CertificateNumber,
+        //                    IssuedAt = c.IssuedAt,
+        //                    ExpiresAt = c.ExpiresAt,
+        //                    DocumentUrl = c.DocumentUrl,
+        //                    IsVerified = c.IsVerified
+        //                })
+        //                .ToList()
+        //        })
+        //        .FirstOrDefaultAsync(cancellationToken);
+
+        //    if (employee is null)
+        //        return Result<EmployeeDetailsOutputModel>.Failure(
+        //            Error.NotFound(
+        //                "Employee.NotFound",
+        //                "Employee details not found."));
+
+
+
+        //    //var output = mapper
+        //    //    .Map<EmployeeDetailsOutputModel>(employee);  
+
+        //    return Result<EmployeeDetailsOutputModel>.Success(employee);
+        //}
+        //public async Task<Result<EmployeeDetailsOutputModel>> 
+        //    GetDetails(
+        //        int id,
+        //        CancellationToken cancellationToken = default)
+        //{
+        //    var employees = Data.Employees
+        //        .AsNoTracking()
+        //        .Where(e => e.UserId == id);
+
+        //     var employeeRows = employees.Select(e => new
+        //    {
+        //        Type = 0,
+
+        //        e.Id,
+        //        e.UserId,
+        //        e.FirstName,
+        //        e.LastName,
+        //        e.Email,
+        //        e.UserName,
+        //        e.PhoneNumber,
+        //        e.RoleId,
+        //        e.LocationId,
+        //        e.Bio,
+        //        e.ProfilePhotoUrl,
+        //        e.ExperienceYears,
+        //        e.EmploymentStatus,
+        //        e.CanReceiveAppointments,
+        //        e.IsVisibleInBooking,
+        //        e.Points,
+
+        //        ItemId = (int?)null,
+
+        //        SkillName = (string?)null,
+        //        SkillLevel = (int?)null,
+        //        VerifiedByEmployeeId = (int?)null,
+        //        VerifiedAt = (DateTime?)null,
+
+        //        Title = (string?)null,
+        //        Issuer = (string?)null,
+        //        CertificateNumber = (string?)null,
+        //        IssuedAt = (DateTime?)null,
+        //        ExpiresAt = (DateTime?)null,
+        //        DocumentUrl = (string?)null,
+        //        IsVerified = (bool?)null
+        //    });
+
+        //    // Skills projection.
+        //    var skillRows = employees
+        //        .SelectMany(e => e.Skills, (e, s) => new
+        //        {
+        //            Type = 1,
+
+        //            e.Id,
+        //            e.UserId,
+        //            e.FirstName,
+        //            e.LastName,
+        //            e.Email,
+        //            e.UserName,
+        //            e.PhoneNumber,
+        //            e.RoleId,
+        //            e.LocationId,
+        //            e.Bio,
+        //            e.ProfilePhotoUrl,
+        //            e.ExperienceYears,
+        //            e.EmploymentStatus,
+        //            e.CanReceiveAppointments,
+        //            e.IsVisibleInBooking,
+        //            e.Points,
+
+        //            ItemId = (int?)s.Id,
+
+        //            SkillName = (string?)s.SkillName,
+        //            SkillLevel = (int?)s.SkillLevel,
+        //            VerifiedByEmployeeId = s.VerifiedByEmployeeId,
+        //            VerifiedAt = s.VerifiedAt,
+
+        //            Title = (string?)null,
+        //            Issuer = (string?)null,
+        //            CertificateNumber = (string?)null,
+        //            IssuedAt = (DateTime?)null,
+        //            ExpiresAt = (DateTime?)null,
+        //            DocumentUrl = (string?)null,
+        //            IsVerified = (bool?)null
+        //        });
+
+        //    // Certifications projection.
+        //    var certificationRows = employees
+        //        .SelectMany(e => e.Certifications, (e, c) => new
+        //        {
+        //            Type = 2, 
+        //            e.Id,
+        //            e.UserId,
+        //            e.FirstName,
+        //            e.LastName,
+        //            e.Email,
+        //            e.UserName,
+        //            e.PhoneNumber,
+        //            e.RoleId,
+        //            e.LocationId,
+        //            e.Bio,
+        //            e.ProfilePhotoUrl,
+        //            e.ExperienceYears,
+        //            e.EmploymentStatus,
+        //            e.CanReceiveAppointments,
+        //            e.IsVisibleInBooking,
+        //            e.Points,
+
+        //            ItemId = (int?)c.Id,
+
+        //            SkillName = (string?)null,
+        //            SkillLevel = (int?)null,
+        //            VerifiedByEmployeeId = (int?)null,
+        //            VerifiedAt = (DateTime?)null,
+
+        //            Title = (string?)c.Title,
+        //            Issuer = c.Issuer,
+        //            CertificateNumber = c.CertificateNumber,
+        //            IssuedAt = c.IssuedAt,
+        //            ExpiresAt = c.ExpiresAt,
+        //            DocumentUrl = c.DocumentUrl,
+        //            IsVerified = (bool?)c.IsVerified
+        //        });
+
+        //    // One SQL query using UNION ALL.
+        //    var rows = await employeeRows
+        //        .Concat(skillRows)
+        //        .Concat(certificationRows)
+        //        .ToListAsync(cancellationToken);
+
+        //    if (rows.Count == 0)
+        //    {
+        //        return Result<EmployeeDetailsOutputModel>.Failure(
+        //            Error.NotFound(
+        //                "Employee.NotFound",
+        //                "Employee details not found."));
+        //    }
+
+        //    var e = rows[0];
+
+        //    // Build the final DTO in memory.
+        //    var output = new EmployeeDetailsOutputModel
+        //    {
+        //        Id = e.Id,
+        //        UserId = e.UserId,
+        //        FirstName = e.FirstName,
+        //        LastName = e.LastName,
+        //        Email = e.Email,
+        //        UserName = e.UserName,
+        //        PhoneNumber = e.PhoneNumber,
+        //        RoleId = e.RoleId,
+        //        LocationId = e.LocationId,
+        //        Bio = e.Bio,
+        //        ProfilePhotoUrl = e.ProfilePhotoUrl,
+        //        ExperienceYears = e.ExperienceYears,
+        //        EmploymentStatus = e.EmploymentStatus,
+        //        CanReceiveAppointments = e.CanReceiveAppointments,
+        //        IsVisibleInBooking = e.IsVisibleInBooking,
+        //        Points = e.Points,
+
+        //        Skills = rows
+        //            .Where(r => r.Type == 1)
+        //            .Select(r => new Application.Employees.Queries.Details.EmployeeSkillOutputModel
+        //            {
+        //                Id = r.ItemId!.Value,
+        //                SkillName = r.SkillName!,
+        //                SkillLevel = r.SkillLevel!.Value,
+        //                VerifiedByEmployeeId = r.VerifiedByEmployeeId,
+        //                VerifiedAt = r.VerifiedAt
+        //            })
+        //            .ToList(),
+
+        //        Certifications = rows
+        //            .Where(r => r.Type == 2)
+        //            .Select(r => new Application.Employees.Queries.Details.EmployeeCertificationOutputModel
+        //            {
+        //                Id = r.ItemId!.Value,
+        //                Title = r.Title!,
+        //                Issuer = r.Issuer,
+        //                CertificateNumber = r.CertificateNumber,
+        //                IssuedAt = r.IssuedAt,
+        //                ExpiresAt = r.ExpiresAt,
+        //                DocumentUrl = r.DocumentUrl,
+        //                IsVerified = r.IsVerified!.Value
+        //            })
+        //            .ToList()
+        //    };
+
+        //    return Result<EmployeeDetailsOutputModel>.Success(output);
+        //}
+        public async Task<Result<EmployeeDetailsOutputModel>> 
+            GetDetails(
+                int id,
+                CancellationToken cancellationToken = default)
         {
-            var employee = await Data.Employees
+            var employees = Data.Employees
                 .AsNoTracking()
-                .AsSplitQuery()
-                .Include(e => e.Skills)
-                .Include(e => e.Certifications)
-                .FirstOrDefaultAsync(e => e.UserId == id, cancellationToken);
+                .Where(e => e.UserId == id);
 
-            if (employee is null)
+            var employeeRows = employees.Select(e => new
+            {
+                Type = 0,
+
+                Id = (int?)e.Id,
+                UserId = (int?)e.UserId,
+                FirstName = (string?)e.FirstName,
+                LastName = (string?)e.LastName,
+                Email = (string?)e.Email,
+                UserName = e.UserName,
+                PhoneNumber = (string?)e.PhoneNumber,
+                RoleId = (int?)e.RoleId,
+                LocationId = (int?)e.LocationId,
+                Bio = e.Bio,
+                ProfilePhotoUrl = e.ProfilePhotoUrl,
+                ExperienceYears = (int?)e.ExperienceYears,
+                EmploymentStatus = (int?)e.EmploymentStatus,
+                CanReceiveAppointments = (bool?)e.CanReceiveAppointments,
+                IsVisibleInBooking = (bool?)e.IsVisibleInBooking,
+                Points = (int?)e.Points,
+
+                LocationName = (string?)e.Location.Name,
+                LocationAddress = (string?)e.Location.Address,
+                LocationCity = (string?)e.Location.City,
+                LocationCountry = (string?)e.Location.Country,
+                LocationIsAvailable = (bool?)e.Location.IsAvailable,
+
+                ItemId = (int?)null,
+
+                SkillName = (string?)null,
+                SkillLevel = (int?)null,
+                VerifiedByEmployeeId = (int?)null,
+                VerifiedAt = (DateTime?)null,
+
+                Title = (string?)null,
+                Issuer = (string?)null,
+                CertificateNumber = (string?)null,
+                IssuedAt = (DateTime?)null,
+                ExpiresAt = (DateTime?)null,
+                DocumentUrl = (string?)null,
+                IsVerified = (bool?)null
+            });
+
+            var skillRows = employees
+                .SelectMany(e => e.Skills, (e, s) => new
+                {
+                    Type = 1,
+
+                    Id = (int?)null,
+                    UserId = (int?)null,
+                    FirstName = (string?)null,
+                    LastName = (string?)null,
+                    Email = (string?)null,
+                    UserName = (string?)null,
+                    PhoneNumber = (string?)null,
+                    RoleId = (int?)null,
+                    LocationId = (int?)null,
+                    Bio = (string?)null,
+                    ProfilePhotoUrl = (string?)null,
+                    ExperienceYears = (int?)null,
+                    EmploymentStatus = (int?)null,
+                    CanReceiveAppointments = (bool?)null,
+                    IsVisibleInBooking = (bool?)null,
+                    Points = (int?)null,
+
+                    LocationName = (string?)null,
+                    LocationAddress = (string?)null,
+                    LocationCity = (string?)null,
+                    LocationCountry = (string?)null,
+                    LocationIsAvailable = (bool?)null,
+
+                    ItemId = (int?)s.Id,
+
+                    SkillName = (string?)s.SkillName,
+                    SkillLevel = (int?)s.SkillLevel,
+                    VerifiedByEmployeeId = s.VerifiedByEmployeeId,
+                    VerifiedAt = s.VerifiedAt,
+
+                    Title = (string?)null,
+                    Issuer = (string?)null,
+                    CertificateNumber = (string?)null,
+                    IssuedAt = (DateTime?)null,
+                    ExpiresAt = (DateTime?)null,
+                    DocumentUrl = (string?)null,
+                    IsVerified = (bool?)null
+                });
+
+            var certificationRows = employees
+                .SelectMany(e => e.Certifications, (e, c) => new
+                {
+                    Type = 2,
+
+                    Id = (int?)null,
+                    UserId = (int?)null,
+                    FirstName = (string?)null,
+                    LastName = (string?)null,
+                    Email = (string?)null,
+                    UserName = (string?)null,
+                    PhoneNumber = (string?)null,
+                    RoleId = (int?)null,
+                    LocationId = (int?)null,
+                    Bio = (string?)null,
+                    ProfilePhotoUrl = (string?)null,
+                    ExperienceYears = (int?)null,
+                    EmploymentStatus = (int?)null,
+                    CanReceiveAppointments = (bool?)null,
+                    IsVisibleInBooking = (bool?)null,
+                    Points = (int?)null,
+
+                    LocationName = (string?)null,
+                    LocationAddress = (string?)null,
+                    LocationCity = (string?)null,
+                    LocationCountry = (string?)null,
+                    LocationIsAvailable = (bool?)null,
+
+                    ItemId = (int?)c.Id,
+
+                    SkillName = (string?)null,
+                    SkillLevel = (int?)null,
+                    VerifiedByEmployeeId = (int?)null,
+                    VerifiedAt = (DateTime?)null,
+
+                    Title = (string?)c.Title,
+                    Issuer = c.Issuer,
+                    CertificateNumber = c.CertificateNumber,
+                    IssuedAt = c.IssuedAt,
+                    ExpiresAt = c.ExpiresAt,
+                    DocumentUrl = c.DocumentUrl,
+                    IsVerified = (bool?)c.IsVerified
+                });
+
+            var rows = await employeeRows
+                .Concat(skillRows)
+                .Concat(certificationRows)
+                .ToListAsync(cancellationToken);
+
+            var e = rows.FirstOrDefault(r => r.Type == 0);
+
+            if (e is null)
+            {
                 return Result<EmployeeDetailsOutputModel>.Failure(
-                    Error.NotFound("Employee.NotFound", "Employee details not found."));
+                    Error.NotFound(
+                        "Employee.NotFound",
+                        "Employee details not found."));
+            }
 
-            var location = employee.LocationId.HasValue
-                ? await Data.Locations
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(
-                        l => l.Id == employee.LocationId.Value, 
-                        cancellationToken)
-                : null;
+            var output = new EmployeeDetailsOutputModel
+            {
+                Id = e.Id!.Value,
+                UserId = e.UserId!.Value,
+                FirstName = e.FirstName!,
+                LastName = e.LastName!,
+                Email = e.Email!,
+                UserName = e.UserName,
+                PhoneNumber = e.PhoneNumber!,
+                RoleId = e.RoleId!.Value,
+                LocationId = e.LocationId!.Value,
+                Bio = e.Bio,
+                ProfilePhotoUrl = e.ProfilePhotoUrl,
+                ExperienceYears = e.ExperienceYears!.Value,
+                EmploymentStatus = e.EmploymentStatus!.Value,
+                CanReceiveAppointments = e.CanReceiveAppointments!.Value,
+                IsVisibleInBooking = e.IsVisibleInBooking!.Value,
+                Points = e.Points!.Value,
 
-            var output = mapper.Map<EmployeeDetailsOutputModel>(employee); 
+                Location = new LocationOutputModel
+                {
+                    Id = e.LocationId!.Value,
+                    Name = e.LocationName!,
+                    Address = e.LocationAddress!,
+                    City = e.LocationCity!,
+                    Country = e.LocationCountry!,
+                    Phone = e.PhoneNumber!,
+                    IsAvailable = e.LocationIsAvailable!.Value
+                },
 
-            if (location is not null) 
-                output.Location = mapper.Map<LocationOutputModel>(location); 
-             
+                Skills = rows
+                    .Where(r => r.Type == 1)
+                    .Select(r => new Application.Employees.Queries.Details.EmployeeSkillOutputModel
+                    {
+                        Id = r.ItemId!.Value,
+                        SkillName = r.SkillName!,
+                        SkillLevel = r.SkillLevel!.Value,
+                        VerifiedByEmployeeId = r.VerifiedByEmployeeId,
+                        VerifiedAt = r.VerifiedAt
+                    })
+                    .ToList(),
+
+                Certifications = rows
+                    .Where(r => r.Type == 2)
+                    .Select(r => new Application.Employees.Queries.Details.EmployeeCertificationOutputModel
+                    {
+                        Id = r.ItemId!.Value,
+                        Title = r.Title!,
+                        Issuer = r.Issuer,
+                        CertificateNumber = r.CertificateNumber,
+                        IssuedAt = r.IssuedAt,
+                        ExpiresAt = r.ExpiresAt,
+                        DocumentUrl = r.DocumentUrl,
+                        IsVerified = r.IsVerified!.Value
+                    })
+                    .ToList()
+            };
+
             return Result<EmployeeDetailsOutputModel>.Success(output);
         }
 
@@ -137,15 +597,108 @@
                 $"NewId={employee.Id} UserId={employee.UserId}");
         }
 
-        public async Task<Result<IEnumerable<ServiceOutputModel>>> GetEmployeeServices(
-            int employeeId,
-            CancellationToken cancellationToken)
+        //public async Task<Result<IEnumerable<ServiceOutputModel>>> 
+        //    GetEmployeeServices(int employeeId, CancellationToken cancellationToken)
+        //{
+        //    //var services = await Data.EmployeeServices
+        //    //    .Where(es => es.EmployeeId == employeeId)
+        //    //    .Select(es => es.Service)
+        //    //    .ProjectTo<ServiceOutputModel>(mapper.ConfigurationProvider)
+        //    //    .ToListAsync(cancellationToken);
+        //    var services = await Data.EmployeeServices
+        //        .AsNoTracking()
+        //        .Where(es => es.EmployeeId == employeeId)
+        //        .SelectMany(
+        //            es => es.Employee.Location.Services
+        //                .Where(ls => ls.ServiceId == es.ServiceId),
+        //            (es, ls) => new ServiceOutputModel
+        //            {
+        //                Id = es.Service.Id,
+        //                Name = es.Service.Name,
+        //                Description = es.Service.Description,
+
+        //                CategoryId = es.Service.CategoryId,
+        //                CategoryName = es.Service.Category.Name,
+        //                CategoryDescription = es.Service.Category.Description,
+
+        //                Price = ls.Price,
+        //                DurationMinutes = ls.DurationMinutes
+        //            })
+        //        .ToListAsync(cancellationToken);
+        //    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(services, new System.Text.Json.JsonSerializerOptions
+        //    {
+        //        WriteIndented = true
+        //    }));
+        //    return Result<IEnumerable<ServiceOutputModel>>.Success(services);
+        //}
+        //public async Task<Result<IEnumerable<ServiceOutputModel>>>
+        //    GetEmployeeServices(
+        //        int employeeId, 
+        //        CancellationToken cancellationToken)
+        //{
+        //    var services = await Data.EmployeeServices
+        //        .AsNoTracking()
+        //        .Where(es => es.EmployeeId == employeeId)
+        //        .SelectMany(
+        //            es => es.Employee.Location.Services
+        //                .Where(ls => ls.ServiceId == es.ServiceId)
+        //                .DefaultIfEmpty(),
+        //            (es, ls) => new ServiceOutputModel
+        //            {
+        //                Id = es.Service.Id,
+        //                Name = es.Service.Name,
+        //                Description = es.Service.Description,
+        //                CategoryId = es.Service.CategoryId,
+        //                CategoryName = es.Service.Category.Name,
+        //                CategoryDescription = es.Service.Category.Description,
+        //                Price = ls != null ? ls.Price : 0m,
+        //                DurationMinutes = ls != null ? ls.DurationMinutes : 0
+        //            })
+        //        .ToListAsync(cancellationToken);
+
+        //    return Result<IEnumerable<ServiceOutputModel>>.Success(services);
+        //}
+        public async Task<Result<IEnumerable<ServiceOutputModel>>>
+            GetEmployeeServices(
+                int userId,
+                CancellationToken cancellationToken)
         {
-            var services = await Data.EmployeeServices
+            var resultId = await Data.Employees
+                .AsNoTracking()
+                .Where(e => e.UserId == userId)
+                .Select(e => (int?)e.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (resultId is null)
+                return Result<IEnumerable<ServiceOutputModel>>
+                    .Success(Enumerable.Empty<ServiceOutputModel>());
+
+            var employeeId = resultId.Value;
+
+            var query = Data.EmployeeServices
+                .AsNoTracking()
                 .Where(es => es.EmployeeId == employeeId)
-                .Select(es => es.Service)
-                .ProjectTo<ServiceOutputModel>(mapper.ConfigurationProvider)
-                .ToListAsync(cancellationToken);
+                .SelectMany(
+                    es => es.Employee.Location.Services
+                        .Where(ls => ls.ServiceId == es.ServiceId),
+                    (es, ls) => new ServiceOutputModel
+                    {
+                        Id = es.Service.Id,
+                        Name = es.Service.Name,
+                        Description = es.Service.Description,
+                        CategoryId = es.Service.CategoryId,
+                        CategoryName = es.Service.Category.Name,
+                        CategoryDescription = es.Service.Category.Description,
+                        Price = ls.Price,
+                        DurationMinutes = ls.DurationMinutes
+                    });
+
+            Console.WriteLine("=== SQL ===");
+            Console.WriteLine(query.ToQueryString());
+            Console.WriteLine("=== EMPLOYEE ID: " + employeeId + " ===");
+
+            var services = await query.ToListAsync(cancellationToken);
+            Console.WriteLine("=== COUNT: " + services.Count + " ===");
 
             return Result<IEnumerable<ServiceOutputModel>>.Success(services);
         }
@@ -250,7 +803,8 @@
             return Result.Success();
         }
          
-        public async Task<EmployeeCertificationsOutputModel> GetEmployeeCertifications(
+        public async Task<EmployeeCertificationsOutputModel> 
+            GetEmployeeCertifications(
             int page,
             int pageSize,
             string? search,
@@ -279,6 +833,7 @@
                     .EmployeeCertificationOutputModel
                 {
                     Id = c.Id,
+                    EmployeeId = c.EmployeeId,
                     FirstName = c.Employee.FirstName,
                     LastName = c.Employee.LastName,
                     Title = c.Title,
@@ -294,9 +849,8 @@
             var hasNextPage = certifications.Count > pageSize;
 
             if (hasNextPage)
-            {
                 certifications.RemoveAt(certifications.Count - 1);
-            }
+            
 
             return new EmployeeCertificationsOutputModel(
                 certifications,
@@ -305,7 +859,8 @@
                 hasNextPage); 
         }
 
-        public async Task<EmployeeCertificationsOutputModel> GetEmployeeCertificationsById(
+        public async Task<EmployeeCertificationsOutputModel> 
+            GetEmployeeCertificationsById(
             int employeeId,
             int page,
             int pageSize,
@@ -430,7 +985,7 @@
         public async Task<Result<EmployeeCertification>> UpdateEmployeeCertification(
             int employeeId,
             int certificationId,
-            CertificationInputModel input,
+            UpdateCertificationInputModel input,
             CancellationToken cancellationToken)
         {
             var certification = await Data.EmployeeCertifications
@@ -525,7 +1080,8 @@
             return Result.Success();
         }
 
-        public async Task<Result<IEnumerable<EmployeeOutputModel>>> GetServiceEmployees(
+        public async Task<Result<IEnumerable<EmployeeOutputModel>>> 
+            GetServiceEmployees(
             int serviceId,
             CancellationToken cancellationToken)
         {
@@ -535,18 +1091,22 @@
                 .ProjectTo<EmployeeOutputModel>(mapper.ConfigurationProvider)
                 .ToListAsync(cancellationToken);
 
-            return Result<IEnumerable<EmployeeOutputModel>>.Success(employees);
+            return Result<IEnumerable<EmployeeOutputModel>>
+                .Success(employees);
         }
 
-        public async Task<Result<IEnumerable<EmployeeDropdownModel>>> GetDropdownListings(
-            string? firstName,
-            string? lastName,
-            int skip = 0,
-            int take = int.MaxValue,
-            CancellationToken cancellationToken = default)
+        public async Task<Result<IEnumerable<EmployeeDropdownModel>>> 
+            GetDropdownListings(
+                string? firstName,
+                string? lastName,
+                int skip = 0,
+                int take = int.MaxValue,
+                CancellationToken cancellationToken = default)
         {
             var query = Data.Employees.Where(e => e.RoleId > 1);
+            
             Console.WriteLine($"Skip: {skip}, Take: {take}, query: {query.Count()}");
+            
             if (!string.IsNullOrWhiteSpace(firstName))
             {
                 query = query.Where(e =>
@@ -566,15 +1126,17 @@
                 .Take(take)
                 .ToListAsync(cancellationToken);
 
-            return Result<IEnumerable<EmployeeDropdownModel>>.Success(employees);
+            return Result<IEnumerable<EmployeeDropdownModel>>
+                .Success(employees);
         }
 
-        public async Task<Result<IEnumerable<PortfolioItem>>> GetByEmployeeIdAsync(
-            int employeeId,
-            string? search,
-            int skip,
-            int take,
-            CancellationToken cancellationToken)
+        public async Task<Result<IEnumerable<PortfolioItem>>> 
+            GetByEmployeeIdAsync(
+                int employeeId,
+                string? search,
+                int skip,
+                int take,
+                CancellationToken cancellationToken)
         {
             var query = this.Data.PortfolioItems
                 .AsNoTracking()
@@ -594,13 +1156,15 @@
                 .Take(take)
                 .ToListAsync(cancellationToken);
 
-            return Result<IEnumerable<PortfolioItem>>.Success(items);
+            return Result<IEnumerable<PortfolioItem>>
+                .Success(items);
         }
 
-        public async Task<Result<PortfolioItem>> GetByIdAndEmployeeIdAsync(
-            int id,
-            int employeeId,
-            CancellationToken cancellationToken)
+        public async Task<Result<PortfolioItem>> 
+            GetByIdAndEmployeeIdAsync(
+                int id,
+                int employeeId,
+                CancellationToken cancellationToken)
         {
             var item = await this.Data.PortfolioItems
                 .FirstOrDefaultAsync(

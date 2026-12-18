@@ -32,7 +32,7 @@ export class UserManagementApi {
   }
 
   getUsers(request: PaginationRequest): Observable<ApiResultOf<PagedResult<ManagedUserDto>>> {
-    request.roleLevel = 1; //users only
+    request.roleLevel = 1;
     console.log('getUsers - request', request);
     let params = new HttpParams().set('page', request.page).set('pageSize', request.pageSize);
 
@@ -72,6 +72,7 @@ export class UserManagementApi {
     );
   }
 
+  //it si correct to get identity all from here, thats ok do not change! Identity properties are employee properies
   getEmployees(request: PaginationRequest): Observable<ApiResultOf<PagedResult<ManagedUserDto>>> {
     let params = new HttpParams().set('page', request.page).set('pageSize', request.pageSize);
 

@@ -1,10 +1,10 @@
 ﻿namespace Salon.Application.Locations.Commands.Edit
 { 
-    using MediatR;
-    using Salon.Application.Locations.Commands.Common;
+    using MediatR; 
     using SharedKernel.Results;
 
-    public class EditLocationCommand : LocationCommand<EditLocationCommand>, IRequest<Result>
+    public class EditLocationCommand 
+        : IRequest<Result> 
     {
         public int Id { get; set; }
         public string Name { get; set; } = default!;

@@ -24,11 +24,13 @@
     using Salon.Domain.Factories.Votes;
 
     using Salon.Infrastructure.Messaging.Consumers;
+
     using Salon.Infrastructure.Persistence;
     using Salon.Infrastructure.Persistence.Common;
     using Salon.Infrastructure.Persistence.InitialData;
     using Salon.Infrastructure.Persistence.Repositories;
     using Salon.Infrastructure.Persistence.Repositories.Salon.Infrastructure.Persistence.Repositories;
+
     using Salon.Infrastructure.Services;
 
     using SharedKernel.Abstractions.Messaging;
@@ -46,7 +48,7 @@
 
             services.AddMassTransit(x =>
             {
-                // Consumer-и, които получават събития 
+                // Consumer-и,  
                 x.AddConsumer<UserRegisteredEventHandler>();
                 x.AddConsumer<EmployeeRegisteredEventHandler>();
 
@@ -85,6 +87,7 @@
             services.AddScoped<IServiceFactory, ServiceFactory>();
             services.AddScoped<IPortfolioItemFactory, PortfolioItemFactory>();
             services.AddScoped<ILocationFactory, LocationFactory>();
+            services.AddScoped<ILocationServiceFactory, LocationServiceFactory>();
             services.AddScoped<IAppointmentFactory, AppointmentFactory>();
             services.AddScoped<ICategoryFactory, CategoryFactory>();
             services.AddTransient<IVoteFactory, VoteFactory>();

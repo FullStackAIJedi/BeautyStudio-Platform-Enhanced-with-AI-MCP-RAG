@@ -15,14 +15,17 @@ export abstract class CertificationManagementRepository {
   abstract getCertifications(
     request: CertificationPaginationRequest,
   ): Observable<ApiResultOf<EmployeeCertificationsPagedResultDto>>;
+
   abstract getEmployeeCertificationsById(
     employeeId: number,
     page: number,
     search?: string,
   ): Observable<ApiResultOf<EmployeeCertificationsOutputDto>>;
+
   abstract createCertification(
     request: CreateCertificationRequest,
   ): Observable<ApiResultOf<number>>;
+
   abstract editCertification(request: EditCertificationRequest): Observable<ApiResultOf<number>>;
   abstract deleteCertification(request: DeleteCertificationRequest): Observable<ApiResultOf<void>>;
 }

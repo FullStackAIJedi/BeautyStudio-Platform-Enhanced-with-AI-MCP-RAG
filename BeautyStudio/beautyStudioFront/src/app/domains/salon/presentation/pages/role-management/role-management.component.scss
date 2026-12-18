@@ -4,8 +4,6 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
-/* Fixed card layout for stable pagination position */
-
 .employee-card {
   height: 750px;
   display: flex;
@@ -42,10 +40,6 @@ app-pagination {
   width: 100%;
   margin-top: auto;
 }
-
-/* ======================================
-   BADGES AND TABLE
-====================================== */
 
 .badge {
   font-size: 0.8rem;
@@ -92,10 +86,6 @@ app-pagination {
     outline-offset: -2px;
   }
 }
-
-/* ======================================
-   USER MODAL
-====================================== */
 
 .user-modal-content {
   display: flex;
@@ -153,10 +143,6 @@ app-pagination {
   overflow-wrap: anywhere;
 }
 
-/* ======================================
-   USER MODAL ACTIONS
-====================================== */
-
 .user-modal-actions {
   display: flex;
   flex-direction: column;
@@ -200,10 +186,6 @@ app-pagination {
   top: auto !important;
 }
 
-/* ======================================
-   FORM MODALS
-====================================== */
-
 .form-modal-content {
   display: flex;
   flex-direction: column;
@@ -244,10 +226,6 @@ app-pagination {
     color: #6b3fa0;
   }
 }
-
-/* ======================================
-   FORM FIELDS
-====================================== */
 
 .form-field {
   display: flex;
@@ -299,10 +277,6 @@ app-pagination {
   margin-top: 8px;
 }
 
-/* ======================================
-   CUSTOM SCROLLBAR
-====================================== */
-
 .register-modal-content::-webkit-scrollbar {
   width: 7px;
 }
@@ -320,10 +294,6 @@ app-pagination {
 .register-modal-content::-webkit-scrollbar-thumb:hover {
   background: #a084d6;
 }
-
-/* ======================================
-   TABLET - 768px
-====================================== */
 
 @media (max-width: 768px) {
   .card {
@@ -358,10 +328,6 @@ app-pagination {
     gap: 12px;
   }
 }
-
-/* ======================================
-   MOBILE - 640px
-====================================== */
 
 @media (max-width: 640px) {
   .employee-card {
@@ -466,10 +432,6 @@ app-pagination {
   }
 }
 
-/* ======================================
-   MOBILE - 550px
-====================================== */
-
 @media (max-width: 550px) {
   .employee-card {
     height: 680px;
@@ -486,10 +448,6 @@ app-pagination {
     font-size: 4rem;
   }
 }
-
-/* ======================================
-   SMALL MOBILE - BELOW 400px
-====================================== */
 
 @media (max-width: 399px) {
   .employee-card {
@@ -542,10 +500,6 @@ app-pagination {
     gap: 5px;
   }
 }
-
-/* ======================================
-   SMALL MOBILE BUTTONS
-====================================== */
 
 @media (max-width: 460px) {
   .user-modal-button-row {

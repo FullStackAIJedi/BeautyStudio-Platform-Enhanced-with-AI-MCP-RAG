@@ -25,7 +25,6 @@ export class CertificationManagementStore {
   private deleteCertificationUseCase = inject(DeleteCertificationUseCase);
   private getEmployeeCertificationsByIdUseCase = inject(GetEmployeeCertificationsByIdUseCase);
 
-  // General certifications
   readonly certifications = signal<CertificationDto[]>([]);
   readonly currentPage = signal(1);
   readonly pageSize = signal(10);
@@ -34,7 +33,6 @@ export class CertificationManagementStore {
   readonly hasNextPage = signal(false);
   readonly search = signal('');
 
-  // Employee certifications
   readonly employeeCertifications = signal<EmployeeCertificationOutputDto[]>([]);
   readonly employeeCurrentPage = signal(1);
   readonly employeePageSize = signal(10);
@@ -44,7 +42,6 @@ export class CertificationManagementStore {
   readonly isLoading = signal(false);
   readonly error = signal<string | null>(null);
 
-  // Loads the general paginated certifications list.
   loadCertifications(): void {
     this.isLoading.set(true);
     this.error.set(null);
@@ -67,7 +64,6 @@ export class CertificationManagementStore {
           }
 
           const result = response.data;
-
           this.certifications.set(result.data);
           this.currentPage.set(result.page);
           this.pageSize.set(result.pageSize ?? 10);
@@ -82,7 +78,6 @@ export class CertificationManagementStore {
       });
   }
 
-  // Loads paginated certifications belonging to a specific employee.
   loadEmployeeCertifications(employeeId: number): void {
     this.isLoading.set(true);
     this.error.set(null);
@@ -114,7 +109,6 @@ export class CertificationManagementStore {
       });
   }
 
-  // Changes the employee certifications page.
   changeEmployeePage(employeeId: number, page: number): void {
     if (
       page < 1 ||
@@ -129,14 +123,12 @@ export class CertificationManagementStore {
     this.loadEmployeeCertifications(employeeId);
   }
 
-  // Searches employee certifications.
   setEmployeeSearch(employeeId: number, value: string): void {
     this.employeeSearch.set(value);
     this.employeeCurrentPage.set(1);
     this.loadEmployeeCertifications(employeeId);
   }
 
-  // Changes the general certifications page.
   changePage(page: number): void {
     if (page < 1 || page > this.totalPages() || page === this.currentPage()) {
       return;
@@ -146,14 +138,12 @@ export class CertificationManagementStore {
     this.loadCertifications();
   }
 
-  // Searches the general certifications list.
   setSearch(value: string): void {
     this.search.set(value);
     this.currentPage.set(1);
     this.loadCertifications();
   }
 
-  // Creates a certification.
   createCertification(request: CreateCertificationRequest, onSuccess?: () => void): void {
     this.isLoading.set(true);
     this.error.set(null);
@@ -177,7 +167,6 @@ export class CertificationManagementStore {
       });
   }
 
-  // Edits a certification and keeps the current employee page.
   editCertification(request: EditCertificationRequest, onSuccess?: () => void): void {
     this.isLoading.set(true);
     this.error.set(null);
@@ -201,7 +190,6 @@ export class CertificationManagementStore {
       });
   }
 
-  // Deletes a certification and moves back if the current page becomes empty.
   deleteCertification(request: DeleteCertificationRequest, onSuccess?: () => void): void {
     this.isLoading.set(true);
     this.error.set(null);

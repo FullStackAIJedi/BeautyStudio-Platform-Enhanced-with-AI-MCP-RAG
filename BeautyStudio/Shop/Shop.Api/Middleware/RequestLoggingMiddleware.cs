@@ -21,11 +21,9 @@
 
         public async Task InvokeAsync(HttpContext context)
         {
-            // Вземаме Request ID и User ID
             var requestId = context.TraceIdentifier;
             var userId = context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "Anonymous";
 
-            // Добавяме контекст към всички логове в тази заявка
             using (LogContext.PushProperty("RequestId", requestId))
             using (LogContext.PushProperty("UserId", userId))
             {

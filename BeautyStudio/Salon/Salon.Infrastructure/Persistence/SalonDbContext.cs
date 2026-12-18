@@ -24,6 +24,7 @@
         public DbSet<Client> Clients { get; set; } = default!;
         public DbSet<RoleRule> RoleRules { get; set; } = default!;
         public DbSet<Location> Locations { get; set; } = default!;
+        public DbSet<LocationService> LocationServices { get; set; } = default!; 
         public DbSet<Category> Categories { get; set; } = default!; 
         public DbSet<EmployeeSkill> EmployeeSkills { get; set; } = default!;
         public DbSet<EmployeeCertification> EmployeeCertifications { get; set; } = default!;

@@ -1,0 +1,92 @@
+<div class="form-field searchable-dropdown">
+  @if (label) {
+    <label class="searchable-dropdown-label">
+      {{ label }}
+    </label>
+  }
+
+  <button
+    type="button"
+    class="form-control searchable-dropdown-trigger"
+    [class.searchable-dropdown-open]="isOpen"
+    [class.disabled]="disabled"
+    [disabled]="disabled"
+    (click)="toggleDropdown()"
+  >
+    <span [class.text-muted]="!selectedName">
+      {{ selectedName || placeholder }}
+    </span>
+
+    <i class="bi" [class.bi-chevron-down]="!isOpen" [class.bi-chevron-up]="isOpen"></i>
+  </button>
+
+  @if (isOpen) {
+    <div #dropdownMenu class="searchable-dropdown-menu" (scroll)="onMenuScroll($event)">
+      <div class="searchable-dropdown-search">
+        <i class="bi bi-search"></i>
+
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search..."
+          [value]="searchTerm"
+          (input)="onSearchChange($any($event.target).value)"
+        />
+      </div>
+
+      @for (option of options; track option.id) {
+        @if (!searchTerm || option.name.toLowerCase().includes(searchTerm.toLowerCase())) {
+          <button
+            type="button"
+            class="searchable-dropdown-option"
+            [class.selected]="selectedId === option.id"
+            (click)="selectOption(option)"
+          >
+            <span>{{ option.name }}</span>
+
+            @if (selectedId === option.id) {
+              <i class="bi bi-check-lg"></i>
+            }
+          </button>
+        }
+      }
+
+      @if (options.length === 0 && !loading && !error) {
+        <div class="searchable-dropdown-message">No options found.</div>
+      }
+
+      @if (
+        options.length > 0 &&
+        searchTerm &&
+        !options.some((option) => option.name.toLowerCase().includes(searchTerm.toLowerCase()))
+      ) {
+        <div class="searchable-dropdown-message">No matching options.</div>
+      }
+      @if (hasNextPage && !loading && !error) {
+        <div class="searchable-dropdown-message">
+          <button type="button" class="btn btn-link btn-sm" (click)="loadMore.emit()">
+            Load more
+          </button>
+        </div>
+      }
+      @if (loading) {
+        <div class="searchable-dropdown-loader">
+          <span class="spinner-border spinner-border-sm"></span>
+          <span>Loading...</span>
+        </div>
+      }
+
+      @if (error) {
+        <div class="searchable-dropdown-message text-danger">
+          {{ error }}
+
+          <button type="button" class="btn btn-link btn-sm" (click)="onRetry()">Retry</button>
+        </div>
+      }
+
+      @if (!hasNextPage && options.length > 0 && !loading && !error) {
+        <div class="searchable-dropdown-end">All options loaded</div>
+      }
+    </div>
+  }
+</div>

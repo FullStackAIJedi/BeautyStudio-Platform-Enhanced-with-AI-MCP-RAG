@@ -1,16 +1,20 @@
 using System.Text;
 
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+ 
 using Serilog;
 
-using Shop.Api.Middleware;
 using Shop.Api.Services;
+using Shop.Api.Middleware;
+
 using Shop.Application;
+
 using Shop.Infrastructure;
 using Shop.Infrastructure.Messaging;
-
+using Shop.Infrastructure.Extensions;
+using Shop.Infrastructure.Persistence;
+ 
 using SharedKernel.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -125,6 +129,9 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
+
+//DB Migrations
+await app.MigrateDatabaseAsync<ShopDbContext>();
 
 app.UseMiddleware<RequestLoggingMiddleware>();
 

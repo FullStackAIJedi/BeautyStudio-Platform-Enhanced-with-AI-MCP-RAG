@@ -152,6 +152,30 @@ export const routes: Routes = [
                 (m) => m.UserManagementComponent,
               ),
           },
+          {
+            path: 'management/services',
+            canActivate: [roleGuard({ minRole: 'Salon Manager' })],
+            loadComponent: () =>
+              import('./domains/salon/presentation/pages/service-management/service-management.component').then(
+                (m) => m.ServiceManagementComponent,
+              ),
+          },
+          {
+            path: 'management/locations',
+            canActivate: [roleGuard({ minRole: 'Salon Manager' })],
+            loadComponent: () =>
+              import('./domains/salon/presentation/pages/location-management/location-management.component').then(
+                (m) => m.LocationManagementComponent,
+              ),
+          },
+          {
+            path: 'management/categories',
+            canActivate: [roleGuard({ minRole: 'Salon Manager' })],
+            loadComponent: () =>
+              import('./domains/salon/presentation/pages/category-management/category-management.component').then(
+                (m) => m.CategoryManagementComponent,
+              ),
+          },
         ],
       },
     ],

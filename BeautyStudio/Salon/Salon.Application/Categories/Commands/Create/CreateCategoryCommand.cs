@@ -3,7 +3,8 @@
     using MediatR;
     using SharedKernel.Results;
 
-    public class CreateCategoryCommand : IRequest<Result<CreateCategoryOutputModel>>
+    public class CreateCategoryCommand 
+        : IRequest<Result<CreateCategoryOutputModel>>
     {
         public string Name { get; set; } = default!;
         public string Description { get; set; } = default!;

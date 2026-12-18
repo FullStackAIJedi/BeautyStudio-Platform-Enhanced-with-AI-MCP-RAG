@@ -21,7 +21,7 @@ BEGIN
         INSERT INTO dbo.Roles (Name, RoleLevel)
         SELECT v.Name, v.RoleLevel
         FROM (VALUES
-            (N'Apprentice', 1),
+            (N'Client', 1),
             (N'Junior Assistant', 2),
             (N'Junior Stylist', 3),
             (N'Stylist', 4),
@@ -55,21 +55,34 @@ BEGIN
         IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = @BossEmail)
         BEGIN
             -- Вмъкване на потребителя
-            INSERT INTO dbo.Users (
-                Email, UserName, FirstName, LastName, PhoneNumber, 
-                PasswordHash, IsActive, IsBlocked, EmailVerified, PhoneVerified, 
-                CreatedAt
-            )
-            VALUES (
-                @BossEmail, 
-                N'Boss', 
-                N'Boss', 
-                N'Admin', 
-                N'+359888000000', 
-                @BossPasswordHash, 
-                1, 0, 1, 1, 
-                GETUTCDATE()
-            );
+		INSERT INTO dbo.Users (
+			Email,
+			UserName,
+			FirstName,
+			LastName,
+			PhoneNumber,
+			Avatar,
+			PasswordHash,
+			IsActive,
+			IsBlocked,
+			EmailVerified,
+			PhoneVerified,
+			CreatedAt
+		)
+		VALUES (
+			@BossEmail,
+			N'The Boss',
+			N'Sekul',
+			N'Kamberov',
+			N'+359888000000',
+			N'https://avatars.githubusercontent.com/u/25099980?v=4',
+			@BossPasswordHash,
+			1,
+			0,
+			1,
+			1,
+			GETUTCDATE()
+		);
 
             SET @BossUserId = SCOPE_IDENTITY();
             PRINT 'Boss user created with ID: ' + CAST(@BossUserId AS NVARCHAR(10));

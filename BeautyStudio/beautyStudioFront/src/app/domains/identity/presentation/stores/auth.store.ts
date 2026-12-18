@@ -9,7 +9,6 @@ import {
   throwError,
   switchMap,
   map,
-  Subject,
 } from 'rxjs';
 import { LoginUseCase } from '../../application/use-cases/login.use-case';
 import { LogoutUseCase } from '../../application/use-cases/logout.use-case';
